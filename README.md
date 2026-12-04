@@ -37,7 +37,10 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 - Find (`/`) searches city, country and station and is the keyboard route onto
   the record. Hold still stops the turning and twinkling (on by default with
   reduced motion). Kept places can be copied as a link, exported and imported.
-- Lights are rendered in HDR: only night lights and the one under the needle
+- Places whose music played this visit keep a faint ember arc along their
+  groove, so after an hour the record holds the trace of tonight's listening.
+  It is not stored; a new visit starts clean.
+- Lights are rendered in HDR: only lone night lights and the one under the needle
   burn above 1.0, a bloom picks those out, and a final pass rolls highlights off
   toward white and dithers the dark. When frames run slow the pixel ratio drops,
   then the bloom. Drawing stops in hidden tabs and halves while just playing.

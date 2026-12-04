@@ -78,8 +78,8 @@ void main() {
   col = mix(col, landCol, land * uOpen);
 
   // Dusk and dawn: a faint warm band where the sun is on the horizon.
-  float dusk = exp(-pow(sunDot / 0.075, 2.0));
-  col += vec3(1.0, 0.62, 0.38) * dusk * (0.008 + 0.022 * land) * uOpen;
+  float dusk = exp(-pow(sunDot / 0.09, 2.0));
+  col += vec3(1.0, 0.60, 0.36) * dusk * (0.01 + 0.06 * land) * uOpen;
 
   // Fine grooves, barely there.
   float g = r * uGrooves;
@@ -132,21 +132,30 @@ float shownOf(float seed, float night) {
 const trailVert = /* glsl */ `
 ${lightCommon}
 attribute float aFade;
+attribute float aEmber; // time this place was heard tonight, or -1
 varying float vA;
 varying float vNight;
+varying float vEmber;
 void main() {
   vNight = nightOf(aLatLon);
   float head = 1.0 - aFade;
   vA = head * head * mix(0.07, 0.2, vNight) * shownOf(aSeed, vNight) * mix(0.15, 1.0, aMask) * aWeight;
+  // A place heard tonight leaves an ember along its groove: warm at first,
+  // settling to a low glow that stays for the night.
+  float since = uTime - aEmber;
+  vEmber = aEmber < 0.0 ? 0.0 : head * sqrt(head) * (0.16 + 0.14 * exp(-since / 240.0)) * min(1.0, since / 2.0);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
 const trailFrag = /* glsl */ `
 varying float vA;
 varying float vNight;
+varying float vEmber;
 void main() {
   vec3 col = mix(vec3(0.86, 0.88, 0.92), vec3(1.0, 0.78, 0.52), vNight);
-  gl_FragColor = vec4(col, vA);
+  vec3 ember = vec3(1.0, 0.52, 0.30);
+  float a = vA + vEmber;
+  gl_FragColor = vec4((col * vA + ember * vEmber) / max(a, 1e-4), a);
 }`;
 
 const pointVert = /* glsl */ `
@@ -154,7 +163,7 @@ ${lightCommon}
 attribute float aIndex;
 attribute float aVisited;
 uniform float uSize, uHover, uPlaying, uLevel;
-varying float vA, vNight, vHot, vVisited;
+varying float vA, vNight, vHot, vVisited, vWeight;
 void main() {
   vNight = nightOf(aLatLon);
   float playing = step(abs(aIndex - uPlaying), 0.5);
@@ -162,25 +171,28 @@ void main() {
   vVisited = aVisited;
   float twinkle = 1.0 - uTwinkle * (0.18 - 0.18 * sin(uTime * (0.5 + aSeed * 1.3) + aSeed * 60.0));
   // Daylight lights are dimmer to begin with, so crowding dims them less.
-  float w = pow(aWeight, mix(0.6, 1.0, vNight));
+  float w = pow(aWeight, mix(0.8, 1.0, vNight));
+  vWeight = max(aWeight, vHot);
   vA = shownOf(aSeed, vNight) * twinkle * mix(0.52, 0.85, vNight) * mix(0.12, 1.0, aMask) * max(w, vHot);
-  gl_PointSize = uSize * (1.0 + 0.25 * vNight) * (1.0 + 1.4 * vHot + playing * uLevel * 1.2);
+  // Crowded lights are finer grains, so a city of stations stays stardust.
+  gl_PointSize = uSize * (1.0 + 0.25 * vNight) * mix(0.62, 1.0, vWeight) * (1.0 + 1.4 * vHot + playing * uLevel * 1.2);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
 // Cores burn above 1.0 so the bloom picks them out; halos stay below it.
 const pointFrag = /* glsl */ `
 uniform float uCore, uHalo;
-varying float vA, vNight, vHot, vVisited;
+varying float vA, vNight, vHot, vVisited, vWeight;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
   float core = exp(-d * d * 34.0);
-  float halo = exp(-d * d * 5.0) * (0.035 + 0.09 * vNight + 0.45 * vHot) * uHalo;
+  float halo = exp(-d * d * 5.0) * (0.035 + 0.09 * vNight * vWeight + 0.45 * vHot) * uHalo;
   vec3 warm = vec3(1.0, 0.80, 0.56);
   vec3 cool = vec3(0.74, 0.80, 0.90); // daylight lights: pale, silvery, never white-hot
   vec3 col = mix(cool, warm, max(max(vNight, vHot), vVisited));
   // Only night lights (and the one under the needle) burn hot enough to bloom.
-  float i = (core * mix(1.0, uCore, max(vNight, vHot)) + halo) * vA;
+  // Only lone night lights (and the one under the needle) burn hot; in a crowd they add up instead.
+  float i = (core * mix(1.0, uCore, max(vNight * vWeight * vWeight, vHot)) + halo) * vA;
   gl_FragColor = vec4(col * i, 1.0);
 }`;
 
@@ -428,6 +440,7 @@ export class Record {
     const tSeed = new Float32Array(n * TRAIL_SEGMENTS * 2);
     const tFade = new Float32Array(n * TRAIL_SEGMENTS * 2);
     const tMask = new Float32Array(n * TRAIL_SEGMENTS * 2).fill(1);
+    const tEmber = new Float32Array(n * TRAIL_SEGMENTS * 2).fill(-1);
 
     stations.forEach((s, i) => {
       const [x, y] = toDisc(s.lat, s.lon);
@@ -473,6 +486,7 @@ export class Record {
     tg.setAttribute('aFade', new THREE.BufferAttribute(tFade, 1));
     tg.setAttribute('aMask', new THREE.BufferAttribute(tMask, 1));
     tg.setAttribute('aWeight', new THREE.BufferAttribute(tWeight, 1));
+    tg.setAttribute('aEmber', new THREE.BufferAttribute(tEmber, 1));
     this.trails = new THREE.LineSegments(
       tg,
       new THREE.ShaderMaterial({
@@ -524,11 +538,28 @@ export class Record {
     tm.needsUpdate = true;
   }
 
+  // A place whose music played tonight: its light warms, and its groove keeps
+  // a longer ember arc behind it (this visit only, never stored).
   markVisited(i) {
     const attr = this.points?.geometry.getAttribute('aVisited');
     if (!attr) return;
     attr.array[i] = 1;
     attr.needsUpdate = true;
+    const per = TRAIL_SEGMENTS * 2;
+    const ember = this.trails.geometry.getAttribute('aEmber');
+    if (ember.array[i * per] >= 0) return;
+    ember.array.fill(this.uniforms.uTime.value, i * per, (i + 1) * per);
+    ember.needsUpdate = true;
+    const s = this.stations[i];
+    const pos = this.trails.geometry.getAttribute('position');
+    const len = 0.5 / Math.max(0.35, s.r);
+    for (let k = 0; k < TRAIL_SEGMENTS; k++) {
+      for (let e = 0; e < 2; e++) {
+        const ang = s.a - len * ((k + e) / TRAIL_SEGMENTS);
+        pos.setXYZ((i * TRAIL_SEGMENTS + k) * 2 + e, s.r * Math.cos(ang), s.r * Math.sin(ang), 0.005);
+      }
+    }
+    pos.needsUpdate = true;
   }
 
   // Crowding is about pixels: on a small record the same stations overlap more.
@@ -576,7 +607,6 @@ export class Record {
     this.mode = 'seeking';
     this.playIndex = index;
     this.lightUniforms.uPlaying.value = index;
-    this.markVisited(index);
     const done = new Promise((resolve) => {
       this.anim = { t: 0, duration, rot0: this.rot, delta, r0: this.needleR, r1: s.r, travelling, resolve };
     });

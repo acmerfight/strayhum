@@ -63,6 +63,9 @@ total), so they need another directory to catch up.
 
 Each light's brightness falls with the square root of how many others overlap
 it on screen (recomputed when the record's size changes), so a city of
-stations reads brighter than a town without burning into one blob. Daylight
-lights are dimmed less by crowding than night lights, so the day side of the
-record does not look empty.
+stations reads brighter than a town without burning into one blob. Crowded
+lights are also drawn as finer grains, with smaller halos, and only lone night
+lights burn hot enough to bloom, so Europe and the US East Coast stay
+stardust: the grooves and the land still show through them. Daylight lights
+are dimmed a little less by crowding than night lights, so the day side of
+the record does not look empty.

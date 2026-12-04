@@ -255,6 +255,7 @@ async function go(index, { along = false, back = false } = {}) {
 
   state.failures = 0;
   state.current = index;
+  record.markVisited(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
   renderNow();
   $('now').classList.remove('arriving');
