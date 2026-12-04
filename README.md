@@ -84,37 +84,53 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 uv run python -I scripts/fetch_stations.py data/stations.json
 curl -sSfo data/geonames/admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt
 uv run python -I scripts/probe_icy.py data/stations.json data/icy_headers.jsonl 96
-uv run python -I scripts/build_catalog.py data/stations.json scripts/select_sample.py \
-  web/public/stations.json data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl
+# find a playable address for music stations listed as plain HTTP or FLV
+# (the second run re-tries only the ones that timed out)
+uv run python -I scripts/probe_alternates.py data/stations.json scripts/select_sample.py \
+  data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl data/playable.jsonl data/alternates.jsonl 96 12
+uv run python -I scripts/probe_alternates.py data/stations.json scripts/select_sample.py \
+  data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl data/playable.jsonl data/alternates.jsonl 96 20
+B="uv run python -I scripts/build_catalog.py data/stations.json scripts/select_sample.py \
+  web/public/stations.json data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl \
+  data/playable.jsonl data/alternates.jsonl"
+$B
 # check playback; re-run failures later with longer budgets, then rebuild
 uv run python -I scripts/probe_play.py web/public/stations.json data/playable.jsonl 64 12
 uv run python -I scripts/probe_play.py web/public/stations.json data/playable.jsonl 64 20
 uv run python -I scripts/probe_play.py web/public/stations.json data/playable.jsonl 64 30
-uv run python -I scripts/build_catalog.py data/stations.json scripts/select_sample.py \
-  web/public/stations.json data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl \
-  data/playable.jsonl
+$B
 ```
 
 1. `fetch_stations.py` pages through the Radio Browser directory.
 2. `probe_icy.py` opens each candidate stream just long enough to read the
    station-level headers its server declares (`icy-genre`, `icy-name`,
    `icy-description`).
-3. `build_catalog.py` keeps HTTPS streams that browsers can play directly and
-   that passed Radio Browser's health check in the last week, then keeps
-   **music stations**: a music or genre tag (also beside news tags), a music
-   word in the name, or a music genre declared by the stream server. It judges
-   what a station is, never what it happens to be playing: music stations talk
-   too. Stations without coordinates are placed from their stated city or
-   region (`places.py`, GeoNames), shown at that level and no finer; the rest
-   stay off the record.
-4. `probe_play.py` opens every station on the record as a desktop browser
+3. `build_catalog.py` keeps streams that passed Radio Browser's health check
+   in the last week, then keeps **music stations**: a music or genre tag (also
+   beside news tags; a tag naming a genre in words, like "greek pop", counts),
+   a music word in the name, or a music genre declared by the stream server.
+   It judges what a station is, never what it happens to be playing: music
+   stations talk too. A broadcaster often has several directory entries for
+   one stream (HTTP and HTTPS, tagged and untagged, with and without a city);
+   tags, places, names and server declarations are pooled over them, and tags
+   over same-name entries in one country. Stations without coordinates are
+   placed from their stated city or region (`places.py`, GeoNames), shown at
+   that level and no finer; the rest stay off the record. At one place, a
+   broadcaster (stream host and brand together, since hosting platforms carry
+   many unrelated stations) keeps three channels.
+4. `probe_alternates.py` covers music stations whose listed address a browser
+   page cannot play: plain HTTP (blocked on an HTTPS site) or FLV. It tries the
+   same stream over HTTPS, and StreamTheWorld's player redirect for its
+   callsigns, and records the first address that delivers audio, with the
+   station headers its server sends.
+5. `probe_play.py` opens every station on the record as a desktop browser
    would and waits for real audio. Addresses that turn out to be a web page
    are retried as their stream (SHOUTcast `/;`, laut.fm's stream host) and the
    working address is used. Given its results, `build_catalog.py` drops
    stations that failed three tries and never played; stations it brings in
    to fill their places are probed the same way until every station on the
    record has played once (`docs/coverage.md`).
-5. `select_sample.py`, `capture.py` and `classify.py` are the first validation
+6. `select_sample.py`, `capture.py` and `classify.py` are the first validation
    study below (tag buckets, ICY titles, an AudioSet classifier); they are not
    used to include or exclude stations.
 

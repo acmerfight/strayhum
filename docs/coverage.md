@@ -36,17 +36,61 @@ counts are not meant to match. Places (lights on the record) are the fairer
 comparison. Radio Garden's public place list was used for this comparison
 only, not as a data source.
 
-| | Radio Garden channels / places | Before | Now |
-|---|---|---|---|
-| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 |
-| United States | 5,938 | 868 | 2,190 |
-| Brazil | 3,970 | 149 | 597 |
-| Germany | 1,755 | 421 | 1,497 |
-| France | 1,873 | 133 | 357 |
-| Mexico | 1,268 | 85 | 896 |
-| China | 312 | 2 | 200 |
-| India | 324 | 10 | 36 |
-| Nigeria | 457 | 2 | 18 |
+| | Radio Garden channels / places | First | Playback-checked | Now |
+|---|---|---|---|---|
+| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,193 / 6,166 |
+| United States | 5,938 | 868 | 2,198 | 3,181 |
+| Brazil | 3,970 | 149 | 602 | 723 |
+| Germany | 1,755 | 421 | 1,498 | 2,117 |
+| France | 1,873 | 133 | 357 | 491 |
+| Mexico | 1,268 | 85 | 903 | 1,046 |
+| China | 312 | 2 | 197 | 360 |
+| India | 324 | 10 | 36 | 45 |
+| Nigeria | 457 | 2 | 18 | 20 |
+
+"Now" is after the rules round below.
+
+## Rules round (2026-12-04)
+
+Checking the main branch's 19 hand-picked stations against the record showed
+music stations lost to the rules, not to the stations:
+
+- **Genre words in tags.** Tags such as "greek pop", "pop-rock", "chr" or
+  "hot adult contemporary" were not read as music; a tag that names a genre
+  in words now counts.
+- **One station, several directory entries.** NTS's HTTPS entry had no tags
+  and no city, while its HTTP entry said London and "dj sets"; FIP's entry with
+  coordinates is HLS and its playable one has none. Tags, places, names and
+  server declarations are now pooled over entries of one stream (scheme,
+  bitrate, format and tracking parameters aside), tags also over same-name
+  entries in one country. The same key removes bitrate and format copies of
+  one station from the record.
+- **Hosting platforms are not broadcasters.** At one place each stream host
+  kept three stations, so 1,739 unrelated stations on StreamTheWorld, Zeno,
+  radio.co and the like were dropped as "channels". A broadcaster is now host
+  and brand together.
+- **Addresses a page cannot play.** Of 8,592 placeable stations listed only as
+  plain HTTP or FLV, 4,812 deliver audio at another address
+  (`probe_alternates.py`): 4,129 over HTTPS on the same server and 683 through
+  StreamTheWorld's player redirect. The rest refused TLS or timed out twice
+  (12 s, then 20 s).
+
+All stations brought in were then probed like the rest (`probe_play.py`, three
+tries); every station on the record has played at least once. In headless
+Chromium, 150 random newcomers all played (HTTPS addresses, StreamTheWorld
+redirects and rule changes alike). Played interleaved with 60 earlier stations,
+50 of 60 HTTPS newcomers and 43 of 60 earlier stations started within 8 s on
+this server's network: no slower than before.
+
+Pooling also sends a few stations the other way: 12 stations that were in
+only on a server's genre header ("Pop", often a server default) are out
+because another entry of the same stream is tagged news or talk. The record
+has 165 fewer points, mostly where a copy of a station sat apart from the
+station itself.
+
+Of the 19 picks, 16 are on the record now. Mazaj FM (no tags or place in any
+entry), Hot 102.7's main channel (no tags) and RNZ Concert (its working
+address is not in Radio Browser) would need facts supplied by hand.
 
 ## Every station plays (checked 2026-12-04)
 
@@ -75,8 +119,8 @@ other browsers may play them.
 
 | Music stations | Count | What it would take |
 |---|---|---|
-| HTTP-only streams | 9,071 (3,905 placeable) | An HTTPS relay: a backend, with bandwidth cost |
-| HTTPS but no place in their data | 5,844 | Better place sources than Radio Browser's fields |
+| HTTP-only streams with no HTTPS on their server | 3,775 placeable (music or untagged) | An HTTPS relay: a backend, with bandwidth cost |
+| HTTPS but no place in their data | 5,844 (before pooling entries) | Better place sources than Radio Browser's fields |
 | HLS or other formats | 987 | A front-end HLS player, where the stream allows CORS |
 
 Some countries are thin in Radio Browser itself (Nigeria: 104 stations in

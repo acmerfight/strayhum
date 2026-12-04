@@ -63,12 +63,17 @@ def fetch(url, budget):
         size = os.path.getsize(body) if os.path.exists(body) else 0
         start = open(body, "rb").read(512).lstrip().lower() if size else b""
         blocks = open(head, "rb").read().decode("latin-1").split("\r\n\r\n") if os.path.exists(head) else []
-    status, ctype = "000", ""
+    status, ctype, icy = "000", "", {}
     for block in blocks:
         lines = block.strip().split("\r\n")
         if lines and lines[0][:4] in ("HTTP", "ICY "):
             status = (lines[0].split() + ["000"])[1]
-            ctype = next((v.split(":", 1)[1].strip().lower() for v in lines[1:] if v.lower().startswith("content-type:")), "")
+            fields = dict((k.strip().lower(), v.strip()) for k, _, v in (h.partition(":") for h in lines[1:]))
+            ctype = fields.get("content-type", "").lower()
+            # What the stream says about the station (not the song): kept for
+            # build_catalog.py, as probe_icy.py does.
+            icy = {k[4:]: fields[k].encode("latin-1", "replace").decode("utf-8", "replace")
+                   for k in ("icy-genre", "icy-name", "icy-description") if fields.get(k)}
     if status not in ("200", "206"):
         why = f"http {status}" if status != "000" else f"curl {proc.returncode}"
     elif ctype.startswith(NOT_AUDIO) or start.startswith((b"<!doctype", b"<html", b"<?xml")):
@@ -77,7 +82,7 @@ def fetch(url, budget):
         why = f"only {size} bytes"
     else:
         why = None
-    return {"why": why, "status": status, "type": ctype, "bytes": size, "first": round(first or 0, 2)}
+    return {"why": why, "status": status, "type": ctype, "bytes": size, "first": round(first or 0, 2), **icy}
 
 
 def repairs(url):

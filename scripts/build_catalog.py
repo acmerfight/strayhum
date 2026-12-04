@@ -15,6 +15,7 @@ import re
 import sys
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
+from urllib.parse import urlsplit
 
 import geonamescache
 
@@ -37,11 +38,36 @@ GENRE_ALIASES = {"hip hop": "hip-hop", "r&b": "rnb", "chill": "chillout", "edm":
                  "musica latina": "latin", "easy listening": "lounge"}
 
 
-def load_classifier(path):
+class Selector:
+    """Directory tags read as music or talk. The vocabulary comes from the
+    validation study (select_sample.py); a tag also counts as music when it
+    names a genre in words ("greek pop", "pop-rock", "hot adult contemporary")."""
+
+    def __init__(self, mod):
+        self.tags_of, self.music_tags = mod.tags_of, mod.MUSIC_TAGS
+        self.talk, self.strict_talk = mod.TALK_RE, mod.STRICT_TALK
+
+    def is_music(self, tag):
+        plain = re.sub(r"[-_/]+", " ", tag)
+        return tag in self.music_tags or plain in self.music_tags or bool(TAG_MUSIC.search(plain))
+
+    def bucket(self, tags):
+        if not tags:
+            return "untagged"
+        talk = any(self.talk.search(t) for t in tags)
+        music = any(self.is_music(t) for t in tags)
+        if music:
+            return "mixed" if talk else "music"
+        if talk and any(self.strict_talk.search(t) for t in tags):
+            return "talk"
+        return "other"
+
+
+def load_selector(path):
     spec = importlib.util.spec_from_file_location("select_sample", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.classify, mod.MUSIC_TAGS
+    return Selector(mod)
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -60,7 +86,8 @@ def pick_genre(tags):
 
 
 def clean_name(name):
-    name = " ".join(name.split())
+    # An address is not a name; a station named only by one has no name.
+    name = " ".join(w for w in name.split() if not re.search(r"://|^www\.|\.(pls|m3u8?)$", w, re.I))
     if len(name) > 48:
         name = re.split(r"\s[-|–]\s|: ", name)[0].strip() or name
     return name[:60]
@@ -70,9 +97,24 @@ def host_of(url):
     return url.split("/")[2].split(":")[0]
 
 
+# Words that say nothing about who the broadcaster is.
+NOT_BRAND = {"radio", "rádio", "radyo", "radijo", "rádió", "fm", "am", "the", "la", "el", "los", "las", "le", "les",
+             "de", "del", "di", "da", "do", "du", "der", "die", "das", "and", "y", "et", "und", "web", "webradio",
+             "online", "net", "live", "hd", "stereo", "estereo", "estéreo", "station", "radiostation", "my", "your"}
+
+
+def brand_of(name):
+    """The broadcaster a channel name belongs to: its first telling word
+    ("SomaFM Groove Salad" -> somafm, "92.9 La KeBuena" -> kebuena)."""
+    words = re.findall(r"[^\W\d_]+", name.casefold())
+    return next((w for w in words if len(w) > 1 and w not in NOT_BRAND), re.sub(r"\W+", "", name.casefold()))
+
+
 def thin_clusters(rows, per_host=3, centroid_min=8, centroid_hosts=3):
     """Keep a few channels per broadcaster at one spot, and stop naming a city
-    where many unrelated stations share one point (a state or country centroid)."""
+    where many unrelated stations share one point (a state or country centroid).
+    A broadcaster is a stream host and a brand together: hosting platforms
+    (StreamTheWorld, Zeno, radio.co) carry many unrelated stations."""
     by_point = defaultdict(list)
     for r in rows:
         by_point[(r[4], r[5])].append(r)
@@ -82,7 +124,7 @@ def thin_clusters(rows, per_host=3, centroid_min=8, centroid_hosts=3):
         centroid = len(group) >= centroid_min and len(hosts) >= centroid_hosts and not group[0][11]
         seen = defaultdict(int)
         for r in group:
-            h = host_of(r[8])
+            h = (host_of(r[8]), brand_of(r[1]))
             seen[h] += 1
             if seen[h] > per_host:
                 continue
@@ -109,6 +151,14 @@ NAME_MUSIC = re.compile(
     r"|музык|音乐|音樂|ミュージック|歌曲|金曲|流行|爵士|摇滚|古典",
     re.IGNORECASE,
 )
+# Genre words a tag may carry beyond the name vocabulary above.
+TAG_MUSIC = re.compile(
+    NAME_MUSIC.pattern + r"|\b(pop|folk|chr|contemporary hit|adult contemporary|hot ac|top ?40|grupera|banda|"
+    r"ranchera|norteñ[oa]|nortena|mariachi|vallenato|merengue|bolero|tropical|opera|orchestra\w*|symphon\w*|"
+    r"soundtrack|instrumental|piano|choral|cantopop|mandopop|c ?pop|t ?pop|opm|dangdut|qawwali|ghazal|bhangra|"
+    r"rebetiko|laiko|laïko|manele|turbo ?folk|enka|trot|nasheed)\b",
+    re.IGNORECASE,
+)
 TALK_GENRE = re.compile(r"\b(news|talk|sports?|noticias|nachrichten|religio\w*|christian|gospel|preach\w*|sermon|quran|bible|scanner|police|traffic|podcast|comedy|spoken)\b", re.I)
 
 
@@ -122,10 +172,10 @@ def declares_music(headers, music_tags):
     return bool(tokens & music_tags) or bool(NAME_MUSIC.search(text))
 
 
-def music_evidence(s, bucket, headers, music_tags):
+def music_evidence(names, bucket, headers, music_tags):
     if bucket in ("music", "mixed"):
         return "tags"
-    if NAME_MUSIC.search(s["name"]):
+    if any(NAME_MUSIC.search(n) for n in names):
         return "name"
     if bucket == "talk":
         return None
@@ -152,8 +202,131 @@ def probe_results(playable_jsonl):
     return dead, fixed
 
 
-def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, playable_jsonl=None):
-    classify, music_tags = load_classifier(select_py)
+def stream_key(url):
+    """The stream an address points at, whatever the scheme, default port or
+    tracking parameters. A query only counts where it names the stream
+    (a script or a bare host)."""
+    try:
+        parts = urlsplit(url.strip())
+        host = (parts.hostname or "").lower()
+        port = parts.port
+    except ValueError:
+        return None
+    if not host:
+        return None
+    netloc = host if port in (None, 80, 443) else f"{host}:{port}"
+    path = parts.path.rstrip("/")
+    query = ""
+    if not path or re.search(r"\.(php|aspx?|cgi|pl)$", path, re.I):
+        query = "&".join(sorted(q for q in parts.query.split("&") if "=" in q))
+    return f"{netloc}{path}?{query}"
+
+
+# Path parts that name an encoding of a stream, not the stream. A bare number
+# is a bitrate only beside one of these ("mp3-128", "aac/96"); alone it is
+# often the station's id ("/live/332/64k.mp3").
+# Decades ("hotmix-80") and genres ("lofi") are not encodings.
+ENCODING = re.compile(r"^(aacp?|mp3|ogg|opus|flac|hifi|midfi|hq|lq|high|medium|low|sc|prem|\d{2,3}k(bps)?)$", re.I)
+FORMAT = re.compile(r"^(aacp?|mp3|ogg|opus|flac)$", re.I)
+BITRATE = re.compile(r"^(24|32|48|56|64|96|112|128|160|192|256|320)$")
+
+
+def variant_key(url):
+    """The station behind an address, whatever its bitrate or format:
+    ".../live/mp3-192" and ".../live/aac-64", "wqxr" and "wqxr.aac", and a
+    StreamTheWorld callsign on any node or redirect, with or without "AAC"."""
+    key = stream_key(url)
+    if not key:
+        return None
+    netloc, _, rest = key.partition("/")
+    path, _, query = rest.partition("?")
+    if re.match(r"(\d+\.live|playerservices)\.streamtheworld\.com", netloc):
+        segs = [p for p in path.split("/") if p and not re.match(r"(?i)playlist|hls$", p)]
+        call, prev = (segs[-1] if segs else path).upper(), None
+        while call != prev:
+            prev, call = call, re.sub(r"(\.AAC|\.MP3|AAC|_SC|_PREM)$", "", call)
+        return "streamtheworld/" + call
+    parts, after_format = [], False
+    for seg in path.lower().split("/"):
+        seg = re.sub(r"\.(mp3|aacp?|ogg|opus|flac)$", "", seg)
+        words = [w for w in re.split(r"[-_]", seg) if w]
+        bare_rate = after_format and len(words) == 1 and BITRATE.match(words[0])
+        formatted = any(FORMAT.match(w) for w in words)
+        kept = [w for w in words if not ENCODING.match(w) and not (formatted and BITRATE.match(w))]
+        if kept and not bare_rate:
+            parts.append("-".join(kept))
+        after_format = formatted and not kept
+    return f"{netloc}/{'/'.join(parts)}?{query}"
+
+
+def stw_redirect(url):
+    """StreamTheWorld serves FLV from its numbered nodes; its player redirect
+    gives the same callsign as plain AAC or MP3."""
+    m = re.match(r"https?://\d+\.live\.streamtheworld\.com(?::\d+)?/([A-Z0-9_]+?)(?:_SC)?(?:\.(?:aac|mp3))?/?(?:\?.*)?$", url)
+    if not m:
+        return None
+    call = m.group(1)
+    return f"https://playerservices.streamtheworld.com/api/livestream-redirect/{call}.{'aac' if call.endswith('AAC') else 'mp3'}"
+
+
+def alternates(s):
+    """Addresses to try when the listed one cannot play in a browser page
+    (plain HTTP is blocked on an HTTPS site; FLV has no decoder)."""
+    seen = set()
+    for url in (s["url_resolved"], s["url"]):
+        for alt in (stw_redirect(url or ""), "https://" + url.split("://", 1)[1] if (url or "").startswith("http://") else None):
+            if alt and alt not in seen:
+                seen.add(alt)
+                yield alt
+
+
+def name_key(s):
+    folded = re.sub(r"\W+", "", clean_name(s["name"]).casefold())
+    return (s["countrycode"], folded) if folded else ("", s["stationuuid"])
+
+
+class UnionFind:
+    def __init__(self, n):
+        self.up = list(range(n))
+
+    def find(self, i):
+        while self.up[i] != i:
+            self.up[i] = self.up[self.up[i]]
+            i = self.up[i]
+        return i
+
+    def join(self, a, b):
+        self.up[self.find(a)] = self.find(b)
+
+
+def coords_of(s):
+    lat, lon = s["geo_lat"], s["geo_long"]
+    if lat is None or lon is None or (lat, lon) == (0, 0) or abs(lat) > 85:
+        return None
+    return lat, lon
+
+
+def agreeing(points, km=50):
+    """One place, if every point given lies within km of the first."""
+    if points and all(haversine_km(*points[0], *p) <= km for p in points[1:]):
+        return points[0]
+    return None
+
+
+def read_jsonl(path):
+    return [json.loads(line) for line in open(path)] if path and os.path.exists(path) else []
+
+
+def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_jsonl=None, alternates_jsonl=None):
+    """For each station in the directory, what keeps it off the record, if
+    anything. Yields (station, url, evidence, coords, placed, issue).
+
+    A broadcaster often has several directory entries for one stream (an HTTP
+    and an HTTPS address, a tagged copy and an untagged one, one with a city
+    and one without). They describe one station, so tags, places, names and
+    server declarations are pooled over entries of the same stream, and tags
+    over entries with the same name in the same country."""
+    sel = load_selector(select_py)
     placer = Placer(admin1_path)
     gc = geonamescache.GeonamesCache()
     by_cc = defaultdict(list)
@@ -161,61 +334,131 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, pl
         by_cc[c["countrycode"]].append(c)
 
     declared = {}
-    if headers_jsonl:
-        for line in open(headers_jsonl):
-            r = json.loads(line)
-            if r.get("ok"):
-                declared[r["id"]] = {k: r[k] for k in ("genre", "name", "description") if r.get(k)}
-
+    for r in read_jsonl(headers_jsonl) + [a for a in read_jsonl(alternates_jsonl) if a.get("ok")]:
+        if r.get("ok"):
+            got = {k: r[k] for k in ("genre", "name", "description") if r.get(k)}
+            if got:
+                declared[r["id"]] = got
     dead, fixed = probe_results(playable_jsonl) if playable_jsonl else (set(), {})
+    alt_ok = {a["id"]: a["fix"] for a in read_jsonl(alternates_jsonl) if a.get("ok")}
 
     stations = json.load(open(stations_path))
+    uf = UnionFind(len(stations))
+    first = {}
+    for i, s in enumerate(stations):
+        for u in {variant_key(s["url_resolved"] or ""), variant_key(s["url"] or "")} - {None}:
+            if u in first:
+                uf.join(i, first[u])
+            else:
+                first[u] = i
+    group = defaultdict(list)
+    for i in range(len(stations)):
+        group[uf.find(i)].append(i)
+    by_name = defaultdict(set)
+    for i, s in enumerate(stations):
+        by_name[name_key(s)].add(uf.find(i))
+
+    def pooled_tags(i):
+        roots = {uf.find(i)} | by_name[name_key(stations[i])]
+        tags = []
+        for root in roots:
+            for j in group[root]:
+                tags += [t for t in sel.tags_of(stations[j]) if t not in tags]
+        return tags
+
+    def pooled_place(i):
+        """Coordinates or a stated place from the other entries of the same
+        stream, else from same-name entries when they all agree."""
+        mates = [j for j in group[uf.find(i)] if j != i]
+        pts = [p for p in (coords_of(stations[j]) for j in mates) if p]
+        if pts:
+            return agreeing(pts), None
+        for j in mates:
+            if placer.place(stations[j]):
+                return None, placer.place(stations[j])
+        namesakes = [j for root in by_name[name_key(stations[i])] for j in group[root] if j not in mates and j != i]
+        pt = agreeing([p for p in (coords_of(stations[j]) for j in namesakes) if p])
+        return pt, None
+
     # Radio Browser checks every stream; skip ones that failed TLS or have not
     # answered a check for a week, relative to the newest check in the dump.
     newest = max(s["lastchecktime_iso8601"] for s in stations if s["lastchecktime_iso8601"])
     fresh_after = (datetime.fromisoformat(newest.replace("Z", "+00:00")) - timedelta(days=7)).isoformat()
-    rows, seen_url, seen_name = [], set(), set()
-    why = Counter()
-    for s in stations:
+    for i, s in enumerate(stations):
         if s["ssl_error"] or not s["lastcheckok"] or (s["lastcheckoktime_iso8601"] or "") < fresh_after[:19]:
             continue
-        url = fixed.get(s["stationuuid"]) or s["url_resolved"] or ""
-        if not url.startswith("https://") or s["hls"] or s["codec"] not in PLAYABLE:
+        if s["hls"]:
             continue
-        if s["stationuuid"] in dead:
-            why["silent stream"] += 1
+        sid = s["stationuuid"]
+        url = fixed.get(sid) or s["url_resolved"] or ""
+        issue = None
+        if not url.startswith("https://") or s["codec"] not in PLAYABLE:
+            if sid in alt_ok:
+                url = alt_ok[sid]
+            elif s["codec"] in PLAYABLE or stw_redirect(url):
+                issue = "address"
+            else:
+                continue
+        if sid in dead:
+            yield s, url, None, None, None, "silent"
             continue
-        evidence = music_evidence(s, classify(s), declared.get(s["stationuuid"]), music_tags)
-        if not evidence:
+        roots = group[uf.find(i)]
+        headers = next((declared[stations[j]["stationuuid"]] for j in [i] + roots
+                        if stations[j]["stationuuid"] in declared), None)
+        tags = pooled_tags(i)
+        names = [stations[j]["name"] for j in [i] + roots]
+        evidence = music_evidence(names, sel.bucket(tags), headers, sel.music_tags)
+        if not evidence and not (issue and sel.bucket(tags) != "talk"):
             continue
-        lat, lon = s["geo_lat"], s["geo_long"]
-        has_coords = lat is not None and lon is not None and (lat, lon) != (0, 0) and abs(lat) <= 85
-        placed = None if has_coords else placer.place(s)
-        if has_coords:
+        coords = coords_of(s)
+        placed = None if coords else placer.place(s)
+        if not coords and not placed:
+            coords, placed = pooled_place(i)
+        if coords:
             # Directory coordinates are crowd-sourced. When they are not on a
             # real city (often a country or state centre) and the station's own
             # name places it far elsewhere ("Hebei Music" pinned in Lanzhou),
             # trust the name. A region named in the name only counts when the
             # station gave no state of its own.
             claimed = placer.named(s)
-            if claimed and haversine_km(lat, lon, claimed["lat"], claimed["lon"]) > 300:
-                on_city = any(haversine_km(lat, lon, c["latitude"], c["longitude"]) <= 8 and c["population"] >= 50000
+            if claimed and haversine_km(*coords, claimed["lat"], claimed["lon"]) > 300:
+                on_city = any(haversine_km(*coords, c["latitude"], c["longitude"]) <= 8 and c["population"] >= 50000
                               for c in by_cc.get(s["countrycode"]) or [])
                 vague_state = fold_text(s["state"]) in ("", fold_text(s["country"]))
                 if not on_city and (claimed["kind"] == "city" or vague_state):
-                    placed, has_coords = claimed, False
-                    why["moved by name"] += 1
-        if not has_coords and not placed:
+                    placed, coords = claimed, None
+        if not coords and not placed:
             continue
         if placed and abs(placed["lat"]) > 85:
             continue
-        name = clean_name(s["name"])
-        key_name = (s["countrycode"], re.sub(r"\W+", "", name.casefold()))
-        if not name or url in seen_url or key_name in seen_name:
+        s["_tags"] = tags
+        yield s, url, evidence, coords, placed, issue
+
+
+def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, playable_jsonl=None,
+         alternates_jsonl=None):
+    gc = geonamescache.GeonamesCache()
+    by_cc = defaultdict(list)
+    for c in gc.get_cities().values():
+        by_cc[c["countrycode"]].append(c)
+    rows, seen_url, seen_name = [], set(), set()
+    why = Counter()
+    for s, url, evidence, coords, placed, issue in decide(stations_path, select_py, admin1_path, headers_jsonl,
+                                                         playable_jsonl, alternates_jsonl):
+        if issue == "silent":
+            why["silent stream"] += 1
             continue
-        seen_url.add(url)
+        if issue:
+            why["no playable address yet"] += 1
+            continue
+        name = clean_name(s["name"])
+        key_name = name_key(s)
+        key_url = variant_key(url)
+        if not name or key_url in seen_url or key_name in seen_name:
+            continue
+        seen_url.add(key_url)
         seen_name.add(key_name)
-        tags = [t.strip().lower() for t in s["tags"].split(",") if t.strip()]
+        tags = s.get("_tags") or []
         why[evidence] += 1
         if placed:
             # Placed from the station's stated city or region: show only that.
@@ -223,6 +466,7 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, pl
             rows.append([s["stationuuid"], name, placed["label"], s["countrycode"], round(placed["lat"], 3),
                          round(placed["lon"], 3), placed["tz"], pick_genre(tags), url, s["bitrate"] or 0, prec, True])
             continue
+        lat, lon = coords
         cands = by_cc.get(s["countrycode"]) or []
         city, tz, anchored = None, None, False
         if cands:
