@@ -222,6 +222,38 @@ function easeInOut(t) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
+// The record turns like a platter on a motor: it gathers speed, never passes
+// 33⅓ rpm, and comes to rest without overshoot. Each turn picks the cruising
+// speed that lands it in about the time it should take.
+const CRUISE_MAX = (33.33 / 60) * TAU; // rad/s
+const MOTOR_TAU = 0.32; // s, how quickly the platter answers the motor
+
+// Time to cover `delta` under the motor until braking starts.
+function motorTime(delta, v0, vc, settle) {
+  const step = 1 / 120;
+  const w = TAU / settle;
+  let x = 0;
+  let v = v0;
+  for (let t = 0; t < 30; t += step) {
+    if (v > 0 && delta - x <= v / w) return t;
+    v += (vc - v) * (1 - Math.exp(-step / MOTOR_TAU));
+    x += v * step;
+  }
+  return 30;
+}
+
+function planTurn(delta, v0, want, settle) {
+  if (motorTime(delta, v0, CRUISE_MAX, settle) + settle >= want) return CRUISE_MAX;
+  let lo = 0.02;
+  let hi = CRUISE_MAX;
+  for (let k = 0; k < 22; k++) {
+    const mid = (lo + hi) / 2;
+    if (motorTime(delta, v0, mid, settle) + settle > want) lo = mid;
+    else hi = mid;
+  }
+  return hi;
+}
+
 function wrap(a) {
   return ((a % TAU) + TAU) % TAU;
 }
@@ -600,13 +632,13 @@ export class Record {
     const first = this.drops === 0;
     if (first && delta < 1.4) delta += TAU; // the first one is a real turn, never a snap
     const short = this.reducedMotion || this.still;
-    const duration = short
-      ? 0.5
-      : travelling
-        ? Math.min(3.2, 1.2 + Math.abs(delta) * 0.9)
-        : first
-          ? 3.4
-          : 1.4 + delta * 0.22;
+    const want = travelling ? Math.min(3.2, 1.2 + delta * 0.9) : first ? 3.4 : 1.4 + delta * 0.22;
+    // Carry on from however fast the record is already turning.
+    const v0 = Math.min(CRUISE_MAX, Math.max(0, this.anim?.motor ? this.anim.motor.v : this.mode === 'idle' ? this.spin : 0));
+    const settle = Math.min(1.4, Math.max(0.9, want * 0.5));
+    const vc = planTurn(delta, v0, want, settle);
+    const duration = motorTime(delta, v0, vc, settle) + settle;
+    const motor = { x: 0, v: v0, vc, w: TAU / settle, brake: null, done: false };
     this.drops++;
     this.mode = 'seeking';
     this.playIndex = index;
@@ -616,7 +648,7 @@ export class Record {
         ? // Reduced motion (or Hold still): nothing turns. The record dims, is
           // set to the station with the needle on it, and comes back.
           { cut: true, t: 0, duration: 0.55, rot1: this.rot + delta, r1: s.r, resolve }
-        : { t: 0, duration, rot0: this.rot, delta, r0: this.needleR, r1: s.r, travelling, resolve };
+        : { t: 0, duration, rot0: this.rot, delta, motor, r0: this.needleR, r1: s.r, travelling, resolve };
     });
     // A hidden tab draws nothing, so land at once.
     if (document.hidden) this.finishAnim();
@@ -638,6 +670,7 @@ export class Record {
   finishAnim() {
     if (!this.anim) return;
     this.anim.t = 1;
+    this.anim.skip = true;
     this.update(0);
   }
 
@@ -812,8 +845,33 @@ export class Record {
         this.needleR = t < 0.7 ? a.r0 + (NEEDLE_OUT - a.r0) * easeInOut(out) : NEEDLE_OUT + (a.r1 - NEEDLE_OUT) * easeInOut(back);
         if (t >= 0.7) u.uPlayR.value = a.r1;
       }
-      this.rot = a.rot0 + a.delta * easeInOut(t);
-      if (t >= 1) {
+      const m = a.motor;
+      if (m && !m.done) {
+        if (a.skip) {
+          m.x = a.delta;
+          m.v = 0;
+          m.done = true;
+        } else if (!m.brake) {
+          m.v += (m.vc - m.v) * (1 - Math.exp(-dt / MOTOR_TAU));
+          m.x = Math.min(a.delta, m.x + m.v * dt);
+          const left = a.delta - m.x;
+          // Brake once the rest can be covered in one smooth slowing.
+          if (m.v > 0 && left <= m.v / m.w) m.brake = { from: left, k: m.v / Math.max(1e-6, left), t: 0 };
+        } else {
+          const b = m.brake;
+          b.t += dt;
+          const rest = b.from * Math.exp(-b.k * b.t);
+          m.v = b.k * rest;
+          m.x = a.delta - rest;
+          if (b.k * b.t > 6.3) {
+            m.x = a.delta;
+            m.v = 0;
+            m.done = true;
+          }
+        }
+      }
+      this.rot = a.rot0 + (m ? m.x : a.delta * easeInOut(t));
+      if (t >= 1 && (!m || m.done)) {
         this.anim = null;
         if (a.parking) {
           this.spin = this.idleSpin();

@@ -6,11 +6,11 @@ The Earth is drawn as a record seen from above the North Pole, in light rather
 than as an object. Every point of light is a live music station, and each one
 leaves a faint trail along its own groove, like star trails around the pole.
 Land is a moonlit tone; stations where it is night now glow warm, those in
-daylight stay cool. Drop the needle and the record turns until a station sits
-under a thread of light; the groove you are in lights up all the way round.
-Follow the groove to travel west along the same latitude. Once the needle is
-down, the record turns at the speed of the Earth: one revolution per sidereal
-day.
+daylight stay cool. Drop the needle and the record turns, like a platter on its
+motor and never faster than 33⅓ rpm, until a station sits under a thread of
+light; the groove you are in lights up all the way round. Follow the groove to
+travel west along the same latitude. Once the needle is down, the record turns
+at the speed of the Earth: one revolution per sidereal day.
 
 ## How playback behaves
 
