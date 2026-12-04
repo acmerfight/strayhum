@@ -42,10 +42,10 @@ body::before {
 }
 
 .poster {
-  /* Mirrors Record.resize(): landscape record at 66% across, portrait at top centre. */
-  --r: min(40dvh, 27vw);
+  /* Mirrors Record.resize(): the record in the middle of the room, portrait at top centre. */
+  --r: min(39dvh, 30vw);
   position: fixed;
-  left: calc(66vw - var(--r));
+  left: calc(50vw - var(--r));
   top: calc(50dvh - var(--r));
   width: calc(2 * var(--r));
   height: calc(2 * var(--r));
@@ -169,14 +169,48 @@ a:focus-visible {
   margin-left: 4px;
 }
 
-/* ---------- left column ---------- */
+/* ---------- the label: the lower left corner beside the record ---------- */
 
 .stage {
   position: fixed;
   left: var(--gx);
-  bottom: calc(clamp(72px, 13vh, 130px) + env(safe-area-inset-bottom));
-  width: min(460px, 32vw);
+  bottom: calc(clamp(40px, 7vh, 64px) + env(safe-area-inset-bottom));
+  width: var(--label-w, 300px);
   z-index: 2;
+}
+
+/* What you can do while it plays: the upper right corner, under the tools,
+   clear of the needle that runs off to the lower right. */
+.deck {
+  position: fixed;
+  right: var(--gx);
+  top: calc(var(--top-h, 92px) + 18px);
+  width: var(--deck-w, 380px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.deck .controls {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 14px;
+}
+
+.deck .row2 {
+  margin-top: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 12px;
+}
+
+#now[hidden] ~ .deck {
+  display: none;
+}
+
+.playing .foot {
+  display: none;
 }
 
 .eyebrow {
@@ -189,7 +223,7 @@ a:focus-visible {
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--dim);
-  margin: 0 0 26px;
+  margin: 0 0 16px;
 }
 
 .live {
@@ -210,11 +244,11 @@ a:focus-visible {
 
 .hero {
   font-weight: 300;
-  font-size: clamp(44px, 4.2vw, 76px);
+  font-size: clamp(32px, 2.6vw, 44px);
   white-space: nowrap;
-  line-height: 0.94;
-  letter-spacing: -0.02em;
-  margin: 0 0 30px;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  margin: 0 0 14px;
 }
 
 .hero em {
@@ -223,11 +257,11 @@ a:focus-visible {
 }
 
 .sub {
-  font-size: 21px;
+  font-size: 17px;
   font-weight: 400;
   line-height: 1.42;
   color: var(--dim);
-  margin: 0 0 46px;
+  margin: 0 0 26px;
   max-width: 25em;
   text-wrap: pretty;
 }
@@ -235,45 +269,17 @@ a:focus-visible {
 .drop {
   display: inline-flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
+  color: var(--ink);
 }
 
-.drop .ring {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  border: 1px solid rgba(236, 230, 217, 0.4);
-  display: grid;
-  place-items: center;
-  transition: border-color 0.5s var(--ease), transform 0.6s var(--ease);
-}
-
-.drop .pin {
-  width: 7px;
-  height: 7px;
+.drop::before {
+  content: '';
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--amber);
-  box-shadow: 0 0 14px 3px rgba(255, 180, 107, 0.55);
-  transition: transform 0.6s var(--ease);
-}
-
-.drop .label {
-  font-family: var(--mono);
-  font-weight: 400;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-@media (hover: hover) {
-  .drop:hover .ring {
-    border-color: var(--ink);
-    transform: scale(1.06);
-  }
-
-  .drop:hover .pin {
-    transform: scale(1.5);
-  }
+  box-shadow: 0 0 10px 1px rgba(255, 180, 107, 0.7);
 }
 
 /* opening */
@@ -287,7 +293,6 @@ a:focus-visible {
 .r1 { animation-delay: 1.1s; }
 .r2 { animation-delay: 1.5s; }
 .r3 { animation-delay: 2.2s; }
-.r4 { animation-delay: 2.8s; }
 
 @keyframes reveal {
   to {
@@ -360,10 +365,10 @@ a:focus-visible {
 .place {
   font-weight: 300;
   font-style: italic;
-  font-size: clamp(56px, 6.2vw, 104px);
-  line-height: 0.92;
+  font-size: clamp(40px, 3.6vw, 60px);
+  line-height: 0.95;
   letter-spacing: -0.02em;
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   white-space: nowrap;
   width: max-content;
   max-width: none;
@@ -376,7 +381,7 @@ a:focus-visible {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--dim);
-  margin: 0 0 34px;
+  margin: 0 0 20px;
 }
 
 .station {
@@ -384,7 +389,7 @@ a:focus-visible {
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  font-size: 23px;
+  font-size: 19px;
   line-height: 1.25;
 }
 
@@ -402,7 +407,7 @@ a:focus-visible {
   font-size: 18px;
   color: var(--amber);
   min-height: 1.4em;
-  margin: 18px 0 20px;
+  margin: 12px 0 0;
 }
 
 .controls {
@@ -471,7 +476,7 @@ a:focus-visible {
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
-  padding-top: 22px;
+  padding-top: 16px;
   border-top: 1px solid var(--hair);
 }
 
@@ -1023,6 +1028,20 @@ body.still .live {
     right: var(--gx);
   }
 
+  /* Portrait: the deck follows the label under the record. */
+  .deck {
+    position: static;
+    width: auto;
+    align-items: stretch;
+    gap: 0;
+    margin-top: 12px;
+  }
+
+  .deck .controls,
+  .deck .row2 {
+    justify-content: flex-start;
+  }
+
   .eyebrow {
     margin-bottom: 14px;
   }
@@ -1037,10 +1056,6 @@ body.still .live {
     margin-bottom: 24px;
   }
 
-  .drop .ring {
-    width: 50px;
-    height: 50px;
-  }
 
   .place {
     font-size: clamp(40px, 12vw, 64px);
@@ -1097,10 +1112,6 @@ body.still .live {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .playing .foot {
-    display: none;
   }
 
   .row2 {

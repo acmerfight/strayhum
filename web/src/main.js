@@ -22,7 +22,6 @@ const TEXT = {
   lostRetry: 'The music dropped. Trying again…',
   lostMove: 'The music stopped there. Moving on.',
   quiet: 'The air is quiet everywhere we tried. Check your connection, then drop the needle again.',
-  introEyebrow: (n) => `${n.toLocaleString('en')} music stations · live now`,
   foot: () =>
     'Directory <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · places GeoNames<span class="long"> · the record turns once a day, like the Earth</span>',
 };
@@ -133,7 +132,6 @@ function placeOf(s) {
 }
 
 function renderStatic() {
-  $('intro-eyebrow').textContent = t('introEyebrow', state.stations.length);
   $('foot').innerHTML = t('foot', state.stations.length);
   renderKept();
 }
@@ -597,7 +595,6 @@ function wake(e) {
   }
   wake.at = null;
   document.body.classList.remove('idle');
-  record.setCentered(false);
   clearTimeout(wake.timer);
   if (!QUIET_MODE) return;
   wake.timer = setTimeout(() => {
@@ -605,7 +602,6 @@ function wake(e) {
       !$('find').hidden || !$('kept').hidden || $('now').classList.contains('arriving') || document.activeElement?.matches('input');
     if (document.body.classList.contains('playing') && !state.paused && !busy) {
       document.body.classList.add('idle');
-      record.setCentered(true);
     }
   }, IDLE_MS);
 }
@@ -652,15 +648,30 @@ record.on('grab', () => {
 });
 record.on('release', (i) => go(i >= 0 ? i : pickRandom()));
 
+// Touching the resting needle drops it somewhere.
+record.on('needle', () => go(pickRandom()));
+
 record.on('pick', (i) => {
   $('caption').hidden = true;
   go(i);
 });
 
-record.on('layout', ({ cx, cy, bottom }) => {
+record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   document.body.style.setProperty('--glow-x', `${cx}px`);
   document.body.style.setProperty('--glow-y', `${cy}px`);
   document.body.style.setProperty('--record-bottom', `${bottom}px`);
+  if (portrait) return;
+  // The words sit in the lower corners beside the record, as wide as the
+  // room the record leaves there for a block of that height.
+  const base = innerHeight - parseFloat(getComputedStyle(document.querySelector('.stage')).bottom || '64');
+  const gx = document.querySelector('.stage').getBoundingClientRect().left || 72;
+  const topH = document.querySelector('.top').getBoundingClientRect().bottom;
+  // Half the record's width at the row of a block nearest its centre.
+  const half = (dy) => (dy <= 0 ? R : dy >= R ? 0 : Math.sqrt(R * R - dy * dy));
+  const room = (h) => Math.max(240, Math.min(460, cx - half(h) - gx - 36));
+  document.body.style.setProperty('--top-h', `${topH}px`);
+  document.body.style.setProperty('--label-w', `${room(base - 250 - cy)}px`);
+  document.body.style.setProperty('--deck-w', `${room(cy - (topH + 18 + 130))}px`);
 });
 record.emit('layout', record.layout);
 

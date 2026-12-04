@@ -14,6 +14,12 @@ at the speed of the Earth: one revolution per sidereal day.
 
 ## How playback behaves
 
+The record sits in the middle of the room. Its label (where the music is,
+the station) is in the lower left corner beside it; what you can do while it
+plays is in the upper right, clear of the needle. Touch the record anywhere
+and the needle drops on the nearest light; touch the resting needle and it
+drops anywhere.
+
 Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
 - The stream connects while the record turns. When the needle lands, surface
@@ -57,8 +63,8 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   then the bloom. Drawing stops in hidden tabs and halves while just playing.
   Add `?hq` to pin full quality.
 - After 12 s without input while music plays, desktop pages go quiet: the words
-  fade, the record drifts to the middle of the room and one faint line names
-  the place and its hour, until the pointer really moves.
+  fade and one faint line under the record names the place and its hour,
+  until the pointer really moves.
 - Streams that cannot be analysed give the needle a steady light, never a
   pretend pulse.
 

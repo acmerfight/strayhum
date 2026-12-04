@@ -370,8 +370,6 @@ export class Record {
     this.anim = null;
     this.level = 0;
     this.drops = 0;
-    this.centerK = 0; // 0 at the side, 1 in the middle of the room (quiet mode)
-    this.centerTarget = 0;
 
     this.setupPost();
     this.timer = new THREE.Timer();
@@ -698,9 +696,9 @@ export class Record {
       this.composer.setSize(w, h);
     }
     const portrait = w / h < 0.95;
-    const radiusPx = portrait ? Math.min(w * 0.43, h * 0.235) : Math.min(h * 0.4, w * 0.27);
-    const side = portrait ? w * 0.5 : w * 0.66;
-    const cx = side + (w * 0.5 - side) * this.centerK;
+    // The record is the work: in the middle of the room, the words at its corners.
+    const radiusPx = portrait ? Math.min(w * 0.43, h * 0.235) : Math.min(h * 0.39, w * 0.3);
+    const cx = w * 0.5;
     const cy = portrait ? radiusPx + Math.max(74, h * 0.085) : h * 0.5;
     const cam = this.camera;
     cam.left = -w / 2 / radiusPx;
@@ -720,23 +718,6 @@ export class Record {
     this.reweigh();
     this.pxWorld = 1 / radiusPx;
     this.layout = { portrait, cx, cy, radiusPx, bottom: cy + radiusPx + Math.min(28, h * 0.03) };
-    this.emit('layout', this.layout);
-  }
-
-  // Quiet mode: with the words gone, the record drifts to the middle of the
-  // room (landscape only), and back when someone returns.
-  setCentered(on) {
-    this.centerTarget = on && !this.layout?.portrait && !this.reducedMotion && !this.still ? 1 : 0;
-    if (this.reducedMotion || this.still) this.centerK = this.centerTarget;
-  }
-
-  place() {
-    const w = window.innerWidth;
-    const side = this.layout.portrait ? w * 0.5 : w * 0.66;
-    const cx = side + (w * 0.5 - side) * this.centerK;
-    this.platform.position.x = (cx - w / 2) / this.layout.radiusPx;
-    this.room.material.uniforms.uGlow.value.x = cx * this.dpr;
-    this.layout = { ...this.layout, cx };
     this.emit('layout', this.layout);
   }
 
@@ -777,6 +758,17 @@ export class Record {
       const q = this.platform.worldToLocal(hit.point.clone());
       return { x: p.x, y: p.y, px: q.x, py: q.y };
     };
+    // The resting needle: a thread from beyond the rim. Touching it drops it.
+    const onNeedle = (e) => {
+      if (this.mode !== 'idle' || !this.layout) return false;
+      const { cx, cy, radiusPx } = this.layout;
+      const rect = el.getBoundingClientRect();
+      const px = e.clientX - rect.left - cx;
+      const py = cy - (e.clientY - rect.top);
+      const along = px * Math.cos(NEEDLE_ANGLE) + py * Math.sin(NEEDLE_ANGLE);
+      const off = Math.abs(py * Math.cos(NEEDLE_ANGLE) - px * Math.sin(NEEDLE_ANGLE));
+      return along > this.needleR * radiusPx - 16 && off < 16;
+    };
     el.addEventListener('pointermove', (e) => {
       const hit = local(e);
       const turnable = this.mode === 'idle' || this.mode === 'held' || (this.mode === 'playing' && !this.anim);
@@ -801,12 +793,18 @@ export class Record {
         drag.moved += Math.abs(d);
         return;
       }
-      if (!drag) this.setHover(hit ? this.nearest(hit.x, hit.y) : -1, e);
+      if (!drag) {
+        this.setHover(hit ? this.nearest(hit.x, hit.y) : -1, e);
+        if (!hit && onNeedle(e)) this.canvas.style.cursor = 'pointer';
+      }
     });
     el.addEventListener('pointerleave', () => this.setHover(-1));
     el.addEventListener('pointerdown', (e) => {
       const hit = local(e);
-      if (!hit) return;
+      if (!hit) {
+        if (onNeedle(e)) this.emit('needle');
+        return;
+      }
       drag = { a: Math.atan2(hit.py, hit.px), t: e.timeStamp, v: 0, moved: 0, slip: 0, start: hit };
       el.setPointerCapture(e.pointerId);
     });
@@ -837,14 +835,16 @@ export class Record {
       drag = null;
       if (wasClick) {
         // Prefer the place whose name is on screen; touch has no hover.
-        const i = this.hoverIndex >= 0 ? this.hoverIndex : this.nearest(start.x, start.y);
+        let i = this.hoverIndex >= 0 ? this.hoverIndex : this.nearest(start.x, start.y);
+        // Before anything plays, a touch anywhere on the record drops the
+        // needle on the nearest light.
+        if (i < 0 && this.mode === 'idle' && !this.anim) i = this.nearest(start.x, start.y, Infinity);
         if (i >= 0) this.emit('pick', i);
       }
     });
   }
 
-  nearest(x, y) {
-    const limit = 14 / this.radiusPx;
+  nearest(x, y, limit = 14 / this.radiusPx) {
     let best = -1;
     let bestD = limit * limit;
     for (let i = 0; i < this.stations.length; i++) {
@@ -974,12 +974,6 @@ export class Record {
       this.rot += this.spin * dt;
     }
 
-    if (this.centerK !== this.centerTarget) {
-      const goal = this.centerTarget;
-      const k = this.centerK + (goal - this.centerK) * Math.min(1, dt / 0.6);
-      this.centerK = Math.abs(goal - k) < 0.001 ? goal : k;
-      this.place();
-    }
     this.disc.rotation.z = this.rot;
     u.uRot.value = this.rot;
 
@@ -1042,7 +1036,7 @@ export class Record {
     this.timer.update(time);
     const dt = Math.min(0.05, this.timer.getDelta());
     const calm =
-      this.mode === 'playing' && !this.anim && this.hoverA < 0.01 && this.uniforms.uOpen.value >= 1 && this.centerK === this.centerTarget;
+      this.mode === 'playing' && !this.anim && this.hoverA < 0.01 && this.uniforms.uOpen.value >= 1;
     this.perf.skip = calm && !this.perf.skip;
     this.update(dt);
     if (this.perf.skip) return;

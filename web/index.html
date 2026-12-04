@@ -34,13 +34,9 @@
 
     <main class="stage">
       <section class="intro" id="intro">
-        <p class="eyebrow reveal r1"><span class="live" aria-hidden="true"></span><span id="intro-eyebrow"></span></p>
-        <h1 class="hero reveal r2">Somewhere,<br /><em>a song is playing.</em></h1>
-        <p class="sub reveal r3">The Earth, pressed onto one record of light.</p>
-        <button class="drop reveal r4" id="drop">
-          <span class="ring" aria-hidden="true"><span class="pin"></span></span>
-          <span class="label">Drop the needle</span>
-        </button>
+        <h1 class="hero reveal r1">Somewhere,<br /><em>a song is playing.</em></h1>
+        <p class="sub reveal r2">The Earth, pressed onto one record of light.</p>
+        <button class="act drop reveal r3" id="drop">Drop the needle</button>
       </section>
 
       <section class="now" id="now" hidden>
@@ -54,6 +50,9 @@
           </div>
         </div>
         <p class="status" id="status" role="status"></p>
+      </section>
+
+      <section class="deck" id="deck" aria-label="Playing">
         <div class="controls">
           <button class="round" id="toggle" aria-label="Pause" aria-keyshortcuts="Space">
             <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" /></svg>
