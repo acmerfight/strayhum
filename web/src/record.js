@@ -143,7 +143,7 @@ void main() {
   // A place heard tonight leaves an ember along its groove: warm at first,
   // settling to a low glow that stays for the night.
   float since = uTime - aEmber;
-  vEmber = aEmber < 0.0 ? 0.0 : head * sqrt(head) * (0.16 + 0.14 * exp(-since / 240.0)) * min(1.0, since / 2.0);
+  vEmber = aEmber < 0.0 ? 0.0 : head * sqrt(head) * (0.24 + 0.16 * exp(-since / 240.0)) * min(1.0, since / 2.0);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -153,7 +153,7 @@ varying float vNight;
 varying float vEmber;
 void main() {
   vec3 col = mix(vec3(0.86, 0.88, 0.92), vec3(1.0, 0.78, 0.52), vNight);
-  vec3 ember = vec3(1.0, 0.52, 0.30);
+  vec3 ember = vec3(1.0, 0.44, 0.24);
   float a = vA + vEmber;
   gl_FragColor = vec4((col * vA + ember * vEmber) / max(a, 1e-4), a);
 }`;
