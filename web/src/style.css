@@ -110,7 +110,7 @@ a:focus-visible {
   justify-content: space-between;
   align-items: flex-start;
   padding: calc(30px + env(safe-area-inset-top)) var(--gx) 0;
-  z-index: 3;
+  z-index: 6; /* above the scrim, so the chips switch panels in one tap */
   pointer-events: none;
 }
 
@@ -359,6 +359,13 @@ a:focus-visible {
     filter: blur(10px);
     transform: translateY(8px);
   }
+}
+
+.place.two {
+  white-space: normal;
+  width: auto;
+  text-wrap: balance;
+  line-height: 0.98;
 }
 
 .place {
@@ -628,6 +635,11 @@ a:focus-visible {
   display: none;
 }
 
+.caption.flip {
+  align-items: flex-end;
+  text-align: right;
+}
+
 .c-place {
   font-style: italic;
   font-weight: 400;
@@ -764,12 +776,14 @@ a:focus-visible {
 }
 
 .panel li .pick:hover .k-place,
-.panel li .pick:focus-visible .k-place,
-.panel li.on .k-place {
+.panel li .pick:focus-visible .k-place {
   color: var(--amber);
 }
 
 .k-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--mono);
   font-weight: 400;
   font-size: 10.5px;

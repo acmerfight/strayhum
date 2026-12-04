@@ -16,6 +16,7 @@ const TEXT = {
   turning: 'Turning the record…',
   following: 'Following the groove west…',
   returning: 'Going back…',
+  resuming: 'Lowering the needle…',
   listening: 'Listening for the music…',
   noSignal: 'No music reached us from there. Moving on.',
   lostRetry: 'The music dropped. Trying again…',
@@ -189,19 +190,28 @@ function renderNow() {
   document.title = `${placeOf(s)} — strayhum`;
 }
 
-// Long names shrink to one line instead of breaking mid-word.
+// Long names shrink to fit one line, measured once. Names too long to shrink
+// gracefully (down to 62% of the display size) break into two balanced lines.
 function fitPlace() {
   const el = $('now-place');
   el.style.fontSize = '';
-  requestAnimationFrame(() => {
-    let size = parseFloat(getComputedStyle(el).fontSize);
-    const max = el.parentElement.clientWidth;
-    while (el.scrollWidth > max && size > 30) {
-      size -= 2;
-      el.style.fontSize = `${size}px`;
-    }
-  });
+  el.classList.remove('two');
+  const base = parseFloat(getComputedStyle(el).fontSize);
+  const max = el.parentElement.clientWidth;
+  const width = el.scrollWidth;
+  if (width <= max) return;
+  const size = (base * max) / width;
+  if (size >= base * 0.62) {
+    el.style.fontSize = `${Math.floor(size)}px`;
+    return;
+  }
+  el.classList.add('two');
+  el.style.fontSize = `${Math.floor(base * 0.62)}px`;
 }
+addEventListener('resize', () => {
+  cancelAnimationFrame(fitPlace.raf);
+  fitPlace.raf = requestAnimationFrame(() => $('now-place').textContent && fitPlace());
+});
 
 function showNow() {
   if (!$('intro').hidden && !$('intro').classList.contains('leaving')) {
@@ -227,7 +237,7 @@ function setPaused(paused) {
 // the surface noise runs until the music arrives. The place is named only once
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
-async function go(index, { along = false, back = false } = {}) {
+async function go(index, { along = false, back = false, resume = false } = {}) {
   if (index < 0 || index === undefined) return;
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
@@ -236,7 +246,7 @@ async function go(index, { along = false, back = false } = {}) {
   const travelling = along && state.current >= 0 && record.mode === 'playing';
   showNow();
   $('now').classList.add('arriving');
-  setStatus(back ? t('returning') : travelling ? t('following') : t('turning'));
+  setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following') : t('turning'));
   record.setLevel(0);
   const station = state.stations[index];
   let settled = false;
@@ -258,6 +268,8 @@ async function go(index, { along = false, back = false } = {}) {
   record.markVisited(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
   renderNow();
+  renderKept();
+  meter();
   $('now').classList.remove('arriving');
   setStatus('');
   player.fadeIn(2.4);
@@ -305,7 +317,7 @@ function scheduleDrift() {
 function togglePause() {
   if (state.current < 0 && state.target < 0) return;
   if (state.paused) {
-    go(state.current >= 0 ? state.current : state.target, { back: true });
+    go(state.current >= 0 ? state.current : state.target, { back: true, resume: true });
     return;
   }
   state.seq++;
@@ -366,15 +378,37 @@ function renderKept() {
     ...state.kept
       .map((id) => byId.get(id))
       .filter((i) => i !== undefined)
-      .map((i) =>
-        stationButton(i, (j) => {
+      .map((i) => {
+        const li = stationButton(i, (j) => {
           closePanels();
           go(j);
-        }),
-      ),
+        });
+        if (i === state.current) {
+          li.classList.add('on');
+          const dot = document.createElement('span');
+          dot.className = 'light night';
+          li.querySelector('.k-place').prepend(dot);
+        }
+        const remove = document.createElement('button');
+        remove.className = 'mini remove';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', `Remove ${placeOf(state.stations[i])}`);
+        remove.addEventListener('click', () => unkeep(state.stations[i].id));
+        li.append(remove);
+        return li;
+      }),
   );
   $('kept-count').textContent = String(state.kept.length);
   $('kept').querySelector('.kept-tools').hidden = state.kept.length === 0;
+}
+
+function unkeep(id) {
+  state.kept = state.kept.filter((k) => k !== id);
+  store.set('kept', state.kept);
+  renderKept();
+  if (state.current >= 0) renderNow();
+  scheduleDrift();
+  $('kept').querySelector('.pick, .mini')?.focus();
 }
 
 function mergeKept(ids) {
@@ -432,7 +466,7 @@ function renderFind() {
   const list = $('find-list');
   if (!q) {
     list.replaceChildren();
-    $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} places. Type to look.`;
+    $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} stations. Type to look.`;
     return;
   }
   state.stations.forEach((s) => {
@@ -468,8 +502,8 @@ function renderFind() {
   );
   $('find-hint').textContent = hits.length
     ? hits.length > shown.length
-      ? `${shown.length} of ${hits.length} places`
-      : `${hits.length} place${hits.length === 1 ? '' : 's'}`
+      ? `${shown.length} of ${hits.length} stations`
+      : `${hits.length} station${hits.length === 1 ? '' : 's'}`
     : 'Nowhere by that name on the record.';
 }
 
@@ -545,11 +579,19 @@ record.on('hover', (i, at) => {
   $('cap-place').textContent = placeOf(s);
   const time = localTime(s.tz);
   $('cap-meta').textContent = [s.city ? regionName(s.cc) : '', time, s.genre !== 'music' ? s.genre : ''].filter(Boolean).join(' · ');
-  // Anchor the caption to the light itself, up and to the right of its ring.
+  // Anchor the caption to the light itself, up and beside its ring: to the
+  // right, or to the left where the right edge is near; always on screen,
+  // below the header.
   const p = record.screenOf(i);
-  cap.style.setProperty('--x', `${p.x + 18}px`);
-  cap.style.setProperty('--y', `${p.y - 58}px`);
   cap.hidden = false;
+  const w = cap.offsetWidth;
+  const h = cap.offsetHeight;
+  const flip = p.x + 18 + w > innerWidth - 24;
+  const x = flip ? p.x - 18 - w : p.x + 18;
+  const y = p.y - 58;
+  cap.style.setProperty('--x', `${Math.max(16, Math.min(innerWidth - w - 16, x))}px`);
+  cap.style.setProperty('--y', `${Math.max(84, Math.min(innerHeight - h - 16, y))}px`);
+  cap.classList.toggle('flip', flip);
 });
 
 record.on('pick', (i) => {
@@ -580,6 +622,7 @@ player.on('lost', () => {
         if (!c) return moveOn(index, seq);
         setStatus('');
         player.fadeIn(1.6);
+        meter();
       },
       () => seq === state.seq && moveOn(index, seq),
     );
@@ -595,15 +638,21 @@ function moveOn(index, seq) {
   }, 900);
 }
 
-// Feed the record either the measured level or a slow breath.
-(function meter() {
-  if (state.current >= 0 && !state.paused) {
+// Feed the record either the measured level or a slow breath, only while music plays.
+function meter() {
+  if (meter.on) return;
+  meter.on = true;
+  const tick = () => {
+    if (state.current < 0 || state.paused) {
+      meter.on = false;
+      return;
+    }
     const measured = player.level();
-    const v = measured ?? (state.still ? 0.35 : 0.35 + 0.15 * Math.sin(performance.now() / 900));
-    record.setLevel(v);
-  }
-  requestAnimationFrame(meter);
-})();
+    record.setLevel(measured ?? (state.still ? 0.35 : 0.35 + 0.15 * Math.sin(performance.now() / 900)));
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 
 $('drop').addEventListener('click', () => go(pickRandom()));
 $('groove').addEventListener('click', () => go(pickAlongGroove(state.current >= 0 ? state.current : state.target), { along: true }));

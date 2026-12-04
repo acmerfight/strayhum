@@ -529,6 +529,7 @@ export class Record {
 
   setMask(fn) {
     if (!this.points) return;
+    this.shown = Uint8Array.from(this.stations, (s) => (fn(s) ? 1 : 0));
     const pm = this.points.geometry.getAttribute('aMask');
     const tm = this.trails.geometry.getAttribute('aMask');
     const per = TRAIL_SEGMENTS * 2;
@@ -728,6 +729,8 @@ export class Record {
     let best = -1;
     let bestD = limit * limit;
     for (let i = 0; i < this.stations.length; i++) {
+      // A light dimmed by the Night only filter cannot be picked: what you see is what you get.
+      if (this.shown && !this.shown[i]) continue;
       const s = this.stations[i];
       const d = (s.x - x) ** 2 + (s.y - y) ** 2;
       if (d < bestD) {
