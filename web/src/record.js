@@ -612,7 +612,11 @@ export class Record {
     this.playIndex = index;
     this.lightUniforms.uPlaying.value = index;
     const done = new Promise((resolve) => {
-      this.anim = { t: 0, duration, rot0: this.rot, delta, r0: this.needleR, r1: s.r, travelling, resolve };
+      this.anim = short
+        ? // Reduced motion (or Hold still): nothing turns. The record dims, is
+          // set to the station with the needle on it, and comes back.
+          { cut: true, t: 0, duration: 0.55, rot1: this.rot + delta, r1: s.r, resolve }
+        : { t: 0, duration, rot0: this.rot, delta, r0: this.needleR, r1: s.r, travelling, resolve };
     });
     // A hidden tab draws nothing, so land at once.
     if (document.hidden) this.finishAnim();
@@ -622,11 +626,12 @@ export class Record {
   // Lift the needle back to its rest beyond the rim.
   lift({ quick = false } = {}) {
     if (this.anim) this.anim.resolve();
+    this.canvas.style.opacity = '';
     this.mode = 'idle';
     this.playIndex = -1;
     if (this.lightUniforms) this.lightUniforms.uPlaying.value = -1;
     const short = this.reducedMotion || this.still;
-    this.anim = { t: 0, duration: short ? 0.3 : quick ? 0.6 : 1.4, rot0: this.rot, delta: 0, r0: this.needleR, r1: NEEDLE_OUT, parking: true, resolve: () => {} };
+    this.anim = { t: 0, duration: short ? 0 : quick ? 0.6 : 1.4, rot0: this.rot, delta: 0, r0: this.needleR, r1: NEEDLE_OUT, parking: true, resolve: () => {} };
     if (document.hidden) this.finishAnim();
   }
 
@@ -774,7 +779,26 @@ export class Record {
     u.uTime.value += dt;
     if (u.uOpen.value < 1) u.uOpen.value = Math.min(1, u.uOpen.value + dt / 3.2);
 
-    if (this.anim) {
+    if (this.anim?.cut) {
+      // Dim for 0.2 s, cut to the station while dim, come back over 0.35 s.
+      const a = this.anim;
+      a.t += dt / a.duration;
+      const k = Math.min(1, a.t);
+      if (k >= 0.36 && !a.turned) {
+        a.turned = true;
+        this.rot = a.rot1;
+        this.needleR = a.r1;
+        u.uPlayR.value = a.r1;
+      }
+      this.canvas.style.opacity = k >= 1 ? '' : String(k < 0.36 ? 1 - 0.85 * (k / 0.36) : 0.15 + 0.85 * ((k - 0.36) / 0.64));
+      if (k >= 1) {
+        this.anim = null;
+        this.mode = 'playing';
+        this.playStart = performance.now();
+        this.rotAtPlay = this.rot;
+        a.resolve();
+      }
+    } else if (this.anim) {
       const a = this.anim;
       a.t += a.duration > 0 ? dt / a.duration : 1;
       const t = Math.min(1, a.t);

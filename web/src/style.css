@@ -1145,4 +1145,12 @@ body.still .live {
   .live {
     animation: none;
   }
+
+  /* nothing slides; words only fade */
+  .now.arriving .eyebrow,
+  .now.arriving .where,
+  .now.arriving .station-row,
+  .intro.leaving {
+    transform: none;
+  }
 }

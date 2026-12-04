@@ -36,7 +36,8 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   stops "Drift west" from carrying you away from it.
 - Find (`/`) searches city, country and station and is the keyboard route onto
   the record. Hold still stops the turning and twinkling (on by default with
-  reduced motion). Kept places can be copied as a link, exported and imported.
+  reduced motion). With either, dropping the needle never spins the record:
+  it dims, is set to the station, and comes back. Kept places can be copied as a link, exported and imported.
 - Places whose music played this visit keep a faint ember arc along their
   groove, so after an hour the record holds the trace of tonight's listening.
   It is not stored; a new visit starts clean.
