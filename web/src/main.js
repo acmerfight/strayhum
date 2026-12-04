@@ -182,7 +182,12 @@ function renderNow() {
     $('now-place').textContent = placeOf(s);
     fitPlace();
   }
-  $('now-where').textContent = whereOf(s);
+  // Coordinates are one unit: the line may break at its "·", never inside them.
+  const [head, coords] = whereOf(s).split(/ · (?=[\d.]+°)/);
+  const unit = document.createElement('span');
+  unit.className = 'nowrap';
+  unit.textContent = coords ?? head;
+  $('now-where').replaceChildren(...(coords ? [`${head} · `, unit] : [unit]));
   $('now-station').textContent = s.name;
   $('now-meta').textContent = s.genre !== 'music' ? s.genre : '';
   $('inscription').textContent = [placeOf(s), time].filter(Boolean).join(' · ');
@@ -668,10 +673,15 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   const topH = document.querySelector('.top').getBoundingClientRect().bottom;
   // Half the record's width at the row of a block nearest its centre.
   const half = (dy) => (dy <= 0 ? R : dy >= R ? 0 : Math.sqrt(R * R - dy * dy));
-  const room = (h) => Math.max(240, Math.min(460, cx - half(h) - gx - 36));
+  const room = (h) => Math.max(240, Math.min(460, cx - half(h) - gx - 32));
+  // Each row gets the room at its own height: the deck's first row (play,
+  // groove, anywhere) sits higher than its switches, the label's place
+  // line higher than its coordinates.
+  const deckTop = topH + 18;
   document.body.style.setProperty('--top-h', `${topH}px`);
-  document.body.style.setProperty('--label-w', `${room(base - 250 - cy)}px`);
-  document.body.style.setProperty('--deck-w', `${room(cy - (topH + 18 + 130))}px`);
+  document.body.style.setProperty('--deck-w', `${room(cy - (deckTop + 56))}px`);
+  document.body.style.setProperty('--label-w', `${room(base - 200 - cy)}px`);
+  document.body.style.setProperty('--where-w', `${room(base - 95 - cy)}px`);
 });
 record.emit('layout', record.layout);
 

@@ -200,9 +200,39 @@ a:focus-visible {
 
 .deck .row2 {
   margin-top: 0;
-  flex-wrap: wrap;
   justify-content: flex-end;
-  row-gap: 12px;
+  gap: 22px;
+}
+
+.deck .long {
+  display: none;
+}
+
+.deck .vol input {
+  width: 56px;
+}
+
+/* Controls wrap only between whole groups (play and back; groove and
+   anywhere; volume and the two switches), never leaving one word on a line. */
+.controls .group {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+}
+
+.actions {
+  flex-wrap: nowrap;
+}
+
+/* Lower rows of the label have more room beside the round record. A pair
+   of coordinates never breaks; the line may only break at its "·". */
+.stage .where {
+  width: var(--where-w, auto);
+  text-wrap: pretty;
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 #now[hidden] ~ .deck {
@@ -995,7 +1025,10 @@ body.still .live {
 
 /* ---------- portrait ---------- */
 
-@media (max-aspect-ratio: 19/20) {
+/* Stacked (record above, label below) wherever the round record leaves no
+   room at its corners: portrait, and near-square screens. Mirrors
+   Record.resize(). */
+@media (max-aspect-ratio: 29/20) {
   .top {
     padding-top: calc(22px + env(safe-area-inset-top));
   }
