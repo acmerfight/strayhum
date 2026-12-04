@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0e13" />
+    <title>strayhum — somewhere, a song is playing</title>
+    <meta name="description" content="Live music radio from everywhere, pressed onto one record. Drop the needle and follow the groove around the world." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230a0e13' stroke='%23e9e3d6' stroke-opacity='.4'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23ffb46b' stroke-opacity='.8'/%3E%3Ccircle cx='46' cy='42' r='3.2' fill='%23ffc88f'/%3E%3C/svg%3E" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+  </head>
+  <body>
+    <!-- The record before WebGL is ready: same place, same tone, so the first paint is already the record. -->
+    <svg class="poster" viewBox="-1 -1 2 2" aria-hidden="true">
+      <circle r="0.998" fill="#080b10" stroke="#d9d3c6" stroke-opacity="0.22" stroke-width="0.004" />
+      <circle r="0.075" fill="#030405" stroke="#d9d3c6" stroke-opacity="0.18" stroke-width="0.004" />
+      <circle r="0.006" fill="#d9d3c6" fill-opacity="0.5" />
+    </svg>
+    <canvas id="record" aria-label="The Earth as a record seen from above the North Pole. Each point of light is a live music station." role="img"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="top">
+      <div class="brand">
+        <a class="mark" href="./">strayhum</a>
+        <p class="motto">music only, live from everywhere</p>
+      </div>
+      <nav class="tools" aria-label="Tools">
+        <button class="chip" id="find-toggle" aria-expanded="false" aria-controls="find" aria-keyshortcuts="/">Find<span class="long"> a place</span></button>
+        <button class="chip" id="night" aria-pressed="false">Night<span class="long"> only</span></button>
+        <button class="chip" id="kept-toggle" aria-expanded="false" aria-controls="kept">Kept <span id="kept-count" class="count">0</span></button>
+        <button class="chip" id="still" aria-pressed="false" title="Stop the record turning and the lights twinkling"><span class="long">Hold </span>still</button>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <section class="intro" id="intro">
+        <p class="eyebrow reveal r1"><span class="live" aria-hidden="true"></span><span id="intro-eyebrow"></span></p>
+        <h1 class="hero reveal r2">Somewhere,<br /><em>a song is playing.</em></h1>
+        <p class="sub reveal r3">Every live music station on Earth, pressed onto one record. Drop the needle and listen in.</p>
+        <button class="drop reveal r4" id="drop">
+          <span class="ring" aria-hidden="true"><span class="pin"></span></span>
+          <span class="label">Drop the needle</span>
+        </button>
+      </section>
+
+      <section class="now" id="now" hidden>
+        <div aria-live="polite" aria-atomic="true">
+          <p class="eyebrow"><span class="live" aria-hidden="true"></span><span id="now-eyebrow"></span></p>
+          <h2 class="place" id="now-place"></h2>
+          <p class="where" id="now-where"></p>
+          <p class="station"><span id="now-station"></span><span class="meta" id="now-meta"></span></p>
+        </div>
+        <p class="status" id="status" role="status"></p>
+        <div class="controls">
+          <button class="round small" id="back" aria-label="Back to the last place" aria-keyshortcuts="ArrowLeft" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 7 9.5 12l5 5" /></svg>
+          </button>
+          <button class="round" id="toggle" aria-label="Pause" aria-keyshortcuts="Space">
+            <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" /></svg>
+            <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
+          </button>
+          <div class="actions">
+            <button class="act" id="groove" aria-keyshortcuts="ArrowRight N">Follow the groove</button>
+            <button class="act" id="anywhere" aria-keyshortcuts="R">Anywhere</button>
+            <button class="act" id="keep" aria-pressed="false" aria-keyshortcuts="K">Keep</button>
+          </div>
+        </div>
+        <div class="row2">
+          <label class="vol" id="vol"><span class="sr">Volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
+          <label class="toggle"><input type="checkbox" id="drift" /> <span>Drift west<span class="long"> on my own</span></span></label>
+          <label class="toggle"><input type="checkbox" id="needle-sound" /> <span>Needle sound</span></label>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel find" id="find" hidden aria-label="Find a place">
+      <label class="sr" for="find-input">Find a city, country or station</label>
+      <input id="find-input" type="search" placeholder="A city, a country, a station…" autocomplete="off" spellcheck="false" />
+      <p class="hint" id="find-hint"></p>
+      <ol id="find-list"></ol>
+    </aside>
+
+    <aside class="panel kept" id="kept" hidden aria-label="Places you kept">
+      <h3>Places you kept</h3>
+      <ol id="kept-list"></ol>
+      <p class="empty">Nothing yet. Keep a place you love.</p>
+      <div class="kept-tools">
+        <button class="mini" id="kept-link">Copy link</button>
+        <button class="mini" id="kept-export">Export</button>
+        <label class="mini">Import<input type="file" id="kept-import" accept="application/json,.json" class="sr" /></label>
+      </div>
+      <p class="hint" id="kept-hint" role="status"></p>
+    </aside>
+
+    <div class="caption" id="caption" hidden>
+      <span class="c-place" id="cap-place"></span>
+      <span class="c-meta" id="cap-meta"></span>
+    </div>
+
+    <footer class="foot">
+      <p id="foot"></p>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

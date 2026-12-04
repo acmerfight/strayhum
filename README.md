@@ -1,0 +1,101 @@
+# strayhum
+
+Live music radio from everywhere, pressed onto one record.
+
+The Earth is drawn as a record seen from above the North Pole, in light rather
+than as an object. Every point of light is a live music station, and each one
+leaves a faint trail along its own groove, like star trails around the pole.
+Land is a moonlit tone; stations where it is night now glow warm, those in
+daylight stay cool. Drop the needle and the record turns until a station sits
+under a thread of light; the groove you are in lights up all the way round.
+Follow the groove to travel west along the same latitude. Once the needle is
+down, the record turns at the speed of the Earth: one revolution per sidereal
+day.
+
+## How playback behaves
+
+Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
+
+- The stream connects while the record turns. When the needle lands, surface
+  noise runs until music actually plays, and only then is the place named. A
+  station that gives no music is never named: the needle lifts (or slides on
+  along the groove) and the record moves to the next place. After six misses
+  in a row it stops and says so.
+- While playing, a watchdog treats a frozen playback clock (10 s) or, for
+  streams that allow analysis, measured silence below about -60 dBFS (18 s) as
+  lost. It retries the same station once, then follows the groove.
+- Streams that allow cross-origin reads are levelled (a slow gain within
+  ±6 dB toward a common loudness, then a gentle compressor). The needle sound
+  is quieter than the music, skipped when sliding along a groove, and can be
+  turned off.
+- On iOS, streams play straight from the media element (no Web Audio graph),
+  so the lock screen keeps playing; volume is the hardware's.
+- Media Session: lock screen and headphone controls show the station and place;
+  next and previous move along the groove and back.
+- Back (← or the button) returns to the last place that played. Keeping a place
+  stops "Drift west" from carrying you away from it.
+- Find (`/`) searches city, country and station and is the keyboard route onto
+  the record. Hold still stops the turning and twinkling (on by default with
+  reduced motion). Kept places can be copied as a link, exported and imported.
+- Lights are rendered in HDR: only night lights and the one under the needle
+  burn above 1.0, a bloom picks those out, and a final pass rolls highlights off
+  toward white and dithers the dark. When frames run slow the pixel ratio drops,
+  then the bloom. Drawing stops in hidden tabs and halves while just playing.
+  Add `?hq` to pin full quality.
+- After 12 s without input while music plays, desktop pages go quiet: only the
+  record remains until the pointer moves.
+
+## Layout
+
+- `web/`: the site (Vite + three.js). `pnpm install && pnpm dev`, then open
+  http://127.0.0.1:5199. `pnpm build` writes a static site to `web/dist/`.
+- `scripts/`: the catalog pipeline (Python, run with `uv run python -I ...`).
+- `docs/shots/`: reference screenshots.
+- `reports/` and `research_notes/`: the design research (comparable products,
+  award work and data-art practice, perception and UX studies, WebGL and audio
+  craft) that the current design follows.
+
+## Catalog pipeline
+
+```sh
+uv run python -I scripts/fetch_stations.py data/stations.json
+curl -sSfo data/geonames/admin1CodesASCII.txt https://download.geonames.org/export/dump/admin1CodesASCII.txt
+uv run python -I scripts/probe_icy.py data/stations.json data/icy_headers.jsonl 96
+uv run python -I scripts/build_catalog.py data/stations.json scripts/select_sample.py \
+  web/public/stations.json data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl
+```
+
+1. `fetch_stations.py` pages through the Radio Browser directory.
+2. `probe_icy.py` opens each candidate stream just long enough to read the
+   station-level headers its server declares (`icy-genre`, `icy-name`,
+   `icy-description`).
+3. `build_catalog.py` keeps HTTPS streams that browsers can play directly and
+   that passed Radio Browser's health check in the last week, then keeps
+   **music stations**: a music or genre tag (also beside news tags), a music
+   word in the name, or a music genre declared by the stream server. It judges
+   what a station is, never what it happens to be playing: music stations talk
+   too. Stations without coordinates are placed from their stated city or
+   region (`places.py`, GeoNames), shown at that level and no finer; the rest
+   stay off the record.
+4. `select_sample.py`, `capture.py` and `classify.py` are the first validation
+   study below (tag buckets, ICY titles, an AudioSet classifier); they are not
+   used to include or exclude stations.
+
+### First validation run (2026-12-04)
+
+| Group | Captured | ICY artist-title | Every segment music | No music at all |
+| --- | --- | --- | --- | --- |
+| Music tags (120 sampled) | 106 | 79 | 76 | 12 |
+| Talk tags (30 sampled) | 24 | 4 | 8 | 14 |
+
+Tags alone give about 72% stations that are music at a given moment. The
+no-music music-tagged stations were ads, premium-only notices, lectures and
+nature sounds. ICY titles separate the groups well. The classifier sometimes
+scores sung vocals as speech, so the catalog only excludes stations where most
+segments have a music probability below 0.3.
+
+## Credits
+
+Station directory: Radio Browser. Places and time zones: GeoNames (CC BY 4.0).
+Coastlines: Natural Earth via world-atlas. Fonts: Cormorant Garamond and IBM Plex Mono
+(SIL OFL). Audio streams directly from each broadcaster.

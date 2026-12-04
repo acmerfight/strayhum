@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+captures/
+data/
+web/node_modules/
+web/dist/

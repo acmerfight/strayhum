@@ -1,0 +1,333 @@
+// Live stream playback with a synthesized needle drop.
+//
+// Streams that allow cross-origin reads run through Web Audio: a level meter,
+// a slow loudness leveller and a gentle compressor, plus silence detection.
+// Others play straight from the media element and are watched for stalls only.
+// On iOS every stream plays straight from the element, because a suspended
+// AudioContext there silences the lock screen.
+
+const IS_IOS =
+  /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+const ATTEMPT_MS = 8000; // per connection attempt
+const STALL_MS = 10000; // playback clock frozen this long = lost
+const SILENCE_MS = 18000; // measured silence this long = dead air
+const SILENCE_RMS = 0.001; // about -60 dBFS
+const TARGET_RMS = 0.11; // loudness the leveller steers toward
+const AGC_LIMIT = 2; // at most ±6 dB of levelling
+
+export class Player {
+  constructor() {
+    this.ctx = null;
+    this.volume = 0.85;
+    this.current = null;
+    this.listeners = {};
+    this.buf = new Float32Array(1024);
+    this.needleSound = true;
+    this.cue = null;
+    this.canSetVolume = !IS_IOS;
+    if (IS_IOS && navigator.audioSession) {
+      try {
+        navigator.audioSession.type = 'playback';
+      } catch {
+        /* older WebKit */
+      }
+    }
+  }
+
+  get ios() {
+    return IS_IOS;
+  }
+
+  on(name, fn) {
+    (this.listeners[name] ||= []).push(fn);
+  }
+
+  emit(name, ...args) {
+    (this.listeners[name] || []).forEach((fn) => fn(...args));
+  }
+
+  ensureContext() {
+    if (!this.ctx) {
+      this.ctx = new AudioContext();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.volume;
+      this.master.connect(this.ctx.destination);
+      // Music bus: a soft compressor evens out the jumps between stations.
+      this.bus = this.ctx.createDynamicsCompressor();
+      this.bus.threshold.value = -20;
+      this.bus.knee.value = 14;
+      this.bus.ratio.value = 3;
+      this.bus.attack.value = 0.02;
+      this.bus.release.value = 0.4;
+      this.bus.connect(this.master);
+      // Needle sounds sit well under the music.
+      this.fx = this.ctx.createGain();
+      this.fx.gain.value = 0.7;
+      this.fx.connect(this.master);
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return this.ctx;
+  }
+
+  setVolume(v) {
+    this.volume = v;
+    if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+    if (this.current && !this.current.graph) this.current.el.volume = v * this.current.fade;
+  }
+
+  setNeedleSound(on) {
+    this.needleSound = on;
+    if (!on) this.stopCue(0.2);
+  }
+
+  surfaceNoise(seconds) {
+    const ctx = this.ctx;
+    const rate = ctx.sampleRate;
+    const buffer = ctx.createBuffer(1, Math.floor(seconds * rate), rate);
+    const data = buffer.getChannelData(0);
+    let hiss = 0;
+    for (let i = 0; i < data.length; i++) {
+      hiss = hiss * 0.97 + (Math.random() * 2 - 1) * 0.03;
+      let v = hiss * 0.5;
+      if (Math.random() < 0.0008) v += (Math.random() * 2 - 1) * 0.8;
+      else if (Math.random() < 0.003) v += (Math.random() * 2 - 1) * 0.15;
+      data[i] = v;
+    }
+    return buffer;
+  }
+
+  // The needle touches the record: a soft thump, then surface noise that keeps
+  // turning under the needle until the music arrives (or the needle lifts).
+  needleDrop({ thump = true } = {}) {
+    if (!this.needleSound) return;
+    const ctx = this.ensureContext();
+    const now = ctx.currentTime;
+    if (thump) {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.frequency.setValueAtTime(88, now);
+      osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.2, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      osc.connect(g).connect(this.fx);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    }
+    this.stopCue(0.05);
+    this.noiseBuffer ||= this.surfaceNoise(4);
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2400;
+    band.Q.value = 0.6;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.11, now + 0.05);
+    src.connect(band).connect(g).connect(this.fx);
+    src.start(now);
+    this.cue = { src, g };
+  }
+
+  stopCue(seconds = 1.6) {
+    const cue = this.cue;
+    if (!cue || !this.ctx) return;
+    this.cue = null;
+    const now = this.ctx.currentTime;
+    cue.g.gain.cancelScheduledValues(now);
+    cue.g.gain.setValueAtTime(Math.max(0.0001, cue.g.gain.value), now);
+    cue.g.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
+    cue.src.stop(now + seconds + 0.05);
+  }
+
+  // A tiny click as the needle leaves the record.
+  lift() {
+    this.stopCue(0.25);
+    if (!this.needleSound || !this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.frequency.value = 140;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.05, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    osc.connect(g).connect(this.fx);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  // Begin connecting; resolves when audio is flowing (still silent).
+  async connect(station) {
+    this.ensureContext();
+    this.stop();
+    const token = {};
+    this.token = token;
+    let c = null;
+    if (!IS_IOS) {
+      try {
+        c = await this.attempt(station.url, true, token);
+      } catch {
+        c = null;
+      }
+      if (this.token !== token) return this.dispose(c), null;
+    }
+    if (!c) {
+      c = await this.attempt(station.url, false, token);
+      if (this.token !== token) return this.dispose(c), null;
+    }
+    this.current = c;
+    this.watch(c);
+    return c;
+  }
+
+  attempt(url, cors, token) {
+    return new Promise((resolve, reject) => {
+      const el = new Audio();
+      if (cors) el.crossOrigin = 'anonymous';
+      el.preload = 'auto';
+      const c = { el, graph: null, fade: 0, cors, ema: 0, quietSince: 0 };
+      if (cors) {
+        const source = this.ctx.createMediaElementSource(el);
+        const analyser = this.ctx.createAnalyser();
+        analyser.fftSize = 1024;
+        const fade = this.ctx.createGain();
+        fade.gain.value = 0;
+        const level = this.ctx.createGain();
+        // Measure the raw stream, then fade and level it into the music bus.
+        source.connect(analyser);
+        source.connect(fade).connect(level).connect(this.bus);
+        c.graph = { source, analyser, fade, level };
+      } else {
+        el.volume = 0;
+      }
+      const done = (ok, err) => {
+        clearTimeout(timer);
+        el.removeEventListener('playing', onPlaying);
+        el.removeEventListener('error', onError);
+        if (ok) resolve(c);
+        else {
+          this.dispose(c);
+          reject(err);
+        }
+      };
+      const onPlaying = () => done(true);
+      const onError = () => done(false, new Error('stream error'));
+      const timer = setTimeout(() => done(false, new Error('timeout')), ATTEMPT_MS);
+      el.addEventListener('playing', onPlaying);
+      el.addEventListener('error', onError);
+      el.src = url;
+      el.play().catch((e) => {
+        if (this.token === token) done(false, e);
+      });
+    });
+  }
+
+  fadeIn(seconds = 2.4) {
+    const c = this.current;
+    if (!c) return;
+    this.stopCue(seconds * 0.8);
+    if (c.graph) {
+      const g = c.graph.fade.gain;
+      const now = this.ctx.currentTime;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(0.0001, now);
+      g.exponentialRampToValueAtTime(1, now + seconds);
+      c.fade = 1;
+    } else if (!this.canSetVolume) {
+      // iOS ignores element volume; the music simply begins.
+      c.fade = 1;
+      c.el.volume = 1;
+    } else {
+      const start = performance.now();
+      const step = () => {
+        if (this.current !== c) return;
+        c.fade = Math.min(1, (performance.now() - start) / (seconds * 1000));
+        c.el.volume = this.volume * c.fade * c.fade;
+        if (c.fade < 1) requestAnimationFrame(step);
+      };
+      step();
+    }
+  }
+
+  // Watch for a stream that stops: errors, a frozen clock, or (when we can
+  // listen) a long stretch of silence. Also steers the loudness leveller.
+  watch(c) {
+    let lastTime = c.el.currentTime;
+    let lastMove = performance.now();
+    c.quietSince = 0;
+    const lost = (why) => {
+      if (this.current !== c) return;
+      clearInterval(c.tick);
+      this.emit('lost', why);
+    };
+    c.el.addEventListener('error', () => lost('error'));
+    c.el.addEventListener('ended', () => lost('ended'));
+    c.tick = setInterval(() => {
+      if (this.current !== c) return clearInterval(c.tick);
+      const now = performance.now();
+      if (c.el.currentTime !== lastTime) {
+        lastTime = c.el.currentTime;
+        lastMove = now;
+      } else if (!c.el.paused && now - lastMove > STALL_MS) {
+        return lost('stall');
+      }
+      if (!c.graph) return;
+      const rms = this.rms(c);
+      if (rms < SILENCE_RMS) {
+        c.quietSince ||= now;
+        if (now - c.quietSince > SILENCE_MS) return lost('silence');
+        return;
+      }
+      c.quietSince = 0;
+      // Leveller: a slow average of loudness, nudged toward the target.
+      c.ema = c.ema ? c.ema * 0.94 + rms * 0.06 : rms;
+      const gain = Math.min(AGC_LIMIT, Math.max(1 / AGC_LIMIT, TARGET_RMS / c.ema));
+      c.graph.level.gain.setTargetAtTime(gain, this.ctx.currentTime, 1.5);
+    }, 250);
+  }
+
+  rms(c) {
+    c.graph.analyser.getFloatTimeDomainData(this.buf);
+    let sum = 0;
+    for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    return Math.sqrt(sum / this.buf.length);
+  }
+
+  // 0..1 loudness for the visuals, or null when the stream cannot be analysed.
+  level() {
+    const c = this.current;
+    if (!c || !c.graph) return null;
+    return Math.min(1, this.rms(c) * 3.2 * c.graph.level.gain.value);
+  }
+
+  dispose(c) {
+    if (!c) return;
+    clearInterval(c.tick);
+    try {
+      c.el.pause();
+      c.el.removeAttribute('src');
+      c.el.load();
+      if (c.graph) c.graph.source.disconnect();
+    } catch {
+      /* already gone */
+    }
+  }
+
+  stop() {
+    this.token = null;
+    const c = this.current;
+    this.current = null;
+    if (!c) return;
+    clearInterval(c.tick);
+    if (c.graph && this.ctx) {
+      c.graph.fade.gain.cancelScheduledValues(this.ctx.currentTime);
+      c.graph.fade.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+      setTimeout(() => this.dispose(c), 600);
+    } else {
+      this.dispose(c);
+    }
+  }
+}

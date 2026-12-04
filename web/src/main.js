@@ -1,0 +1,721 @@
+import '@fontsource/cormorant-garamond/300.css';
+import '@fontsource/cormorant-garamond/300-italic.css';
+import '@fontsource/cormorant-garamond/400.css';
+import '@fontsource/cormorant-garamond/400-italic.css';
+import '@fontsource/cormorant-garamond/500.css';
+import '@fontsource/ibm-plex-mono/300.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import './style.css';
+import { Record } from './record.js';
+import { Player } from './player.js';
+import { sunVector, isNight, formatCoord } from './geo.js';
+
+const TEXT = {
+  pause: 'Pause',
+  play: 'Play',
+  turning: 'Turning the record…',
+  following: 'Following the groove west…',
+  returning: 'Going back…',
+  listening: 'Listening for the music…',
+  noSignal: 'No music reached us from there. Moving on.',
+  lostRetry: 'The music dropped. Trying again…',
+  lostMove: 'The music stopped there. Moving on.',
+  quiet: 'The air is quiet everywhere we tried. Check your connection, then drop the needle again.',
+  introEyebrow: (n) => `${n.toLocaleString('en')} music stations · live now`,
+  foot: () =>
+    'Directory <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · places GeoNames<span class="long"> · the record turns once a day, like the Earth</span>',
+};
+
+const MAX_FAILURES = 6;
+const IDLE_MS = 12000;
+// Touch has no hover to wake the page, and a tap on the record picks a place.
+const QUIET_MODE = matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(key, fallback) {
+    try {
+      return JSON.parse(localStorage.getItem(`strayhum.${key}`)) ?? fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try {
+      localStorage.setItem(`strayhum.${key}`, JSON.stringify(value));
+    } catch {
+      /* private mode */
+    }
+  },
+};
+
+const t = (key, ...args) => {
+  const v = TEXT[key];
+  return typeof v === 'function' ? v(...args) : v;
+};
+
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = {
+  stations: [],
+  current: -1, // the station whose music is (or was last) playing
+  target: -1, // the station the needle is heading for
+  history: [], // stations that actually played, for Back
+  dead: new Set(), // stations that gave no music this visit
+  paused: false,
+  failures: 0,
+  retriedFor: -1,
+  nightOnly: store.get('night', false),
+  drift: store.get('drift', false),
+  needleSound: store.get('needleSound', true),
+  still: store.get('still', reducedMotion),
+  kept: store.get('kept', []),
+  driftTimer: null,
+  seq: 0,
+};
+
+const record = new Record($('record'), { reducedMotion, still: state.still });
+const player = new Player();
+record.setSunSource(() => sunVector());
+player.setNeedleSound(state.needleSound);
+
+function regionName(cc) {
+  try {
+    return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc;
+  } catch {
+    return cc;
+  }
+}
+
+function localHour(tz) {
+  try {
+    return Number(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', hour12: false }).format(new Date()));
+  } catch {
+    return NaN;
+  }
+}
+
+function localTime(tz) {
+  if (!tz) return '';
+  try {
+    return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+  } catch {
+    return '';
+  }
+}
+
+// Night, daylight, or the edge between them, as the place itself would say it.
+function lightAt(s) {
+  const sun = sunVector();
+  const la = (s.lat * Math.PI) / 180;
+  const lo = (s.lon * Math.PI) / 180;
+  const d = Math.cos(la) * Math.cos(lo) * sun[0] + Math.cos(la) * Math.sin(lo) * sun[1] + Math.sin(la) * sun[2];
+  if (Math.abs(d) < 0.1) {
+    const h = localHour(s.tz);
+    if (!Number.isNaN(h)) return h < 12 ? 'dawn' : 'dusk';
+  }
+  return isNight(s.lat, s.lon, sun) ? 'night' : 'daylight';
+}
+
+// Coordinates only when the directory gave the station's own; a station placed
+// from its stated city or region is shown at that level and no finer.
+function whereOf(s) {
+  const country = regionName(s.cc);
+  if (s.prec === 'r') return `${country} · across the region`;
+  if (s.prec === 'c') return country;
+  return `${s.city ? country + ' · ' : ''}${formatCoord(s.lat, s.lon)}`;
+}
+
+function placeOf(s) {
+  return s.city || regionName(s.cc);
+}
+
+function renderStatic() {
+  $('intro-eyebrow').textContent = t('introEyebrow', state.stations.length);
+  $('foot').innerHTML = t('foot', state.stations.length);
+  renderKept();
+}
+
+function eligible(s) {
+  return !state.nightOnly || isNight(s.lat, s.lon, sunVector());
+}
+
+function pickRandom() {
+  const recent = new Set(state.history.slice(-30));
+  const ok = (i) => eligible(state.stations[i]) && !recent.has(i) && !state.dead.has(i);
+  const pool = state.stations.map((s, i) => i).filter(ok);
+  const list = pool.length ? pool : state.stations.map((s, i) => i);
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+// The next place along the groove: roughly the same latitude, further west.
+function pickAlongGroove(from) {
+  const a = state.stations[from];
+  if (!a) return pickRandom();
+  const recent = new Set(state.history.slice(-40));
+  for (const band of [0.012, 0.025, 0.05, 0.1]) {
+    let best = -1;
+    let bestGap = Infinity;
+    state.stations.forEach((s, i) => {
+      if (i === from || recent.has(i) || state.dead.has(i) || !eligible(s) || Math.abs(s.r - a.r) > band) return;
+      const gap = (((a.a - s.a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      if (gap > 0.035 && gap < bestGap) {
+        bestGap = gap;
+        best = i;
+      }
+    });
+    if (best >= 0) return best;
+  }
+  return pickRandom();
+}
+
+function setStatus(text) {
+  $('status').textContent = text || '';
+}
+
+function renderNow() {
+  const s = state.stations[state.current];
+  if (!s) return;
+  const time = localTime(s.tz);
+  $('now-eyebrow').textContent = [time && `${time} there`, lightAt(s)].filter(Boolean).join(' · ');
+  if ($('now-place').textContent !== placeOf(s)) {
+    $('now-place').textContent = placeOf(s);
+    fitPlace();
+  }
+  $('now-where').textContent = whereOf(s);
+  $('now-station').textContent = s.name;
+  $('now-meta').textContent = [s.genre !== 'music' ? s.genre : '', s.kbps ? `${s.kbps} kbps` : ''].filter(Boolean).join(' · ');
+  $('keep').setAttribute('aria-pressed', String(state.kept.includes(s.id)));
+  $('back').disabled = state.history.length < 2;
+  document.title = `${placeOf(s)} — strayhum`;
+}
+
+// Long names shrink to one line instead of breaking mid-word.
+function fitPlace() {
+  const el = $('now-place');
+  el.style.fontSize = '';
+  requestAnimationFrame(() => {
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    const max = el.parentElement.clientWidth;
+    while (el.scrollWidth > max && size > 30) {
+      size -= 2;
+      el.style.fontSize = `${size}px`;
+    }
+  });
+}
+
+function showNow() {
+  if (!$('intro').hidden && !$('intro').classList.contains('leaving')) {
+    $('intro').classList.add('leaving');
+    setTimeout(() => {
+      $('intro').hidden = true;
+      $('now').hidden = false;
+    }, 700);
+  } else if ($('intro').hidden) {
+    $('now').hidden = false;
+  }
+  document.body.classList.add('playing');
+}
+
+function setPaused(paused) {
+  state.paused = paused;
+  $('toggle').classList.toggle('paused', paused);
+  $('toggle').setAttribute('aria-label', t(paused ? 'play' : 'pause'));
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = paused ? 'paused' : 'playing';
+}
+
+// The ritual. The record turns while the stream connects; the needle lands and
+// the surface noise runs until the music arrives. The place is named only once
+// its music is actually playing. A station that gives nothing back is never
+// named: the needle lifts (or slides on) and the record moves on.
+async function go(index, { along = false, back = false } = {}) {
+  if (index < 0 || index === undefined) return;
+  const seq = ++state.seq;
+  clearTimeout(state.driftTimer);
+  setPaused(false);
+  state.target = index;
+  const travelling = along && state.current >= 0 && record.mode === 'playing';
+  showNow();
+  $('now').classList.add('arriving');
+  setStatus(back ? t('returning') : travelling ? t('following') : t('turning'));
+  record.setLevel(0);
+  const station = state.stations[index];
+  let settled = false;
+  const connecting = player.connect(station).then(
+    (c) => ((settled = true), !!c),
+    () => ((settled = true), false),
+  );
+  await record.drop(index, { along: travelling });
+  if (seq !== state.seq) return;
+  // Needle down: a soft thump (not when sliding along), then surface noise.
+  player.needleDrop({ thump: !travelling });
+  if (!settled) setStatus(t('listening'));
+  const ok = await connecting;
+  if (seq !== state.seq) return;
+  if (!ok) return miss(index, seq, travelling);
+
+  state.failures = 0;
+  state.current = index;
+  if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
+  renderNow();
+  $('now').classList.remove('arriving');
+  setStatus('');
+  player.fadeIn(2.4);
+  wake(); // the place has just been named: let it be seen before the page goes quiet
+  updateMediaSession();
+  scheduleDrift();
+}
+
+function miss(index, seq, travelling) {
+  state.dead.add(index);
+  state.failures++;
+  if (state.failures >= MAX_FAILURES) {
+    state.failures = 0;
+    player.lift();
+    record.lift();
+    setPaused(true);
+    setStatus(t('quiet'));
+    return;
+  }
+  setStatus(t('noSignal'));
+  if (!travelling) {
+    player.lift();
+    record.lift({ quick: true });
+  }
+  setTimeout(() => {
+    if (seq === state.seq) go(pickAlongGroove(index), { along: true });
+  }, 900);
+}
+
+function back() {
+  if (state.history.length < 2) return;
+  state.history.pop();
+  go(state.history[state.history.length - 1], { back: true });
+}
+
+function scheduleDrift() {
+  clearTimeout(state.driftTimer);
+  if (!state.drift || state.paused || state.current < 0) return;
+  // A place you kept is a place you wanted to stay.
+  if (state.kept.includes(state.stations[state.current].id)) return;
+  const minutes = 4 + Math.random() * 3;
+  state.driftTimer = setTimeout(() => go(pickAlongGroove(state.current), { along: true }), minutes * 60000);
+}
+
+function togglePause() {
+  if (state.current < 0 && state.target < 0) return;
+  if (state.paused) {
+    go(state.current >= 0 ? state.current : state.target, { back: true });
+    return;
+  }
+  state.seq++;
+  setPaused(true);
+  player.stop();
+  player.lift();
+  record.lift();
+  record.setLevel(0);
+  clearTimeout(state.driftTimer);
+  setStatus('');
+  $('now').classList.remove('arriving');
+}
+
+function toggleKeep() {
+  const s = state.stations[state.current];
+  if (!s) return;
+  state.kept = state.kept.includes(s.id) ? state.kept.filter((id) => id !== s.id) : [s.id, ...state.kept];
+  store.set('kept', state.kept);
+  renderNow();
+  renderKept();
+  scheduleDrift();
+}
+
+function stationButton(i, onPick) {
+  const s = state.stations[i];
+  const b = document.createElement('button');
+  const p = document.createElement('span');
+  p.className = 'k-place';
+  p.textContent = placeOf(s);
+  const m = document.createElement('span');
+  m.className = 'k-meta';
+  m.textContent = [s.name, s.city ? regionName(s.cc) : '', s.genre !== 'music' ? s.genre : ''].filter(Boolean).join(' · ');
+  b.append(p, m);
+  b.addEventListener('click', () => onPick(i));
+  const li = document.createElement('li');
+  li.append(b);
+  return li;
+}
+
+function renderKept() {
+  const byId = new Map(state.stations.map((s, i) => [s.id, i]));
+  const list = $('kept-list');
+  list.replaceChildren(
+    ...state.kept
+      .map((id) => byId.get(id))
+      .filter((i) => i !== undefined)
+      .map((i) =>
+        stationButton(i, (j) => {
+          closePanels();
+          go(j);
+        }),
+      ),
+  );
+  $('kept-count').textContent = String(state.kept.length);
+  $('kept').querySelector('.kept-tools').hidden = state.kept.length === 0;
+}
+
+function mergeKept(ids) {
+  const known = new Set(state.stations.map((s) => s.id));
+  const fresh = ids.filter((id) => typeof id === 'string' && known.has(id) && !state.kept.includes(id));
+  state.kept = [...state.kept, ...fresh];
+  store.set('kept', state.kept);
+  renderKept();
+  return fresh.length;
+}
+
+function keptHint(text) {
+  $('kept-hint').textContent = text;
+  clearTimeout(keptHint.timer);
+  keptHint.timer = setTimeout(() => ($('kept-hint').textContent = ''), 8000);
+}
+
+function keptLink() {
+  return `${location.origin}${location.pathname}#kept=${state.kept.join(',')}`;
+}
+
+// ---------- panels ----------
+
+function setPanel(name, open) {
+  const panel = $(name);
+  panel.hidden = !open;
+  $(`${name}-toggle`).setAttribute('aria-expanded', String(open));
+}
+
+function closePanels() {
+  setPanel('kept', false);
+  setPanel('find', false);
+}
+
+function togglePanel(name) {
+  const open = $(name).hidden;
+  closePanels();
+  setPanel(name, open);
+  if (open && name === 'find') {
+    $('find-input').focus();
+    renderFind();
+  }
+}
+
+// Find: the keyboard's way onto the record, and a way to go somewhere on purpose.
+const fold = (s) =>
+  s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+
+function renderFind() {
+  const q = fold($('find-input').value.trim());
+  const list = $('find-list');
+  if (!q) {
+    list.replaceChildren();
+    $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} places. Type to look.`;
+    return;
+  }
+  state.stations.forEach((s) => {
+    s.fold ||= { place: fold(placeOf(s)), country: fold(regionName(s.cc)), name: fold(s.name) };
+  });
+  const score = (s) => {
+    const f = s.fold;
+    if (f.place.startsWith(q)) return 0;
+    if (f.country.startsWith(q)) return 1;
+    if (f.place.includes(q)) return 2;
+    if (f.name.includes(q)) return 3;
+    if (f.country.includes(q)) return 4;
+    return -1;
+  };
+  const hits = [];
+  state.stations.forEach((s, i) => {
+    const sc = score(s);
+    if (sc >= 0) hits.push([sc, placeOf(s), i]);
+  });
+  hits.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+  const shown = hits.slice(0, 40);
+  list.replaceChildren(
+    ...shown.map(([, , i]) =>
+      stationButton(i, (j) => {
+        closePanels();
+        go(j);
+      }),
+    ),
+  );
+  $('find-hint').textContent = hits.length
+    ? hits.length > shown.length
+      ? `${shown.length} of ${hits.length} places`
+      : `${hits.length} place${hits.length === 1 ? '' : 's'}`
+    : 'Nowhere by that name on the record.';
+}
+
+function applyNightMask() {
+  $('night').setAttribute('aria-pressed', String(state.nightOnly));
+  record.setMask((s) => eligible(s));
+}
+
+function applyStill() {
+  $('still').setAttribute('aria-pressed', String(state.still));
+  document.body.classList.toggle('still', state.still);
+  record.setStill(state.still);
+}
+
+// ---------- lock screen, headphones, media keys ----------
+
+const ARTWORK = [192, 512].map((n) => ({ src: `${import.meta.env.BASE_URL}icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' }));
+
+function updateMediaSession() {
+  if (!('mediaSession' in navigator)) return;
+  const s = state.stations[state.current];
+  if (!s) return;
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: s.name,
+    artist: s.city ? `${s.city}, ${regionName(s.cc)}` : regionName(s.cc),
+    album: 'strayhum · live',
+    artwork: ARTWORK.map((a) => ({ ...a, src: new URL(a.src, location.href).href })),
+  });
+  navigator.mediaSession.playbackState = 'playing';
+}
+
+if ('mediaSession' in navigator) {
+  const handlers = {
+    play: () => state.paused && togglePause(),
+    pause: () => !state.paused && togglePause(),
+    stop: () => !state.paused && togglePause(),
+    nexttrack: () => go(pickAlongGroove(state.current), { along: true }),
+    previoustrack: () => back(),
+  };
+  for (const [action, fn] of Object.entries(handlers)) {
+    try {
+      navigator.mediaSession.setActionHandler(action, fn);
+    } catch {
+      /* not supported here */
+    }
+  }
+}
+
+// ---------- quiet mode: after a while, only the record ----------
+
+function wake() {
+  document.body.classList.remove('idle');
+  clearTimeout(wake.timer);
+  if (!QUIET_MODE) return;
+  wake.timer = setTimeout(() => {
+    const busy =
+      !$('find').hidden || !$('kept').hidden || $('now').classList.contains('arriving') || document.activeElement?.matches('input');
+    if (document.body.classList.contains('playing') && !state.paused && !busy) document.body.classList.add('idle');
+  }, IDLE_MS);
+}
+['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, wake, { passive: true }));
+
+// ---------- events ----------
+
+// Hover caption: one place name at a time, next to the point of light.
+record.on('hover', (i, at) => {
+  const cap = $('caption');
+  if (i < 0 || !at) {
+    cap.hidden = true;
+    return;
+  }
+  const s = state.stations[i];
+  $('cap-place').textContent = placeOf(s);
+  const time = localTime(s.tz);
+  $('cap-meta').textContent = [s.city ? regionName(s.cc) : '', time, s.genre !== 'music' ? s.genre : ''].filter(Boolean).join(' · ');
+  // Anchor the caption to the light itself, up and to the right of its ring.
+  const p = record.screenOf(i);
+  cap.style.setProperty('--x', `${p.x + 18}px`);
+  cap.style.setProperty('--y', `${p.y - 58}px`);
+  cap.hidden = false;
+});
+
+record.on('pick', (i) => {
+  $('caption').hidden = true;
+  go(i);
+});
+
+record.on('layout', ({ cx, cy, bottom }) => {
+  document.body.style.setProperty('--glow-x', `${cx}px`);
+  document.body.style.setProperty('--glow-y', `${cy}px`);
+  document.body.style.setProperty('--record-bottom', `${bottom}px`);
+});
+record.emit('layout', record.layout);
+
+player.on('lost', () => {
+  if (state.paused || state.current < 0) return;
+  const index = state.current;
+  const seq = ++state.seq;
+  const s = state.stations[index];
+  // One quiet retry of the same station, then on along the groove.
+  if (state.retriedFor !== index) {
+    state.retriedFor = index;
+    setStatus(t('lostRetry'));
+    player.needleDrop({ thump: false });
+    player.connect(s).then(
+      (c) => {
+        if (seq !== state.seq) return;
+        if (!c) return moveOn(index, seq);
+        setStatus('');
+        player.fadeIn(1.6);
+      },
+      () => seq === state.seq && moveOn(index, seq),
+    );
+    return;
+  }
+  moveOn(index, seq);
+});
+
+function moveOn(index, seq) {
+  setStatus(t('lostMove'));
+  setTimeout(() => {
+    if (seq === state.seq) go(pickAlongGroove(index), { along: true });
+  }, 900);
+}
+
+// Feed the record either the measured level or a slow breath.
+(function meter() {
+  if (state.current >= 0 && !state.paused) {
+    const measured = player.level();
+    const v = measured ?? (state.still ? 0.35 : 0.35 + 0.15 * Math.sin(performance.now() / 900));
+    record.setLevel(v);
+  }
+  requestAnimationFrame(meter);
+})();
+
+$('drop').addEventListener('click', () => go(pickRandom()));
+$('groove').addEventListener('click', () => go(pickAlongGroove(state.current >= 0 ? state.current : state.target), { along: true }));
+$('anywhere').addEventListener('click', () => go(pickRandom()));
+$('toggle').addEventListener('click', togglePause);
+$('back').addEventListener('click', back);
+$('keep').addEventListener('click', toggleKeep);
+$('volume').addEventListener('input', (e) => player.setVolume(Number(e.target.value)));
+$('vol').hidden = !player.canSetVolume;
+$('kept-toggle').addEventListener('click', () => togglePanel('kept'));
+$('find-toggle').addEventListener('click', () => togglePanel('find'));
+$('find-input').addEventListener('input', renderFind);
+$('find-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') $('find-list').querySelector('button')?.click();
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    $('find-list').querySelector('button')?.focus();
+  }
+});
+$('find-list').addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const li = e.target.closest('li');
+  const next = e.key === 'ArrowDown' ? li?.nextElementSibling : li?.previousElementSibling;
+  if (next) next.querySelector('button').focus();
+  else if (e.key === 'ArrowUp') $('find-input').focus();
+});
+$('night').addEventListener('click', () => {
+  state.nightOnly = !state.nightOnly;
+  store.set('night', state.nightOnly);
+  applyNightMask();
+});
+$('still').addEventListener('click', () => {
+  state.still = !state.still;
+  store.set('still', state.still);
+  applyStill();
+});
+$('drift').checked = state.drift;
+$('drift').addEventListener('change', (e) => {
+  state.drift = e.target.checked;
+  store.set('drift', state.drift);
+  scheduleDrift();
+});
+$('needle-sound').checked = state.needleSound;
+$('needle-sound').addEventListener('change', (e) => {
+  state.needleSound = e.target.checked;
+  store.set('needleSound', state.needleSound);
+  player.setNeedleSound(state.needleSound);
+});
+$('kept-link').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(keptLink());
+    keptHint('Link copied. Open it anywhere to bring these places along.');
+  } catch {
+    keptHint(keptLink());
+  }
+});
+$('kept-export').addEventListener('click', () => {
+  const byId = new Map(state.stations.map((s) => [s.id, s]));
+  const places = state.kept.map((id) => byId.get(id)).filter(Boolean).map((s) => ({ id: s.id, place: placeOf(s), country: s.cc, station: s.name }));
+  const blob = new Blob([JSON.stringify({ strayhum: 1, kept: places }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'strayhum-kept.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('kept-import').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data) ? data : data.kept || [];
+    const n = mergeKept(list.map((x) => (typeof x === 'string' ? x : x.id)));
+    keptHint(n ? `${n} place${n === 1 ? '' : 's'} added.` : 'Nothing new in that file.');
+  } catch {
+    keptHint('That file is not a strayhum list.');
+  }
+  e.target.value = '';
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    closePanels();
+    return;
+  }
+  if (e.target.closest('input, textarea')) return;
+  const onButton = e.target.closest('button');
+  if (e.key === ' ' && !onButton && (state.current >= 0 || state.target >= 0)) {
+    e.preventDefault();
+    togglePause();
+  } else if (e.key === '/') {
+    e.preventDefault();
+    if ($('find').hidden) togglePanel('find');
+    else $('find-input').focus();
+  } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
+    if (state.current >= 0) go(pickAlongGroove(state.current), { along: true });
+    else go(pickRandom());
+  } else if (e.key === 'ArrowLeft') {
+    back();
+  } else if (e.key.toLowerCase() === 'r') {
+    go(pickRandom());
+  } else if (e.key.toLowerCase() === 'k') {
+    toggleKeep();
+  }
+});
+
+setInterval(() => {
+  if (state.current >= 0 && !document.hidden) renderNow();
+  if (state.nightOnly) applyNightMask();
+}, 60000);
+
+async function boot() {
+  applyStill();
+  const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
+  const { fields, rows } = await res.json();
+  state.stations = rows.map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
+  record.setStations(state.stations);
+  applyNightMask();
+  // A shared list of kept places arrives in the address: #kept=id,id,…
+  const m = location.hash.match(/kept=([\w,-]+)/);
+  if (m) {
+    const n = mergeKept(m[1].split(','));
+    history.replaceState(null, '', location.pathname + location.search);
+    if (n) {
+      setPanel('kept', true);
+      keptHint(`${n} place${n === 1 ? '' : 's'} added to what you kept.`);
+    }
+  }
+  renderStatic();
+  document.body.classList.add('ready');
+}
+
+boot();
