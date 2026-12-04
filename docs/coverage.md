@@ -61,8 +61,8 @@ total), so they need another directory to catch up.
 
 ## Making many lights readable
 
-Each light's brightness falls with the square root of how many others overlap
-it on screen (recomputed when the record's size changes), so a city of
+Each light's brightness falls a little faster than the square root (power
+0.6) of how many others overlap it on screen (recomputed when the record's size changes), so a city of
 stations reads brighter than a town without burning into one blob. Crowded
 lights are also drawn as finer grains, with smaller halos, and only lone night
 lights burn hot enough to bloom, so Europe and the US East Coast stay

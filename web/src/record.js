@@ -143,7 +143,7 @@ void main() {
   // A place heard tonight leaves an ember along its groove: warm at first,
   // settling to a low glow that stays for the night.
   float since = uTime - aEmber;
-  vEmber = aEmber < 0.0 ? 0.0 : head * sqrt(head) * (0.24 + 0.16 * exp(-since / 240.0)) * min(1.0, since / 2.0);
+  vEmber = aEmber < 0.0 ? 0.0 : head * sqrt(head) * (0.24 + 0.16 * exp(-since / 240.0)) * min(1.0, since / 2.0) * mix(0.15, 1.0, aMask);
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -226,9 +226,9 @@ function wrap(a) {
   return ((a % TAU) + TAU) % TAU;
 }
 
-// Each light's share of brightness: 1 when alone, falling with the square root
-// of how many others sit within a few pixels, so a city of stations reads as
-// brighter than a town without burning into one blob.
+// Each light's share of brightness: 1 when alone, falling a little faster
+// than the square root of how many others sit within a few pixels, so a city
+// of stations reads as brighter than a town without burning into one blob.
 function densityWeights(stations, cell = 0.012) {
   const grid = new Map();
   const key = (gx, gy) => gx * 100003 + gy;
@@ -242,7 +242,10 @@ function densityWeights(stations, cell = 0.012) {
   return Float32Array.from(pos, ([gx, gy]) => {
     let n = 0;
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) n += grid.get(key(gx + dx, gy + dy)) || 0;
-    return 1 / Math.sqrt(1 + (n - 1) / 4);
+    // Slightly steeper than a square root, so the densest cores (Central
+    // Europe) stay amber grains instead of a cream-white knot, while still
+    // reading brighter than a town.
+    return Math.pow(1 + (n - 1) / 4, -0.6);
   });
 }
 
@@ -824,7 +827,8 @@ export class Record {
     this.needleTip.scale.set(tipScale, tipScale, 1);
     this.needleTip.position.set(this.needleR, 0, 0.03);
     const tu = this.needleTip.material.uniforms;
-    tu.uA.value = (0.22 + 0.58 * u.uPlayOn.value + u.uLevel.value * 0.35 * u.uPlayOn.value) * u.uOpen.value;
+    // At rest the tip is a small clear amber point (the needle you are asked to drop); playing, as before.
+    tu.uA.value = (0.36 + 0.44 * u.uPlayOn.value + u.uLevel.value * 0.35 * u.uPlayOn.value) * u.uOpen.value;
     tu.uHot.value = this.post ? 1.4 * u.uPlayOn.value : 0;
     this.index.scale.set(0.035, 1.2 * px, 1);
     this.index.position.set(1.04, 0, 0.02);
