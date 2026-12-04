@@ -37,8 +37,15 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   next and previous move along the groove and back.
 - Back (← or the button) returns to the last place that played. Keeping a place
   stops "Drift west" from carrying you away from it.
+- While music plays the needle stays at one hour of the day and the Earth
+  turns places under it from the west. "Drift west" moves on when the next
+  place along the groove has been carried to the needle (after four minutes
+  at least, half an hour at most), so drifting from a place at dusk follows
+  the dusk.
+- A hand on the playing record lifts the needle and turns the record; letting
+  go lowers the needle on whatever is under it.
 - Find (`/`) searches city, country and station and is the keyboard route onto
-  the record. Hold still stops the turning and twinkling (on by default with
+  the record. A broadcaster's channels at one place are one row. Hold still stops the turning and twinkling (on by default with
   reduced motion). With either, dropping the needle never spins the record:
   it dims, is set to the station, and comes back. Kept places can be copied as a link, exported and imported.
 - Places whose music played this visit keep a faint ember arc along their
@@ -49,8 +56,11 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   toward white and dithers the dark. When frames run slow the pixel ratio drops,
   then the bloom. Drawing stops in hidden tabs and halves while just playing.
   Add `?hq` to pin full quality.
-- After 12 s without input while music plays, desktop pages go quiet: only the
-  record remains until the pointer moves.
+- After 12 s without input while music plays, desktop pages go quiet: the words
+  fade, the record drifts to the middle of the room and one faint line names
+  the place and its hour, until the pointer really moves.
+- Streams that cannot be analysed give the needle a steady light, never a
+  pretend pulse.
 
 ## Layout
 

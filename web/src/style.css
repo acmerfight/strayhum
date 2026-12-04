@@ -953,6 +953,29 @@ body.idle {
   cursor: none;
 }
 
+/* In the quiet, one line under the record says where the music is. */
+.inscription {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(18px, 3.2vh);
+  margin: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 19px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.6s var(--ease);
+}
+
+body.idle .inscription {
+  opacity: 0.42;
+  transition: opacity 2.4s var(--ease) 1.2s;
+}
+
 body.idle .top:focus-within,
 body.idle .stage:focus-within {
   opacity: 1;

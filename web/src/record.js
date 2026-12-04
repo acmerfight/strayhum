@@ -689,7 +689,8 @@ export class Record {
     }
     const portrait = w / h < 0.95;
     const radiusPx = portrait ? Math.min(w * 0.43, h * 0.235) : Math.min(h * 0.4, w * 0.27);
-    const cx = portrait ? w * 0.5 : w * 0.66;
+    const side = portrait ? w * 0.5 : w * 0.66;
+    const cx = side + (w * 0.5 - side) * (this.centerK || 0);
     const cy = portrait ? radiusPx + Math.max(74, h * 0.085) : h * 0.5;
     const cam = this.camera;
     cam.left = -w / 2 / radiusPx;
@@ -712,6 +713,47 @@ export class Record {
     this.emit('layout', this.layout);
   }
 
+  // Quiet mode: with the words gone, the record drifts to the middle of the
+  // room (landscape only), and back when someone returns.
+  setCentered(on) {
+    this.centerTarget = on && !this.layout?.portrait && !this.reducedMotion && !this.still ? 1 : 0;
+    if (this.reducedMotion || this.still) this.centerK = this.centerTarget;
+  }
+
+  place() {
+    const w = window.innerWidth;
+    const side = w * 0.66;
+    const cx = side + (w * 0.5 - side) * this.centerK;
+    this.platform.position.x = (cx - w / 2) / this.layout.radiusPx;
+    this.room.material.uniforms.uGlow.value.x = cx * this.dpr;
+    this.layout = { ...this.layout, cx };
+    this.emit('layout', this.layout);
+  }
+
+  // How far the Earth has turned the record since the needle came down.
+  turned() {
+    return this.mode === 'playing' ? this.rot - this.rotAtPlay : 0;
+  }
+
+  // The station nearest the needle's tip.
+  underNeedle() {
+    const a = NEEDLE_ANGLE - this.rot;
+    const tx = this.needleR * Math.cos(a);
+    const ty = this.needleR * Math.sin(a);
+    let best = -1;
+    let bestD = Infinity;
+    for (let i = 0; i < this.stations.length; i++) {
+      if (this.shown && !this.shown[i]) continue;
+      const s = this.stations[i];
+      const d = (s.x - tx) ** 2 + (s.y - ty) ** 2;
+      if (d < bestD) {
+        bestD = d;
+        best = i;
+      }
+    }
+    return best;
+  }
+
   bindPointer() {
     const el = this.canvas;
     let drag = null;
@@ -727,11 +769,19 @@ export class Record {
     };
     el.addEventListener('pointermove', (e) => {
       const hit = local(e);
-      if (drag && hit && this.mode === 'idle') {
+      const turnable = this.mode === 'idle' || this.mode === 'held' || (this.mode === 'playing' && !this.anim);
+      if (drag && hit && turnable) {
         const a = Math.atan2(hit.py, hit.px);
         let d = a - drag.a;
         if (d > Math.PI) d -= TAU;
         if (d < -Math.PI) d += TAU;
+        if (this.mode === 'playing') {
+          // A hand on a playing record lifts the needle; small slips do not.
+          drag.slip += Math.abs(d);
+          if (drag.slip < 0.03) return;
+          this.mode = 'held';
+          this.emit('grab');
+        }
         this.rot += d;
         drag.v = d / Math.max(1e-3, (e.timeStamp - drag.t) / 1000);
         drag.a = a;
@@ -745,12 +795,20 @@ export class Record {
     el.addEventListener('pointerdown', (e) => {
       const hit = local(e);
       if (!hit) return;
-      drag = { a: Math.atan2(hit.py, hit.px), t: e.timeStamp, v: 0, moved: 0, start: hit };
+      drag = { a: Math.atan2(hit.py, hit.px), t: e.timeStamp, v: 0, moved: 0, slip: 0, start: hit };
       el.setPointerCapture(e.pointerId);
     });
     el.addEventListener('pointerup', () => {
       if (!drag) return;
-      const wasClick = drag.moved < 0.02;
+      if (this.mode === 'held') {
+        // Let go: the needle comes down on whatever is under it.
+        drag = null;
+        this.mode = 'idle';
+        this.spin = 0;
+        this.emit('release', this.underNeedle());
+        return;
+      }
+      const wasClick = drag.moved < 0.02 && drag.slip < 0.03;
       if (!wasClick && this.mode === 'idle') this.spin = Math.max(-1.5, Math.min(1.5, drag.v));
       const start = drag.start;
       drag = null;
@@ -882,6 +940,8 @@ export class Record {
         }
         a.resolve();
       }
+    } else if (this.mode === 'held') {
+      // Turned by hand: nothing else moves it.
     } else if (this.mode === 'playing') {
       // Now in step with the planet: one turn per sidereal day.
       this.rot = this.rotAtPlay + ((performance.now() - this.playStart) / 1000) * EARTH_RATE;
@@ -891,6 +951,12 @@ export class Record {
       this.rot += this.spin * dt;
     }
 
+    if (this.centerK !== (this.centerTarget || 0)) {
+      const goal = this.centerTarget || 0;
+      const k = (this.centerK || 0) + (goal - (this.centerK || 0)) * Math.min(1, dt / 0.6);
+      this.centerK = Math.abs(goal - k) < 0.001 ? goal : k;
+      this.place();
+    }
     this.disc.rotation.z = this.rot;
     u.uRot.value = this.rot;
 

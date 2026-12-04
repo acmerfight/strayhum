@@ -120,7 +120,8 @@ export class Player {
       osc.stop(now + 0.3);
     }
     this.stopCue(0.05);
-    this.noiseBuffer ||= this.surfaceNoise(4);
+    // Long enough, and entered at a random point, that the crackle never audibly repeats.
+    this.noiseBuffer ||= this.surfaceNoise(17);
     const src = ctx.createBufferSource();
     src.buffer = this.noiseBuffer;
     src.loop = true;
@@ -132,7 +133,7 @@ export class Player {
     g.gain.setValueAtTime(0.0001, now);
     g.gain.exponentialRampToValueAtTime(0.11, now + 0.05);
     src.connect(band).connect(g).connect(this.fx);
-    src.start(now);
+    src.start(now, Math.random() * this.noiseBuffer.duration);
     this.cue = { src, g };
   }
 

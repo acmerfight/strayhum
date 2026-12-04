@@ -29,6 +29,8 @@ const TEXT = {
 
 const MAX_FAILURES = 6;
 const IDLE_MS = 12000;
+const DRIFT_MIN_MS = 4 * 60000;
+const DRIFT_MAX_MS = 30 * 60000;
 // Touch has no hover to wake the page, and a tap on the record picks a place.
 const QUIET_MODE = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -184,7 +186,8 @@ function renderNow() {
   }
   $('now-where').textContent = whereOf(s);
   $('now-station').textContent = s.name;
-  $('now-meta').textContent = [s.genre !== 'music' ? s.genre : '', s.kbps ? `${s.kbps} kbps` : ''].filter(Boolean).join(' · ');
+  $('now-meta').textContent = s.genre !== 'music' ? s.genre : '';
+  $('inscription').textContent = [placeOf(s), time].filter(Boolean).join(' · ');
   $('keep').setAttribute('aria-pressed', String(state.kept.includes(s.id)));
   $('back').disabled = state.history.length < 2;
   document.title = `${placeOf(s)} — strayhum`;
@@ -312,8 +315,24 @@ function scheduleDrift() {
   if (!state.drift || state.paused || state.current < 0) return;
   // A place you kept is a place you wanted to stay.
   if (state.kept.includes(state.stations[state.current].id)) return;
-  const minutes = 4 + Math.random() * 3;
-  state.driftTimer = setTimeout(() => go(pickAlongGroove(state.current), { along: true }), minutes * 60000);
+  // The needle stays at one hour of the day while the Earth turns places
+  // under it from the west: drift moves on when the next place along the
+  // groove has been carried to the needle (after a few minutes at least, and
+  // not more than half an hour where places are far apart). Begun at dusk,
+  // it follows the dusk.
+  const from = state.current;
+  const since = performance.now();
+  const check = () => {
+    if (state.current !== from || !state.drift || state.paused) return;
+    const next = pickAlongGroove(from);
+    const a = state.stations[from];
+    const s = state.stations[next];
+    const gap = (((a.a - s.a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const stayed = performance.now() - since;
+    if (stayed >= DRIFT_MIN_MS && (record.turned() >= gap || stayed >= DRIFT_MAX_MS)) go(next, { along: true });
+    else state.driftTimer = setTimeout(check, 5000);
+  };
+  state.driftTimer = setTimeout(check, 5000);
 }
 
 function togglePause() {
@@ -346,7 +365,7 @@ function toggleKeep() {
 // A row in Find or Kept. Find leads with the station (a city can hold a
 // hundred of them) and a point of light for night or day there now; Kept
 // leads with the place you kept.
-function stationButton(i, onPick, { lead = 'place' } = {}) {
+function stationButton(i, onPick, { lead = 'place', channels = 1, name = null } = {}) {
   const s = state.stations[i];
   const b = document.createElement('button');
   b.className = 'pick';
@@ -360,8 +379,8 @@ function stationButton(i, onPick, { lead = 'place' } = {}) {
     const night = isNight(s.lat, s.lon, sunVector());
     dot.className = `light${night ? ' night' : ''}`;
     dot.title = night ? 'Night there now' : 'Daylight there now';
-    p.append(dot, s.name);
-    m.textContent = [placeOf(s), s.city ? regionName(s.cc) : '', genre].filter(Boolean).join(' · ');
+    p.append(dot, name || s.name);
+    m.textContent = [placeOf(s), s.city ? regionName(s.cc) : '', channels > 1 ? `${channels} channels` : genre].filter(Boolean).join(' · ');
   } else {
     p.textContent = placeOf(s);
     m.textContent = [s.name, s.city ? regionName(s.cc) : '', genre].filter(Boolean).join(' · ');
@@ -463,6 +482,11 @@ const fold = (s) =>
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase();
 
+// A broadcaster's name without its channel: "M80 Rádio – 60s" -> "M80 Rádio".
+const BRAND_SPLIT = /\s+[-–—|:•·(]\s*/;
+const brandName = (name) => name.split(BRAND_SPLIT)[0].trim() || name;
+const brandOf = (name) => fold(brandName(name));
+
 function renderFind() {
   const q = fold($('find-input').value.trim());
   const list = $('find-list');
@@ -489,22 +513,31 @@ function renderFind() {
     if (sc >= 0) hits.push([sc, placeOf(s), i]);
   });
   hits.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
-  const shown = hits.slice(0, 40);
+  // One row per broadcaster at a place: "M80 Rádio – 60s / Ballads / Dance"
+  // is one station with channels.
+  const groups = new Map();
+  for (const [, place, i] of hits) {
+    const key = `${place}|${brandOf(state.stations[i].name)}`;
+    if (groups.has(key)) groups.get(key).push(i);
+    else groups.set(key, [i]);
+  }
+  const shown = [...groups.values()].slice(0, 40);
   list.replaceChildren(
-    ...shown.map(([, , i]) =>
+    ...shown.map((members) =>
       stationButton(
-        i,
-        (j) => {
+        members[0],
+        () => {
           closePanels();
-          go(j);
+          go(members[Math.floor(Math.random() * members.length)]);
         },
-        { lead: 'station' },
+        { lead: 'station', channels: members.length, name: members.length > 1 ? brandName(state.stations[members[0]].name) : null },
       ),
     ),
   );
+  const covered = shown.reduce((n, m) => n + m.length, 0);
   $('find-hint').textContent = hits.length
-    ? hits.length > shown.length
-      ? `${shown.length} of ${hits.length} stations`
+    ? hits.length > covered
+      ? `${covered} of ${hits.length} stations`
       : `${hits.length} station${hits.length === 1 ? '' : 's'}`
     : 'Nowhere by that name on the record.';
 }
@@ -556,14 +589,24 @@ if ('mediaSession' in navigator) {
 
 // ---------- quiet mode: after a while, only the record ----------
 
-function wake() {
+function wake(e) {
+  // In the quiet, a hand resting on the mouse does not bring the page back.
+  if (e?.type === 'pointermove' && document.body.classList.contains('idle')) {
+    wake.at ||= { x: e.clientX, y: e.clientY };
+    if (Math.hypot(e.clientX - wake.at.x, e.clientY - wake.at.y) < 48) return;
+  }
+  wake.at = null;
   document.body.classList.remove('idle');
+  record.setCentered(false);
   clearTimeout(wake.timer);
   if (!QUIET_MODE) return;
   wake.timer = setTimeout(() => {
     const busy =
       !$('find').hidden || !$('kept').hidden || $('now').classList.contains('arriving') || document.activeElement?.matches('input');
-    if (document.body.classList.contains('playing') && !state.paused && !busy) document.body.classList.add('idle');
+    if (document.body.classList.contains('playing') && !state.paused && !busy) {
+      document.body.classList.add('idle');
+      record.setCentered(true);
+    }
   }, IDLE_MS);
 }
 ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => window.addEventListener(ev, wake, { passive: true }));
@@ -595,6 +638,19 @@ record.on('hover', (i, at) => {
   cap.style.setProperty('--y', `${Math.max(84, Math.min(innerHeight - h - 16, y))}px`);
   cap.classList.toggle('flip', flip);
 });
+
+// A hand on the playing record lifts the needle; letting go lowers it on
+// whatever has come under it.
+record.on('grab', () => {
+  state.seq++;
+  clearTimeout(state.driftTimer);
+  player.lift();
+  player.stop();
+  record.setLevel(0);
+  $('now').classList.add('arriving');
+  setStatus('');
+});
+record.on('release', (i) => go(i >= 0 ? i : pickRandom()));
 
 record.on('pick', (i) => {
   $('caption').hidden = true;
@@ -640,7 +696,7 @@ function moveOn(index, seq) {
   }, 900);
 }
 
-// Feed the record either the measured level or a slow breath, only while music plays.
+// Feed the record the measured level (or a steady one), only while music plays.
 function meter() {
   if (meter.on) return;
   meter.on = true;
@@ -650,7 +706,8 @@ function meter() {
       return;
     }
     const measured = player.level();
-    record.setLevel(measured ?? (state.still ? 0.35 : 0.35 + 0.15 * Math.sin(performance.now() / 900)));
+    // A stream that cannot be listened to gets a steady light, not a pretend pulse.
+    record.setLevel(measured ?? 0.35);
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
