@@ -329,15 +329,29 @@ function toggleKeep() {
   scheduleDrift();
 }
 
-function stationButton(i, onPick) {
+// A row in Find or Kept. Find leads with the station (a city can hold a
+// hundred of them) and a point of light for night or day there now; Kept
+// leads with the place you kept.
+function stationButton(i, onPick, { lead = 'place' } = {}) {
   const s = state.stations[i];
   const b = document.createElement('button');
+  b.className = 'pick';
   const p = document.createElement('span');
   p.className = 'k-place';
-  p.textContent = placeOf(s);
   const m = document.createElement('span');
   m.className = 'k-meta';
-  m.textContent = [s.name, s.city ? regionName(s.cc) : '', s.genre !== 'music' ? s.genre : ''].filter(Boolean).join(' · ');
+  const genre = s.genre !== 'music' ? s.genre : '';
+  if (lead === 'station') {
+    const dot = document.createElement('span');
+    const night = isNight(s.lat, s.lon, sunVector());
+    dot.className = `light${night ? ' night' : ''}`;
+    dot.title = night ? 'Night there now' : 'Daylight there now';
+    p.append(dot, s.name);
+    m.textContent = [placeOf(s), s.city ? regionName(s.cc) : '', genre].filter(Boolean).join(' · ');
+  } else {
+    p.textContent = placeOf(s);
+    m.textContent = [s.name, s.city ? regionName(s.cc) : '', genre].filter(Boolean).join(' · ');
+  }
   b.append(p, m);
   b.addEventListener('click', () => onPick(i));
   const li = document.createElement('li');
@@ -388,6 +402,7 @@ function setPanel(name, open) {
   const panel = $(name);
   panel.hidden = !open;
   $(`${name}-toggle`).setAttribute('aria-expanded', String(open));
+  $('scrim').hidden = $('find').hidden && $('kept').hidden;
 }
 
 function closePanels() {
@@ -441,10 +456,14 @@ function renderFind() {
   const shown = hits.slice(0, 40);
   list.replaceChildren(
     ...shown.map(([, , i]) =>
-      stationButton(i, (j) => {
-        closePanels();
-        go(j);
-      }),
+      stationButton(
+        i,
+        (j) => {
+          closePanels();
+          go(j);
+        },
+        { lead: 'station' },
+      ),
     ),
   );
   $('find-hint').textContent = hits.length
@@ -595,6 +614,7 @@ $('keep').addEventListener('click', toggleKeep);
 $('volume').addEventListener('input', (e) => player.setVolume(Number(e.target.value)));
 $('vol').hidden = !player.canSetVolume;
 $('kept-toggle').addEventListener('click', () => togglePanel('kept'));
+$('scrim').addEventListener('click', closePanels);
 $('find-toggle').addEventListener('click', () => togglePanel('find'));
 $('find-input').addEventListener('input', renderFind);
 $('find-input').addEventListener('keydown', (e) => {
