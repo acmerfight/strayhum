@@ -198,6 +198,7 @@ function fitPlace() {
   el.classList.remove('two');
   const base = parseFloat(getComputedStyle(el).fontSize);
   const max = el.parentElement.clientWidth;
+  if (!max) return; // not laid out yet; showNow fits it once shown
   const width = el.scrollWidth;
   if (width <= max) return;
   const size = (base * max) / width;
@@ -219,6 +220,7 @@ function showNow() {
     setTimeout(() => {
       $('intro').hidden = true;
       $('now').hidden = false;
+      if ($('now-place').textContent) fitPlace();
     }, 700);
   } else if ($('intro').hidden) {
     $('now').hidden = false;

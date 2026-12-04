@@ -163,17 +163,6 @@ a:focus-visible {
   border-color: var(--hair);
 }
 
-.chip[aria-pressed='true']::before {
-  content: '';
-  display: inline-block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--amber);
-  box-shadow: 0 0 8px var(--amber);
-  margin-right: 9px;
-  vertical-align: 2px;
-}
 
 .count {
   color: var(--amber);
@@ -395,8 +384,6 @@ a:focus-visible {
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  padding-top: 22px;
-  border-top: 1px solid var(--hair);
   font-size: 23px;
   line-height: 1.25;
 }
@@ -484,11 +471,11 @@ a:focus-visible {
   align-items: flex-end;
   justify-content: space-between;
   gap: 20px;
+  padding-top: 22px;
   border-top: 1px solid var(--hair);
 }
 
 .station-row .station {
-  border-top: 0;
   min-width: 0;
 }
 
@@ -583,17 +570,35 @@ a:focus-visible {
   border-color: var(--hair);
 }
 
-.toggle:has(input:checked)::before,
-.act[aria-pressed='true']::before {
+/* The lamp of a switch hangs in the gap to its left, so turning it on lights
+   the lamp and nothing moves. */
+.chip[aria-pressed],
+.act[aria-pressed] {
+  position: relative;
+}
+
+.chip[aria-pressed]::before,
+.act[aria-pressed]::before,
+.toggle::before {
   content: '';
-  display: inline-block;
+  position: absolute;
+  left: -13px;
+  top: 50%;
   width: 4px;
   height: 4px;
+  margin-top: -2px;
   border-radius: 50%;
   background: var(--amber);
   box-shadow: 0 0 8px var(--amber);
-  margin-right: 9px;
-  vertical-align: 2px;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  pointer-events: none;
+}
+
+.chip[aria-pressed='true']::before,
+.act[aria-pressed='true']::before,
+.toggle:has(input:checked)::before {
+  opacity: 1;
 }
 
 .toggle:has(input:focus-visible) {
@@ -984,6 +989,10 @@ body.still .live {
     letter-spacing: 0.12em;
   }
 
+  .chip[aria-pressed]::before {
+    left: -9px;
+  }
+
   .stage {
     top: var(--record-bottom, 55vh);
     bottom: auto;
@@ -1021,8 +1030,11 @@ body.still .live {
 
   .station {
     font-size: 19px;
-    padding-top: 12px;
     gap: 5px;
+  }
+
+  .station-row {
+    padding-top: 12px;
   }
 
   .status {
