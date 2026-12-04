@@ -29,7 +29,10 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   is quieter than the music, skipped when sliding along a groove, and can be
   turned off.
 - On iOS, streams play straight from the media element (no Web Audio graph),
-  so the lock screen keeps playing; volume is the hardware's.
+  so the lock screen keeps playing; volume is the hardware's. WebKit lets a
+  media element play only after a tap has played it, so every station uses
+  the one element the first tap unlocked; otherwise each station the record
+  moves on to by itself (after a miss, a lost stream or a drift) is refused.
 - Media Session: lock screen and headphone controls show the station and place;
   next and previous move along the groove and back.
 - Back (← or the button) returns to the last place that played. Keeping a place

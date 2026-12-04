@@ -4,7 +4,11 @@
 // a slow loudness leveller and a gentle compressor, plus silence detection.
 // Others play straight from the media element and are watched for stalls only.
 // On iOS every stream plays straight from the element, because a suspended
-// AudioContext there silences the lock screen.
+// AudioContext there silences the lock screen. WebKit lets an element play
+// sound only once a tap has played it, element by element, so iOS keeps one
+// element for every station: the first tap unlocks it, and the stations the
+// record moves on to by itself (after a miss, a lost stream, a drift) can
+// still play.
 
 const IS_IOS =
   /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -185,10 +189,13 @@ export class Player {
 
   attempt(url, cors, token) {
     return new Promise((resolve, reject) => {
-      const el = new Audio();
+      // The shared iOS element is taken from whichever attempt held it.
+      if (IS_IOS) this.owner?.cancel?.();
+      const el = IS_IOS ? (this.shared ||= new Audio()) : new Audio();
       if (cors) el.crossOrigin = 'anonymous';
       el.preload = 'auto';
-      const c = { el, graph: null, fade: 0, cors, ema: 0, quietSince: 0 };
+      const c = { el, graph: null, fade: 0, cors, ema: 0, quietSince: 0, listen: new AbortController() };
+      if (IS_IOS) this.owner = c;
       if (cors) {
         const source = this.ctx.createMediaElementSource(el);
         const analyser = this.ctx.createAnalyser();
@@ -204,6 +211,7 @@ export class Player {
         el.volume = 0;
       }
       const done = (ok, err) => {
+        c.cancel = null;
         clearTimeout(timer);
         el.removeEventListener('playing', onPlaying);
         el.removeEventListener('error', onError);
@@ -213,6 +221,7 @@ export class Player {
           reject(err);
         }
       };
+      c.cancel = () => done(false, new Error('superseded'));
       const onPlaying = () => done(true);
       const onError = () => done(false, new Error('stream error'));
       const timer = setTimeout(() => done(false, new Error('timeout')), ATTEMPT_MS);
@@ -263,8 +272,8 @@ export class Player {
       clearInterval(c.tick);
       this.emit('lost', why);
     };
-    c.el.addEventListener('error', () => lost('error'));
-    c.el.addEventListener('ended', () => lost('ended'));
+    c.el.addEventListener('error', () => lost('error'), { signal: c.listen.signal });
+    c.el.addEventListener('ended', () => lost('ended'), { signal: c.listen.signal });
     c.tick = setInterval(() => {
       if (this.current !== c) return clearInterval(c.tick);
       const now = performance.now();
@@ -306,6 +315,9 @@ export class Player {
   dispose(c) {
     if (!c) return;
     clearInterval(c.tick);
+    c.listen.abort();
+    // The shared iOS element may already be playing a later station.
+    if (c.el === this.shared && this.owner !== c) return;
     try {
       c.el.pause();
       c.el.removeAttribute('src');
