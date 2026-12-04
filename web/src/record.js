@@ -370,6 +370,8 @@ export class Record {
     this.anim = null;
     this.level = 0;
     this.drops = 0;
+    this.centerK = 0; // 0 at the side, 1 in the middle of the room (quiet mode)
+    this.centerTarget = 0;
 
     this.setupPost();
     this.timer = new THREE.Timer();
@@ -631,10 +633,18 @@ export class Record {
     const travelling = along && this.mode === 'playing';
     const first = this.drops === 0;
     if (first && delta < 1.4) delta += TAU; // the first one is a real turn, never a snap
+    // A station just past the needle (let go by hand, or carried there by the
+    // Earth) is nudged back into place, not reached by going all the way round.
+    let dir = 1;
+    if (!first && delta > TAU - 0.25) {
+      delta = TAU - delta;
+      dir = -1;
+    }
     const short = this.reducedMotion || this.still;
     const want = travelling ? Math.min(3.2, 1.2 + delta * 0.9) : first ? 3.4 : 1.4 + delta * 0.22;
     // Carry on from however fast the record is already turning.
-    const v0 = Math.min(CRUISE_MAX, Math.max(0, this.anim?.motor ? this.anim.motor.v : this.mode === 'idle' ? this.spin : 0));
+    const now = this.anim?.motor ? this.anim.motor.v * (this.anim.dir || 1) : this.mode === 'idle' ? this.spin : 0;
+    const v0 = Math.min(CRUISE_MAX, Math.max(0, now * dir));
     const settle = Math.min(1.4, Math.max(0.9, want * 0.5));
     const vc = planTurn(delta, v0, want, settle);
     const duration = motorTime(delta, v0, vc, settle) + settle;
@@ -647,8 +657,8 @@ export class Record {
       this.anim = short
         ? // Reduced motion (or Hold still): nothing turns. The record dims, is
           // set to the station with the needle on it, and comes back.
-          { cut: true, t: 0, duration: 0.55, rot1: this.rot + delta, r1: s.r, resolve }
-        : { t: 0, duration, rot0: this.rot, delta, motor, r0: this.needleR, r1: s.r, travelling, resolve };
+          { cut: true, t: 0, duration: 0.55, rot1: this.rot + delta * dir, r1: s.r, resolve }
+        : { t: 0, duration, rot0: this.rot, delta, dir, motor, r0: this.needleR, r1: s.r, travelling, resolve };
     });
     // A hidden tab draws nothing, so land at once.
     if (document.hidden) this.finishAnim();
@@ -690,7 +700,7 @@ export class Record {
     const portrait = w / h < 0.95;
     const radiusPx = portrait ? Math.min(w * 0.43, h * 0.235) : Math.min(h * 0.4, w * 0.27);
     const side = portrait ? w * 0.5 : w * 0.66;
-    const cx = side + (w * 0.5 - side) * (this.centerK || 0);
+    const cx = side + (w * 0.5 - side) * this.centerK;
     const cy = portrait ? radiusPx + Math.max(74, h * 0.085) : h * 0.5;
     const cam = this.camera;
     cam.left = -w / 2 / radiusPx;
@@ -722,7 +732,7 @@ export class Record {
 
   place() {
     const w = window.innerWidth;
-    const side = w * 0.66;
+    const side = this.layout.portrait ? w * 0.5 : w * 0.66;
     const cx = side + (w * 0.5 - side) * this.centerK;
     this.platform.position.x = (cx - w / 2) / this.layout.radiusPx;
     this.room.material.uniforms.uGlow.value.x = cx * this.dpr;
@@ -780,6 +790,8 @@ export class Record {
           drag.slip += Math.abs(d);
           if (drag.slip < 0.03) return;
           this.mode = 'held';
+          this.playIndex = -1;
+          this.lightUniforms.uPlaying.value = -1;
           this.emit('grab');
         }
         this.rot += d;
@@ -797,6 +809,17 @@ export class Record {
       if (!hit) return;
       drag = { a: Math.atan2(hit.py, hit.px), t: e.timeStamp, v: 0, moved: 0, slip: 0, start: hit };
       el.setPointerCapture(e.pointerId);
+    });
+    // A touch taken over by the system ends like a release.
+    el.addEventListener('pointercancel', () => {
+      if (!drag) return;
+      const held = this.mode === 'held';
+      drag = null;
+      if (held) {
+        this.mode = 'idle';
+        this.spin = 0;
+        this.emit('release', this.underNeedle());
+      }
     });
     el.addEventListener('pointerup', () => {
       if (!drag) return;
@@ -928,7 +951,7 @@ export class Record {
           }
         }
       }
-      this.rot = a.rot0 + (m ? m.x : a.delta * easeInOut(t));
+      this.rot = a.rot0 + (m ? m.x * (a.dir || 1) : a.delta * easeInOut(t));
       if (t >= 1 && (!m || m.done)) {
         this.anim = null;
         if (a.parking) {
@@ -951,9 +974,9 @@ export class Record {
       this.rot += this.spin * dt;
     }
 
-    if (this.centerK !== (this.centerTarget || 0)) {
-      const goal = this.centerTarget || 0;
-      const k = (this.centerK || 0) + (goal - (this.centerK || 0)) * Math.min(1, dt / 0.6);
+    if (this.centerK !== this.centerTarget) {
+      const goal = this.centerTarget;
+      const k = this.centerK + (goal - this.centerK) * Math.min(1, dt / 0.6);
       this.centerK = Math.abs(goal - k) < 0.001 ? goal : k;
       this.place();
     }
@@ -1018,7 +1041,8 @@ export class Record {
   frame(time) {
     this.timer.update(time);
     const dt = Math.min(0.05, this.timer.getDelta());
-    const calm = this.mode === 'playing' && !this.anim && this.hoverA < 0.01 && this.uniforms.uOpen.value >= 1;
+    const calm =
+      this.mode === 'playing' && !this.anim && this.hoverA < 0.01 && this.uniforms.uOpen.value >= 1 && this.centerK === this.centerTarget;
     this.perf.skip = calm && !this.perf.skip;
     this.update(dt);
     if (this.perf.skip) return;
