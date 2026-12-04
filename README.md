@@ -70,6 +70,13 @@ curl -sSfo data/geonames/admin1CodesASCII.txt https://download.geonames.org/expo
 uv run python -I scripts/probe_icy.py data/stations.json data/icy_headers.jsonl 96
 uv run python -I scripts/build_catalog.py data/stations.json scripts/select_sample.py \
   web/public/stations.json data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl
+# check playback; re-run failures later with longer budgets, then rebuild
+uv run python -I scripts/probe_play.py web/public/stations.json data/playable.jsonl 64 12
+uv run python -I scripts/probe_play.py web/public/stations.json data/playable.jsonl 64 20
+uv run python -I scripts/probe_play.py web/public/stations.json data/playable.jsonl 64 30
+uv run python -I scripts/build_catalog.py data/stations.json scripts/select_sample.py \
+  web/public/stations.json data/geonames/admin1CodesASCII.txt data/icy_headers.jsonl \
+  data/playable.jsonl
 ```
 
 1. `fetch_stations.py` pages through the Radio Browser directory.
@@ -84,7 +91,14 @@ uv run python -I scripts/build_catalog.py data/stations.json scripts/select_samp
    too. Stations without coordinates are placed from their stated city or
    region (`places.py`, GeoNames), shown at that level and no finer; the rest
    stay off the record.
-4. `select_sample.py`, `capture.py` and `classify.py` are the first validation
+4. `probe_play.py` opens every station on the record as a desktop browser
+   would and waits for real audio. Addresses that turn out to be a web page
+   are retried as their stream (SHOUTcast `/;`, laut.fm's stream host) and the
+   working address is used. Given its results, `build_catalog.py` drops
+   stations that failed three tries and never played; stations it brings in
+   to fill their places are probed the same way until every station on the
+   record has played once (`docs/coverage.md`).
+5. `select_sample.py`, `capture.py` and `classify.py` are the first validation
    study below (tag buckets, ICY titles, an AudioSet classifier); they are not
    used to include or exclude stations.
 

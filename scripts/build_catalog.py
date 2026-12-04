@@ -134,7 +134,25 @@ def music_evidence(s, bucket, headers, music_tags):
     return None
 
 
-def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None):
+# A station that failed this many playback probes (probe_play.py, spread over
+# time and with longer budgets) and never passed one is off the record.
+DEAD_AFTER = 3
+
+
+def probe_results(playable_jsonl):
+    """Stations that never played, and working stream addresses for stations
+    whose listed address is a web page."""
+    tries, fixed = defaultdict(list), {}
+    for line in open(playable_jsonl):
+        r = json.loads(line)
+        tries[r["id"]].append(r["ok"])
+        if r["ok"] and r.get("fix"):
+            fixed[r["id"]] = r["fix"]
+    dead = {sid for sid, oks in tries.items() if len(oks) >= DEAD_AFTER and not any(oks)}
+    return dead, fixed
+
+
+def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, playable_jsonl=None):
     classify, music_tags = load_classifier(select_py)
     placer = Placer(admin1_path)
     gc = geonamescache.GeonamesCache()
@@ -149,6 +167,8 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None):
             if r.get("ok"):
                 declared[r["id"]] = {k: r[k] for k in ("genre", "name", "description") if r.get(k)}
 
+    dead, fixed = probe_results(playable_jsonl) if playable_jsonl else (set(), {})
+
     stations = json.load(open(stations_path))
     # Radio Browser checks every stream; skip ones that failed TLS or have not
     # answered a check for a week, relative to the newest check in the dump.
@@ -159,8 +179,11 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None):
     for s in stations:
         if s["ssl_error"] or not s["lastcheckok"] or (s["lastcheckoktime_iso8601"] or "") < fresh_after[:19]:
             continue
-        url = s["url_resolved"] or ""
+        url = fixed.get(s["stationuuid"]) or s["url_resolved"] or ""
         if not url.startswith("https://") or s["hls"] or s["codec"] not in PLAYABLE:
+            continue
+        if s["stationuuid"] in dead:
+            why["silent stream"] += 1
             continue
         evidence = music_evidence(s, classify(s), declared.get(s["stationuuid"]), music_tags)
         if not evidence:

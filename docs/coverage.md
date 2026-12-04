@@ -38,15 +38,38 @@ only, not as a data source.
 
 | | Radio Garden channels / places | Before | Now |
 |---|---|---|---|
-| World | 38,708 / 12,948 | 3,077 / 2,340 | 11,097 / 5,202 |
-| United States | 5,938 | 868 | 2,219 |
-| Brazil | 3,970 | 149 | 615 |
-| Germany | 1,755 | 421 | 1,503 |
-| France | 1,873 | 133 | 359 |
-| Mexico | 1,268 | 85 | 908 |
+| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 |
+| United States | 5,938 | 868 | 2,190 |
+| Brazil | 3,970 | 149 | 597 |
+| Germany | 1,755 | 421 | 1,497 |
+| France | 1,873 | 133 | 357 |
+| Mexico | 1,268 | 85 | 896 |
 | China | 312 | 2 | 200 |
 | India | 324 | 10 | 36 |
 | Nigeria | 457 | 2 | 18 |
+
+## Every station plays (checked 2026-12-04)
+
+Radio Browser's own health check is up to a week old, so every station on the
+record was also opened the way a desktop browser opens it (`probe_play.py`).
+A station stays when one attempt receives real audio. Failures were tried
+twice more, minutes apart, with 20 s and then 30 s to answer, so a slow or
+briefly down server is not dropped.
+
+- First pass (12 s): 10,692 of 11,097 played.
+- 135 listed addresses were web pages, not streams: SHOUTcast servers show a
+  status page at their root to anything calling itself a browser, so desktop
+  browsers could not play them (iOS could). Their stream address (`/;`, or
+  laut.fm's stream host) is used instead.
+- 150 never played in three tries and are off the record: 36 gone (404), 36
+  refused (401/403), 23 sent no audio in 30 s, 20 server errors, 19
+  unreachable, 16 web pages with no stream behind them.
+
+In a real browser (headless Chromium, 10 s to start), 195 of 200 random
+stations from the checked record played, and all 135 repaired addresses did.
+Of the five: three were slow to start, and two AAC streams were refused by
+that Chromium build while other AAC streams played; they were kept, since
+other browsers may play them.
 
 ## Still missing
 
