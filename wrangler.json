@@ -7,7 +7,7 @@
   "routes": [
     { "pattern": "strayhum.com", "custom_domain": true }
   ],
-  "vars": { "CN_AUTOMATIC": "off" },
+  "vars": { "CN_AUTOMATIC": "on" },
   "build": {
     "command": "pnpm --dir web test && pnpm --dir web run build"
   },

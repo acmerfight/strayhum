@@ -42,7 +42,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   media element play only after a tap has played it, so every station uses
   the one element the first tap unlocked; otherwise each station the record
   moves on to by itself (after a miss, a lost stream or a drift) is refused.
-- When the record chooses for you, it leans on 62 hand-picked stations
+- In the global selection, when the record chooses for you, it leans on 62 hand-picked stations
   (`scripts/picks.json`: a sound of their place, a steady stream, someone
   choosing the music). The intro’s “Drop the needle” button draws uniformly
   from the 20 stations listed in `openers`. Night only narrows that list to
@@ -92,6 +92,28 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   until the pointer really moves.
 - Streams that cannot be analysed give the needle a steady light, never a
   pretend pulse.
+
+## Mainland listening
+
+The catalog response carries a private `X-Strayhum-Region` header based on the
+website request's Cloudflare country code. A mainland exit gets the regional
+selection. Use `/?region=cn` or `/?region=global` to override it, including
+when a proxy routes the website and the streams differently.
+
+The first mainland drop draws from streams that started within eight seconds
+and played a clean minute on both Beijing trials. Retries move through slower
+two-pass openers, then other picks that played a clean minute. Anywhere and
+the groove draw from the wider tested set. Night only, recently played
+stations and failed streams narrow the available choices. The full directory
+is searchable and individual stations can always be selected.
+
+`scripts/cn-playback.tsv` records evidence against the exact stream URL. The
+Vite build joins those results to the current catalog and ships one rank
+character per row in the same response. To refresh a station, retest its current
+address over a verified mainland connection and update its row using the rank
+definitions in the file. A changed address starts without a rank. The
+`CN_AUTOMATIC` Worker variable can be set to `off` to keep only the explicit
+regional entry point during a release.
 
 ## Layout
 
