@@ -21,6 +21,14 @@ try {
   await page.getByRole('button', { name: 'Index' }).click();
   await page.getByRole('searchbox').fill('Paris');
   await page.locator('#find-list button').filter({ hasText: /Paris/i }).first().waitFor();
+  // Check the new layout in the build. A remote target can be a restored older release.
+  if (!target) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const layers = [page.locator('.stage'), page.locator('.foot')];
+    for (const layer of layers) await layer.waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Index' }).click();
+    for (const layer of layers) await layer.waitFor({ state: 'visible' });
+  }
   assert.deepEqual(errors, []);
   console.log('Station catalog loaded and station search returned a Paris result.');
 } finally {

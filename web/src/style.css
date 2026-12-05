@@ -1263,6 +1263,26 @@ body.still .live {
   }
 
   /* panels rise from the bottom edge, clear of the record */
+  .stage,
+  .foot {
+    transition: opacity 0.3s var(--ease), visibility 0.3s;
+  }
+
+  body.index-open .stage,
+  body.index-open .foot {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage,
+    .foot,
+    .deck,
+    body.index-open .deck {
+      transition: none;
+    }
+  }
+
   .panel {
     top: auto;
     right: 0;
