@@ -62,6 +62,9 @@ const state = {
   current: -1, // the station whose music is (or was last) playing
   target: -1, // the station the needle is heading for
   history: [], // stations that actually played, for Back
+  heard: new Set(), // every station that played this visit
+  picks: new Set(), // stations the record offers when it chooses for you
+  anywheres: 0, // times Anywhere was asked this visit
   dead: new Set(), // stations that gave no music this visit
   paused: false,
   failures: 0,
@@ -148,23 +151,57 @@ function pickRandom() {
   return list[Math.floor(Math.random() * list.length)];
 }
 
+// When the record chooses for you, it chooses from the picks (picks.json):
+// stations with a sound of their place, a steady stream and someone choosing
+// the music. Nothing on screen marks them, and your own choices (a touch on
+// the record, a hand turning it, a search) are never steered.
+function pickFromPicks() {
+  const recent = new Set(state.history.slice(-30));
+  const list = [...state.picks].filter((i) => eligible(state.stations[i]) && !recent.has(i) && !state.dead.has(i));
+  return list.length ? list[Math.floor(Math.random() * list.length)] : -1;
+}
+
+// The first drop of the needle (and a touch on the resting needle) always
+// lands on a pick, so the first thing heard is good; with none to be had
+// (Night only, all recently heard), anywhere at all.
+function pickFirst() {
+  const i = pickFromPicks();
+  return i >= 0 ? i : pickRandom();
+}
+
+// Anywhere: mostly picks at first, then a little under half, so the whole
+// Earth stays in play.
+function pickAnywhere() {
+  state.anywheres++;
+  if (Math.random() < (state.anywheres <= 3 ? 0.75 : 0.45)) {
+    const i = pickFromPicks();
+    if (i >= 0) return i;
+  }
+  return pickRandom();
+}
+
 // The next place along the groove: roughly the same latitude, further west.
+// The order is the Earth's. Only where several stations sit at that next
+// longitude (a city) does an unheard pick among them go first.
+const SAME_PLACE = 0.006; // radians of longitude, a few tens of kilometres
 function pickAlongGroove(from) {
   const a = state.stations[from];
   if (!a) return pickRandom();
   const recent = new Set(state.history.slice(-40));
   for (const band of [0.012, 0.025, 0.05, 0.1]) {
-    let best = -1;
+    const next = [];
     let bestGap = Infinity;
     state.stations.forEach((s, i) => {
       if (i === from || recent.has(i) || state.dead.has(i) || !eligible(s) || Math.abs(s.r - a.r) > band) return;
       const gap = (((a.a - s.a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      if (gap > 0.035 && gap < bestGap) {
-        bestGap = gap;
-        best = i;
-      }
+      if (gap <= 0.035) return;
+      next.push([gap, i]);
+      bestGap = Math.min(bestGap, gap);
     });
-    if (best >= 0) return best;
+    if (!next.length) continue;
+    const here = next.filter(([gap]) => gap <= bestGap + SAME_PLACE).sort((x, y) => x[0] - y[0]);
+    const pick = here.find(([, i]) => state.picks.has(i) && !state.heard.has(i));
+    return (pick || here[0])[1];
   }
   return pickRandom();
 }
@@ -273,6 +310,7 @@ async function go(index, { along = false, back = false, resume = false } = {}) {
 
   state.failures = 0;
   state.current = index;
+  state.heard.add(index);
   record.markVisited(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
   renderNow();
@@ -524,7 +562,8 @@ function renderFind() {
     const sc = score(s);
     if (sc >= 0) hits.push([sc, placeOf(s), i]);
   });
-  hits.sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]));
+  // Match quality decides; among equal matches, picks come first.
+  hits.sort((a, b) => a[0] - b[0] || state.picks.has(b[2]) - state.picks.has(a[2]) || a[1].localeCompare(b[1]));
   // One row per broadcaster at a place: "M80 Rádio – 60s / Ballads / Dance"
   // is one station with channels.
   const groups = new Map();
@@ -663,7 +702,7 @@ record.on('grab', () => {
 record.on('release', (i) => go(i >= 0 ? i : pickRandom()));
 
 // Touching the resting needle drops it somewhere.
-record.on('needle', () => go(pickRandom()));
+record.on('needle', () => go(pickFirst()));
 
 record.on('pick', (i) => {
   $('caption').hidden = true;
@@ -748,9 +787,9 @@ function meter() {
   requestAnimationFrame(tick);
 }
 
-$('drop').addEventListener('click', () => go(pickRandom()));
+$('drop').addEventListener('click', () => go(pickFirst()));
 $('groove').addEventListener('click', () => go(pickAlongGroove(state.current >= 0 ? state.current : state.target), { along: true }));
-$('anywhere').addEventListener('click', () => go(pickRandom()));
+$('anywhere').addEventListener('click', () => go(pickAnywhere()));
 $('toggle').addEventListener('click', togglePause);
 $('back').addEventListener('click', back);
 $('keep').addEventListener('click', toggleKeep);
@@ -844,11 +883,11 @@ document.addEventListener('keydown', (e) => {
     openIndex({ search: true });
   } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
     if (state.current >= 0) go(pickAlongGroove(state.current), { along: true });
-    else go(pickRandom());
+    else go(pickFirst());
   } else if (e.key === 'ArrowLeft') {
     back();
   } else if (e.key.toLowerCase() === 'r') {
-    go(pickRandom());
+    go(pickAnywhere());
   } else if (e.key.toLowerCase() === 'k') {
     toggleKeep();
   }
@@ -862,8 +901,10 @@ setInterval(() => {
 async function boot() {
   applyStill();
   const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
-  const { fields, rows } = await res.json();
+  const { fields, rows, picks = [] } = await res.json();
   state.stations = rows.map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
+  const byId = new Map(state.stations.map((s, i) => [s.id, i]));
+  state.picks = new Set(picks.map((id) => byId.get(id)).filter((i) => i !== undefined));
   record.setStations(state.stations);
   applyNightMask();
   // A shared list of kept places arrives in the address: #kept=id,id,…

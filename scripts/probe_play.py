@@ -2,7 +2,8 @@
 
 Opens each stream the way a browser would and waits for real audio: an audio
 (or binary) response that keeps sending bytes. A station passes when one
-attempt receives MIN_BYTES within the budget. A listed address that is a web
+attempt receives MIN_BYTES within the budget (for an HLS station: its
+playlist names a segment that delivers them). A listed address that is a web
 page is retried as its stream (SHOUTcast "/;", laut.fm's stream host) and the
 working address is recorded. Each run probes only the stations with no passing
 attempt yet, so later runs, with longer budgets, re-try the failures;
@@ -19,7 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import urljoin, urlsplit, urlunsplit
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -85,6 +86,28 @@ def fetch(url, budget):
     return {"why": why, "status": status, "type": ctype, "bytes": size, "first": round(first or 0, 2), **icy}
 
 
+def fetch_hls(url, budget):
+    """Follow an HLS playlist (a master playlist to its first variant) to its
+    newest segment and fetch that as audio."""
+    deadline = time.time() + budget
+    for _ in range(3):
+        left = max(1, int(deadline - time.time()))
+        r = subprocess.run(["curl", "-sL", "--max-redirs", "5", "--max-time", str(left), "-A", UA, url],
+                           capture_output=True)
+        text = r.stdout.decode("utf-8", "replace")
+        if not text.lstrip().startswith("#EXTM3U"):
+            return {"why": f"not a playlist (curl {r.returncode})", "status": "000", "type": "", "bytes": 0,
+                    "first": 0}
+        uris = [line.strip() for line in text.splitlines() if line.strip() and not line.startswith("#")]
+        if not uris:
+            return {"why": "empty playlist", "status": "200", "type": "", "bytes": 0, "first": 0}
+        if "#EXT-X-STREAM-INF" in text:
+            url = urljoin(url, uris[0])
+            continue
+        return fetch(urljoin(url, uris[-1]), max(1, int(deadline - time.time())))
+    return {"why": "playlist loop", "status": "200", "type": "", "bytes": 0, "first": 0}
+
+
 def repairs(url):
     """Stream addresses to try when the listed one is a web page."""
     parts = urlsplit(url)
@@ -96,6 +119,9 @@ def repairs(url):
 
 
 def probe(sid, url, budget):
+    if ".m3u8" in url.lower():
+        r = fetch_hls(url, budget)
+        return {"id": sid, "ok": r["why"] is None, **r, "fix": None, "budget": budget, "at": int(time.time())}
     r = fetch(url, budget)
     fix = None
     if r["why"] and r["why"].startswith("not audio"):

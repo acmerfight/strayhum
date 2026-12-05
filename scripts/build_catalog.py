@@ -35,7 +35,8 @@ GENRE_ALIASES = {"hip hop": "hip-hop", "r&b": "rnb", "chill": "chillout", "edm":
                  "electro": "electronic", "deep house": "house", "lofi": "ambient",
                  "lo-fi": "ambient", "smooth jazz": "jazz", "classic rock": "rock",
                  "hard rock": "rock", "pop music": "pop", "música latina": "latin",
-                 "musica latina": "latin", "easy listening": "lounge"}
+                 "musica latina": "latin", "easy listening": "lounge", "indian classical": "classical",
+                 "carnatic": "classical", "hindustani": "classical"}
 
 
 class Selector:
@@ -318,11 +319,14 @@ def read_jsonl(path):
 
 
 FACTS_PATH = os.path.join(os.path.dirname(__file__), "station_facts.json")
+PICKS_PATH = os.path.join(os.path.dirname(__file__), "picks.json")
 
 
 def apply_facts(stations, path=FACTS_PATH):
     """Facts supplied by hand where the directory lacks them
-    (station_facts.json): tags, a city, a working address, a name."""
+    (station_facts.json): tags, a city (or coordinates and the place's name,
+    for a town too small for the city list), a working address, a name, and
+    whether its HLS stream may go on the record."""
     facts = json.load(open(path)) if os.path.exists(path) else {}
     for s in stations:
         f = facts.get(s["stationuuid"])
@@ -332,10 +336,16 @@ def apply_facts(stations, path=FACTS_PATH):
             s["tags"] = ",".join([t for t in s["tags"].split(",") if t] + f["tags"])
         if f.get("city"):
             s["state"], s["geo_lat"], s["geo_long"] = f["city"], None, None
+        if f.get("coords"):
+            s["geo_lat"], s["geo_long"] = f["coords"]
+        if f.get("label"):
+            s["_label"] = f["label"]
         if f.get("url"):
             s["url"] = s["url_resolved"] = f["url"]
         if f.get("name"):
             s["name"] = f["name"]
+        if f.get("hls"):
+            s["_hls"] = True
 
 
 def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_jsonl=None, alternates_jsonl=None):
@@ -409,12 +419,15 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
     for i, s in enumerate(stations):
         if s["ssl_error"] or not s["lastcheckok"] or (s["lastcheckoktime_iso8601"] or "") < fresh_after[:19]:
             continue
-        if s["hls"]:
-            continue
         sid = s["stationuuid"]
         url = fixed.get(sid) or s["url_resolved"] or ""
+        # HLS plays through hls.js outside Safari; only stations picked by
+        # hand go on the record that way.
+        hls = bool(s["hls"]) or ".m3u8" in url.lower()
+        if hls and not s.get("_hls"):
+            continue
         issue = None
-        if not url.startswith("https://") or s["codec"] not in PLAYABLE:
+        if not url.startswith("https://") or (s["codec"] not in PLAYABLE and not hls):
             if sid in alt_ok:
                 url = alt_ok[sid]
             elif s["codec"] in PLAYABLE or stw_redirect(url):
@@ -502,16 +515,24 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, pl
                 city = max(around, key=lambda c: (c["population"], -dist[c["geonameid"]]))["name"]
             # A real city centre lies under the point (not a state or country centroid).
             anchored = any(dist[c["geonameid"]] <= 8 and c["population"] >= 50000 for c in cands)
+        city = s.get("_label") or city
         rows.append([s["stationuuid"], name, city, s["countrycode"], round(lat, 3), round(lon, 3),
                      tz, pick_genre(tags), url, s["bitrate"] or 0, "p", anchored])
 
     rows = thin_clusters(rows)
     fields = ["id", "name", "city", "cc", "lat", "lon", "tz", "genre", "url", "kbps", "prec"]
+    # The stations the page offers when it chooses for the listener (picks.json).
+    on_record = {r[0] for r in rows}
+    listed = json.load(open(PICKS_PATH))["picks"] if os.path.exists(PICKS_PATH) else []
+    for p in listed:
+        if p["id"] not in on_record:
+            print(f"pick not on the record: {p['station']} ({p['id']})", file=sys.stderr)
+    picks = [p["id"] for p in listed if p["id"] in on_record]
     with open(out_path, "w") as f:
-        json.dump({"fields": fields, "rows": rows}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"fields": fields, "rows": rows, "picks": picks}, f, ensure_ascii=False, separators=(",", ":"))
     places = len({(r[4], r[5]) for r in rows})
     prec = Counter(r[10] for r in rows)
-    print(f"{len(rows)} stations at {places} places; evidence {dict(why)}; placed by "
+    print(f"{len(rows)} stations ({len(picks)} picks) at {places} places; evidence {dict(why)}; placed by "
           f"coords {prec['p']}, city {prec['c']}, region {prec['r']} -> {out_path}", file=sys.stderr)
 
 

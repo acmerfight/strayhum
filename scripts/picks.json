@@ -1,0 +1,432 @@
+{
+  "_about": "Stations the record offers when it chooses for the listener: the first drop of the needle always, Anywhere often, and, on the groove, a picked station where several sit at the same longitude. A listener's own choices are never steered, and nothing on screen marks these stations. Roles: standard (sets the bar), place (a sound only that place has), independent (today's independent and community radio), quiet (music for the small hours), everyday (what people there listen to). Each was played in a browser through the page before it went in. Ids are of the entry on the record. Not a pick though on the record: Beijing Music Radio (北京音乐广播), whose stream, served from China, takes over 20 s to start from abroad, past the page's 8 s per attempt (checked 2026-12-05).",
+  "picks": [
+    {
+      "id": "1fbc9d0a-6a72-40c6-bebc-a4103073c76f",
+      "station": "Fip",
+      "place": "Paris",
+      "role": "standard",
+      "why": "Seamless across genres, almost no talk: the reference for what music radio can be."
+    },
+    {
+      "id": "121cc91e-1f4d-41d5-b7f3-5d09c688fc2f",
+      "station": "Radio Nova",
+      "place": "Paris",
+      "role": "standard",
+      "why": "Paris since 1981; an editorial ear for groove, hip-hop and the new."
+    },
+    {
+      "id": "1b4afcc2-6630-4557-b6f1-23efa84880c3",
+      "station": "TSF Jazz",
+      "place": "Paris",
+      "role": "quiet",
+      "why": "Jazz around the clock from Paris."
+    },
+    {
+      "id": "e11c170a-474f-11e9-aa55-52543be04c81",
+      "station": "LYL Radio",
+      "place": "Lyon",
+      "role": "independent",
+      "why": "Lyon's independent station: local DJs and artists."
+    },
+    {
+      "id": "d19052d9-963d-4559-98d2-ebd8337023cb",
+      "station": "Radio Meuh",
+      "place": "La Clusaz",
+      "role": "independent",
+      "why": "An eclectic, ad-free station run from a village in the Alps."
+    },
+    {
+      "id": "99aba139-1f99-4cd2-9cad-1dc419652d66",
+      "station": "NTS Channel 1",
+      "place": "London",
+      "role": "independent",
+      "why": "The independent DJ station that set the pattern for a generation of them."
+    },
+    {
+      "id": "b8634a5a-6a46-432c-bc01-f1e3a3c4b2bf",
+      "station": "Rinse FM",
+      "place": "London",
+      "role": "place",
+      "why": "Born a pirate in East London; the home of UK garage, grime and their heirs."
+    },
+    {
+      "id": "1651c32f-55d8-4429-995d-872ea0dcf520",
+      "station": "Worldwide FM",
+      "place": "London",
+      "role": "independent",
+      "why": "Gilles Peterson's station: jazz, soul and the world's grooves."
+    },
+    {
+      "id": "5dcf8a28-dc2f-47a1-9f18-ca70df4ac89d",
+      "station": "Noods",
+      "place": "Bristol",
+      "role": "independent",
+      "why": "Bristol's community station, deep in the city's underground."
+    },
+    {
+      "id": "356a337d-4552-4b2d-bfdb-d381a6d85a9d",
+      "station": "Cashmere Radio",
+      "place": "Berlin",
+      "role": "independent",
+      "why": "Berlin's experimental station: the edges of music."
+    },
+    {
+      "id": "edb81cbf-0645-4944-a376-554b8299ff27",
+      "station": "Refuge Worldwide",
+      "place": "Berlin",
+      "role": "independent",
+      "why": "Berlin community radio for the city's DJs and collectives."
+    },
+    {
+      "id": "bae70c5c-9f3f-42fc-a83d-6c13920590e0",
+      "station": "Kiosk Radio",
+      "place": "Brussels",
+      "role": "independent",
+      "why": "Broadcast from a kiosk in a Brussels park."
+    },
+    {
+      "id": "a1c99f81-f8d1-4f6d-b9e3-714763a72b7d",
+      "station": "Radio Raheem",
+      "place": "Milan",
+      "role": "independent",
+      "why": "Milan's independent station."
+    },
+    {
+      "id": "25a121e6-847d-4313-9572-3e0979a40845",
+      "station": "Intergalactic FM",
+      "place": "The Hague",
+      "role": "independent",
+      "why": "The Hague's long-running station of electronic and italo music."
+    },
+    {
+      "id": "5cf83211-02f6-4b16-b0d2-2cf327dfb04d",
+      "station": "Swiss Jazz HQ",
+      "place": "Zürich",
+      "role": "quiet",
+      "why": "No talk, only jazz."
+    },
+    {
+      "id": "34edbcea-ce81-4e39-81ab-71e74745d544",
+      "station": "Radio Swiss Classic",
+      "place": "Zürich",
+      "role": "quiet",
+      "why": "No talk, only classical music."
+    },
+    {
+      "id": "974f6295-768a-4f71-afd7-6eef5a6e89b7",
+      "station": "NRK Jazz",
+      "place": "Oslo",
+      "role": "quiet",
+      "why": "Norway's public jazz channel."
+    },
+    {
+      "id": "b29e5a1b-8548-475e-bf01-1d9c45c03524",
+      "station": "ERT echo KOSMOS",
+      "place": "Athens",
+      "role": "place",
+      "why": "Greek public radio's world music station."
+    },
+    {
+      "id": "4694a5fd-c9e9-439d-94c6-c2aeb8f17171",
+      "station": "Radio Fado de Coimbra",
+      "place": "Coimbra",
+      "role": "place",
+      "why": "Fado from Coimbra, the city's own tradition of it."
+    },
+    {
+      "id": "03e68f6d-1ca3-459f-891a-c55d84711646",
+      "station": "BBC Radio 3",
+      "place": "London",
+      "role": "quiet",
+      "why": "BBC Radio 3: classical, jazz and new music."
+    },
+    {
+      "id": "399ca326-0f67-4015-a51b-d7ba2bd4ebbe",
+      "station": "KEXP",
+      "place": "Seattle",
+      "role": "standard",
+      "why": "DJs choose every song; Seattle's reference station."
+    },
+    {
+      "id": "81696bc0-c341-4533-a67f-4342ba73db8c",
+      "station": "Jazz24",
+      "place": "Seattle",
+      "role": "quiet",
+      "why": "Jazz around the clock from the Pacific Northwest (KNKX)."
+    },
+    {
+      "id": "e33244cc-4fa9-11e8-a4d1-52543be04c81",
+      "station": "Radio Paradise",
+      "place": "US",
+      "role": "standard",
+      "why": "Listener-supported, no ads, every song chosen by people."
+    },
+    {
+      "id": "18e31f25-53c8-4213-a1ec-dccc0443a788",
+      "station": "KCRW ECLECTIC 24",
+      "place": "California",
+      "role": "standard",
+      "why": "KCRW's all-music stream: the best of eclectic public radio."
+    },
+    {
+      "id": "5975d184-c0dd-41a8-8da7-cb49a7c77a00",
+      "station": "dublab",
+      "place": "Los Angeles",
+      "role": "standard",
+      "why": "Los Angeles freeform non-profit since 1999."
+    },
+    {
+      "id": "9ceb61e8-5101-11e9-a4d7-52543be04c81",
+      "station": "WWOZ - New Orleans Public Radio",
+      "place": "Louisiana",
+      "role": "place",
+      "why": "New Orleans jazz and the city's own music, by volunteer DJs."
+    },
+    {
+      "id": "a2bd7f10-4831-416a-939c-729be46ec76a",
+      "station": "WNYC WQXR",
+      "place": "New York City",
+      "role": "quiet",
+      "why": "New York's classical station."
+    },
+    {
+      "id": "18972386-6d5e-47d0-8524-665f0b5cf90c",
+      "station": "WFMU 91.1 FM",
+      "place": "Jersey City",
+      "role": "standard",
+      "why": "Freeform radio's legend: anything, chosen by the DJ."
+    },
+    {
+      "id": "3487079b-91b1-4fb8-b315-c4150e705b7a",
+      "station": "WBGO Jazz 88.3 FM",
+      "place": "Newark",
+      "role": "quiet",
+      "why": "One of America's great jazz stations."
+    },
+    {
+      "id": "09951ddb-6bcf-41b7-90ec-bef14ce2988c",
+      "station": "HORIZONTE 107.9 (CDMX)",
+      "place": "Mexico City",
+      "role": "quiet",
+      "why": "Mexico City's public jazz station."
+    },
+    {
+      "id": "94840993-87f2-4051-b187-d2a07e04882c",
+      "station": "RADIO UNAM (AM): Experiencia Sonora",
+      "place": "Mexico City",
+      "role": "place",
+      "why": "The National University's station, Mexico City."
+    },
+    {
+      "id": "727216d6-8d5e-4e4a-83f7-1f5e097439d8",
+      "station": "IBERO.2 90.9 (CDMX)",
+      "place": "Mexico City",
+      "role": "independent",
+      "why": "A university station of independent music, Mexico City."
+    },
+    {
+      "id": "ffd131d8-acf9-4190-b6f4-b377624878e1",
+      "station": "La 2x4",
+      "place": "Buenos Aires",
+      "role": "place",
+      "why": "Buenos Aires' tango station."
+    },
+    {
+      "id": "f50d93d5-590c-11e8-b0ce-52543be04c81",
+      "station": "Rádio Batuta",
+      "place": "Rio de Janeiro",
+      "role": "place",
+      "why": "Instituto Moreira Salles' web radio: MPB, samba, choro."
+    },
+    {
+      "id": "85bffacd-a315-11e8-abb8-52543be04c81",
+      "station": "Rádio Batuta Clássicos",
+      "place": "Rio de Janeiro",
+      "role": "quiet",
+      "why": "Instituto Moreira Salles' classical channel."
+    },
+    {
+      "id": "995d2b4f-bf51-45df-89bf-9a50be55f3d5",
+      "station": "CMBF – Radio Musical Nacional",
+      "place": "Havana",
+      "role": "place",
+      "why": "Cuba's national music station."
+    },
+    {
+      "id": "b76850b1-483e-4c0e-aaf3-313a548a868f",
+      "station": "Alpha Boys Radio",
+      "place": "Kingston",
+      "role": "place",
+      "why": "From the school that gave Jamaica ska and reggae."
+    },
+    {
+      "id": "0d436a5f-463b-43ed-be28-26e86be39548",
+      "station": "Filarmonía",
+      "place": "Lima",
+      "role": "quiet",
+      "why": "Lima's classical station."
+    },
+    {
+      "id": "51247a1f-6e65-4663-bfc6-af0efbdea129",
+      "station": "UC Radio Beethoven",
+      "place": "Santiago",
+      "role": "quiet",
+      "why": "Santiago's classical station."
+    },
+    {
+      "id": "8267e5f1-5100-4d13-8d14-8e28635d9b63",
+      "station": "Cultura FM",
+      "place": "São Paulo",
+      "role": "quiet",
+      "why": "São Paulo's public classical station."
+    },
+    {
+      "id": "33629782-ab5b-4654-8012-3e80311b79ab",
+      "station": "Rádio MEC FM",
+      "place": "Rio de Janeiro",
+      "role": "quiet",
+      "why": "Rio de Janeiro's public classical station."
+    },
+    {
+      "id": "a5f67526-96c9-46b7-a01f-b07f791535b9",
+      "station": "Rádio MEC AM",
+      "place": "Rio de Janeiro",
+      "role": "place",
+      "why": "Brazilian instrumental music and MPB from Rio's public radio."
+    },
+    {
+      "id": "7babd377-ed7c-4a63-9778-47b0fd94983b",
+      "station": "Oroko Radio",
+      "place": "Accra",
+      "role": "independent",
+      "why": "Accra's independent station: highlife to electronic."
+    },
+    {
+      "id": "a46114c6-db82-4d3b-a9da-4a981504f7ff",
+      "station": "EthiOldies",
+      "place": "Addis Ababa",
+      "role": "place",
+      "why": "The golden age of Ethiopian music."
+    },
+    {
+      "id": "d792c407-26af-4bd4-9ad5-6a9c23c704f7",
+      "station": "OM Kalthom",
+      "place": "Cairo",
+      "role": "place",
+      "why": "Umm Kulthum: tarab from Cairo."
+    },
+    {
+      "id": "95b1f36c-6a28-4c0e-bbfb-9b3e9ebe9cf4",
+      "station": "Dakar Musique",
+      "place": "Dakar",
+      "role": "place",
+      "why": "Senegal's music, from Dakar."
+    },
+    {
+      "id": "fbb6eeb9-e895-4c69-ba15-9442b21dfb4d",
+      "station": "Rhythm 93.7 FM Lagos",
+      "place": "Lagos",
+      "role": "everyday",
+      "why": "What Lagos listens to."
+    },
+    {
+      "id": "961d5b7f-0601-11e8-ae97-52543be04c81",
+      "station": "Fine Music Radio",
+      "place": "Cape Town",
+      "role": "quiet",
+      "why": "Cape Town's classical and jazz community station."
+    },
+    {
+      "id": "1bca74bf-82e7-4631-87b6-1e96be3bae43",
+      "station": "SOUND UP STATION NFRS",
+      "place": "Osaka",
+      "role": "independent",
+      "why": "Osaka's independent station."
+    },
+    {
+      "id": "9f66a5b4-66c0-4389-88f3-f8285ad4239a",
+      "station": "Shonan Beach FM 78.9",
+      "place": "Kanagawa",
+      "role": "place",
+      "why": "A beach town's station on the Shonan coast."
+    },
+    {
+      "id": "a6c46e5e-c56d-40bc-98b0-a0986e47414d",
+      "station": "台北古典廣播",
+      "place": "Taipei",
+      "role": "quiet",
+      "why": "Taipei's classical station."
+    },
+    {
+      "id": "6b0831ab-3ace-4529-9eb3-dd0074f9579c",
+      "station": "Hà Nội Community Radio",
+      "place": "Hanoi",
+      "role": "independent",
+      "why": "Hanoi's community station."
+    },
+    {
+      "id": "7122f761-9a93-48be-834c-a3c718bb54f5",
+      "station": "Singapore Chinese POP YES FM 933",
+      "place": "Singapore",
+      "role": "everyday",
+      "why": "What Singapore listens to: Mandopop."
+    },
+    {
+      "id": "3bd6f9ec-b35c-498d-85fc-6368c811029f",
+      "station": "AIR Raagam",
+      "place": "Bengaluru",
+      "role": "place",
+      "why": "All India Radio's 24-hour Indian classical channel."
+    },
+    {
+      "id": "f6f1bdc4-a825-44c6-b361-e6b1ae5f0858",
+      "station": "Vividh Bharati",
+      "place": "Mumbai",
+      "role": "everyday",
+      "why": "All India Radio's national music service: film songs."
+    },
+    {
+      "id": "d0af46a6-6292-11e9-a622-52543be04c81",
+      "station": "RNZ Concert",
+      "place": "Wellington",
+      "role": "quiet",
+      "why": "New Zealand's public classical station."
+    },
+    {
+      "id": "0df7ff35-422f-4599-be5d-b9d84599e0cb",
+      "station": "95bFM - 256Kbps MP3",
+      "place": "Auckland",
+      "role": "independent",
+      "why": "Auckland's student station."
+    },
+    {
+      "id": "7078d270-62b8-49c3-a729-ad325d60d29c",
+      "station": "SBS PopAsia",
+      "place": "Sydney",
+      "role": "everyday",
+      "why": "Asian pop from Sydney."
+    },
+    {
+      "id": "9ce2440f-b279-4081-8226-f3ddddc80ea7",
+      "station": "FBi Radio - Sydney - 94.5 FM (MP3)",
+      "place": "Sydney",
+      "role": "independent",
+      "why": "Sydney's independent community station."
+    },
+    {
+      "id": "970e27a1-ca89-4e76-9343-96de20702a89",
+      "station": "2MBS Fine Music Sydney AAC 256",
+      "place": "Sydney",
+      "role": "quiet",
+      "why": "Sydney's classical and jazz community station."
+    },
+    {
+      "id": "f821dd0f-72b5-4604-bcc7-2921e46e5dd9",
+      "station": "PBS FM - Melbourne - 106.7 FM (AAC+)",
+      "place": "Melbourne",
+      "role": "independent",
+      "why": "Melbourne's music community station."
+    }
+  ]
+}

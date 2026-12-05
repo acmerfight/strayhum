@@ -9,9 +9,22 @@
 // element for every station: the first tap unlocks it, and the stations the
 // record moves on to by itself (after a miss, a lost stream, a drift) can
 // still play.
+//
+// A few hand-picked stations broadcast only HLS (a playlist of short
+// segments). iOS plays it itself; elsewhere hls.js, loaded only when such a
+// station is chosen, feeds the element through Media Source (and where Media
+// Source is missing, the element is left to try).
 
 const IS_IOS =
   /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+const IS_HLS = /\.m3u8(\?|$)/i;
+let hlsModule = null;
+const loadHls = () =>
+  (hlsModule ||= import('hls.js/light').then(
+    (m) => (m.default.isSupported() ? m.default : null),
+    () => null,
+  ));
 
 const ATTEMPT_MS = 8000; // per connection attempt
 const STALL_MS = 10000; // playback clock frozen this long = lost
@@ -171,16 +184,18 @@ export class Player {
     const token = {};
     this.token = token;
     let c = null;
+    const Hls = IS_HLS.test(station.url) && !IS_IOS ? await loadHls() : null;
+    if (this.token !== token) return null;
     if (!IS_IOS) {
       try {
-        c = await this.attempt(station.url, true, token);
+        c = await this.attempt(station.url, true, token, Hls);
       } catch {
         c = null;
       }
       if (this.token !== token) return this.dispose(c), null;
     }
     if (!c) {
-      c = await this.attempt(station.url, false, token);
+      c = await this.attempt(station.url, false, token, Hls);
       if (this.token !== token) return this.dispose(c), null;
     }
     this.current = c;
@@ -188,7 +203,7 @@ export class Player {
     return c;
   }
 
-  attempt(url, cors, token) {
+  attempt(url, cors, token, Hls = null) {
     return new Promise((resolve, reject) => {
       // The shared iOS element is taken from whichever attempt held it.
       if (IS_IOS) this.owner?.cancel?.();
@@ -228,7 +243,17 @@ export class Player {
       const timer = setTimeout(() => done(false, new Error('timeout')), ATTEMPT_MS);
       el.addEventListener('playing', onPlaying);
       el.addEventListener('error', onError);
-      el.src = url;
+      if (Hls) {
+        // hls.js reports a dead stream itself; the element hears it as an error.
+        c.hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+        c.hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) el.dispatchEvent(new Event('error'));
+        });
+        c.hls.loadSource(url);
+        c.hls.attachMedia(el);
+      } else {
+        el.src = url;
+      }
       el.play().catch((e) => {
         if (this.token === token) done(false, e);
       });
@@ -273,7 +298,9 @@ export class Player {
       clearInterval(c.tick);
       this.emit('lost', why);
     };
-    c.el.addEventListener('error', () => lost('error'), { signal: c.listen.signal });
+    // Firefox reports a decode error on some AAC streams yet keeps playing;
+    // a decode error is left to the frozen-clock check below.
+    c.el.addEventListener('error', () => c.el.error?.code !== 3 && lost('error'), { signal: c.listen.signal });
     c.el.addEventListener('ended', () => lost('ended'), { signal: c.listen.signal });
     c.tick = setInterval(() => {
       if (this.current !== c) return clearInterval(c.tick);
@@ -320,6 +347,7 @@ export class Player {
     // The shared iOS element may already be playing a later station.
     if (c.el === this.shared && this.owner !== c) return;
     try {
+      c.hls?.destroy();
       c.el.pause();
       c.el.removeAttribute('src');
       c.el.load();

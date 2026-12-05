@@ -38,17 +38,17 @@ only, not as a data source.
 
 | | Radio Garden channels / places | First | Playback-checked | Now |
 |---|---|---|---|---|
-| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,196 / 6,166 |
-| United States | 5,938 | 868 | 2,198 | 3,181 |
-| Brazil | 3,970 | 149 | 602 | 723 |
-| Germany | 1,755 | 421 | 1,498 | 2,117 |
-| France | 1,873 | 133 | 357 | 491 |
+| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,210 / 6,171 |
+| United States | 5,938 | 868 | 2,198 | 3,182 |
+| Brazil | 3,970 | 149 | 602 | 727 |
+| Germany | 1,755 | 421 | 1,498 | 2,118 |
+| France | 1,873 | 133 | 357 | 492 |
 | Mexico | 1,268 | 85 | 903 | 1,046 |
 | China | 312 | 2 | 197 | 360 |
-| India | 324 | 10 | 36 | 45 |
+| India | 324 | 10 | 36 | 47 |
 | Nigeria | 457 | 2 | 18 | 20 |
 
-"Now" is after the rules round below.
+"Now" is after the rules round and the hand-picked stations below.
 
 ## Rules round (2026-12-04)
 
@@ -116,13 +116,59 @@ Of the five: three were slow to start, and two AAC streams were refused by
 that Chromium build while other AAC streams played; they were kept, since
 other browsers may play them.
 
+## Hand-picked stations (2026-12-05)
+
+`scripts/picks.json` lists 61 stations chosen as an editor would choose them
+(standards of their kind, the sound of a place, independent voices, quiet
+listening, everyday radio), with a reason for each. No city limit: London has
+three, Paris and Rio several.
+
+- Added or repaired by hand in `station_facts.json`: Rinse FM, dublab, Rádio
+  Batuta and Batuta Clássicos, Cashmere Radio (its MP3 stream; the OGG one
+  does not play in Safari), Intergalactic FM, Noods, Radio Meuh (placed at La
+  Clusaz, which the city list lacks, through new `coords` and `label` facts),
+  NRK Jazz (its working CDN address), and places or names for WFMU, Alpha Boys
+  Radio, WBGO, Jazz24 and Radio Paradise. Where the directory has several
+  entries for one station, the fact is also set on the entry that wins.
+- HLS plays only for stations marked `hls` by hand, after `probe_play.py`
+  followed the playlist down to a real segment: Fine Music Radio, Cultura FM,
+  Rádio MEC FM and AM, BBC Radio 3, AIR Raagam and Vividh Bharati. The AIR
+  addresses first tried answered every segment with 404, so these two
+  replaced them. iOS plays HLS itself; other browsers use hls.js (light build,
+  loaded only when an HLS station is chosen). Rádio Câmara, HLS but talk, is
+  off the record.
+- Beijing Music Radio is not a pick: its server answered too slowly in every
+  real-browser test.
+
+The picks only steer what the record chooses for you, and nothing on screen
+marks them:
+
+| Trigger | Rule |
+|---|---|
+| First drop of the needle | A pick, within Night only; any station if none fits |
+| Anywhere | ~75% picks for the first three presses, then 45%; the recent-30 rule still holds |
+| Follow the groove | Strict order; only among stations sharing a narrow band (0.006 rad) is an unheard pick preferred |
+| Find | Same scoring; picks first on ties |
+| Touching or turning the record | Untouched |
+
+Over the whole record the groove rule changes 241 of 15,210 next stations, by
+at most 0.0059 rad of longitude.
+
+Checked in browsers: all 61 picks played through the real page in headless
+Chromium except Beijing (dropped). In WebKit (Linux) all seven HLS stations
+played through hls.js with real audio. That WebKit build has no AAC decoder,
+so Rinse, WFMU and YES 933 were checked in Firefox instead: they play, but
+Firefox reports a decode error at the start while the music keeps going. The
+player used to treat that as a lost stream and restart; a decode error is now
+left to the frozen-clock check. Not checked: real Safari and iOS devices.
+
 ## Still missing
 
 | Music stations | Count | What it would take |
 |---|---|---|
 | HTTP-only streams with no HTTPS on their server | 3,774 placeable (music or untagged) | An HTTPS relay: a backend, with bandwidth cost |
 | HTTPS but no place in their data | 5,844 (before pooling entries) | Better place sources than Radio Browser's fields |
-| HLS or other formats | 987 | A front-end HLS player, where the stream allows CORS |
+| HLS or other formats | 987 | Checking each stream by hand (the player plays HLS now; only hand-marked ones are on the record) |
 
 Some countries are thin in Radio Browser itself (Nigeria: 104 stations in
 total), so they need another directory to catch up.

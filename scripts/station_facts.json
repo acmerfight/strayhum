@@ -1,14 +1,21 @@
 {
-  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; url replaces its address; name replaces its name. Each entry says where the facts come from.",
+  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; coords (lat, lon) and label place a station in a town too small for the city list; url replaces its address; name replaces its name; hls: true lets its HLS stream on the record (played by hls.js outside Safari). Each entry says where the facts come from. Streams of entries hand-picked on 2026-12-05 were played in a browser before they went in.",
   "d04217b3-11be-4f7e-b6d7-8e238ca27efa": {
     "station": "Mazaj FM",
-    "tags": ["arabic pop", "golden hits", "pop"],
+    "tags": [
+      "arabic pop",
+      "golden hits",
+      "pop"
+    ],
     "city": "Amman",
     "source": "main branch hand-picked stations (dist/stations.js): Amman, 'Arabic pop & golden hits'; the directory has no tags or place"
   },
   "d6647132-efaf-4de4-a76b-7e71383117b8": {
     "station": "Hot 102.7 FM",
-    "tags": ["classic hits", "hits"],
+    "tags": [
+      "classic hits",
+      "hits"
+    ],
     "city": "Johannesburg",
     "source": "main branch hand-picked stations (dist/stations.js): Johannesburg, 'Classic hits'; the directory has no tags and only the province"
   },
@@ -18,5 +25,199 @@
     "city": "Wellington",
     "url": "https://stream-ice.radionz.co.nz/Concert_aac128",
     "source": "main branch hand-picked stations (dist/stations.js): Wellington and this address; the directory lists only plain-HTTP addresses, whose host has no HTTPS. The stream itself declares icy-name 'RNZ Concert', icy-genre 'Classical'"
+  },
+  "b8634a5a-6a46-432c-bc01-f1e3a3c4b2bf": {
+    "station": "Rinse FM",
+    "tags": [
+      "uk garage",
+      "grime",
+      "dance"
+    ],
+    "city": "London",
+    "source": "hand-picked 2026-12-05: Rinse FM is a London station; the directory entry has no tags or place"
+  },
+  "5975d184-c0dd-41a8-8da7-cb49a7c77a00": {
+    "station": "Dublab Radio",
+    "name": "dublab",
+    "tags": [
+      "eclectic",
+      "experimental",
+      "electronic"
+    ],
+    "city": "Los Angeles",
+    "source": "hand-picked 2026-12-05: dublab is a Los Angeles non-profit station; the directory gives only the state, and only place names as tags"
+  },
+  "f50d93d5-590c-11e8-b0ce-52543be04c81": {
+    "station": "Rádio Batuta MPB",
+    "name": "Rádio Batuta",
+    "city": "Rio de Janeiro",
+    "url": "https://radioims.out.airtime.pro/radioims_a",
+    "source": "hand-picked 2026-12-05: Rádio Batuta is the web radio of Instituto Moreira Salles, Rio de Janeiro; the directory lists only a plain-HTTP address and no place"
+  },
+  "85bffacd-a315-11e8-abb8-52543be04c81": {
+    "station": "Rádio Batuta Clássicos",
+    "tags": [
+      "classical"
+    ],
+    "city": "Rio de Janeiro",
+    "url": "https://classicoims.out.airtime.pro/classicoims_a",
+    "source": "hand-picked 2026-12-05: Instituto Moreira Salles' classical channel; the directory lists only a plain-HTTP address, no tags and no place"
+  },
+  "20c914bb-ac6f-4bad-8576-7bd269d97d43": {
+    "station": "Cashmere Radio Show",
+    "name": "Cashmere Radio",
+    "tags": [
+      "experimental",
+      "electronic"
+    ],
+    "source": "hand-picked 2026-12-05: Cashmere Radio, Berlin; its only tag, avant-garde, is not read as music"
+  },
+  "eaa07cbe-f03e-11e9-a96c-52543be04c81": {
+    "station": "INTERGALACTIC FM - Cybernetic Broadcasting",
+    "name": "Intergalactic FM",
+    "tags": [
+      "electronic",
+      "italo disco"
+    ],
+    "city": "The Hague",
+    "url": "https://radio.intergalactic.fm/1",
+    "source": "hand-picked 2026-12-05: Intergalactic FM is a station in The Hague; the directory lists only a plain-HTTP address, no tags and no place"
+  },
+  "5dcf8a28-dc2f-47a1-9f18-ca70df4ac89d": {
+    "station": "Noods",
+    "tags": [
+      "eclectic",
+      "electronic"
+    ],
+    "source": "hand-picked 2026-12-05: Noods Radio, Bristol; the directory entry has no tags"
+  },
+  "960a0f41-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Meuh",
+    "coords": [
+      45.904,
+      6.424
+    ],
+    "url": "https://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3",
+    "source": "hand-picked 2026-12-05: Radio Meuh broadcasts from La Clusaz in the French Alps, too small for the city list; the directory lists only a plain-HTTP address and no place",
+    "label": "La Clusaz"
+  },
+  "974f6295-768a-4f71-afd7-6eef5a6e89b7": {
+    "station": "NRK Jazz",
+    "city": "Oslo",
+    "url": "https://cdn0-47115-liveicecast0.dna.contentdelivery.net/jazz_mp3_h",
+    "source": "hand-picked 2026-12-05: NRK is based in Oslo; the listed address redirects twice and did not play in Chromium, its CDN address (also in the directory) does"
+  },
+  "dea1fe48-18c6-457b-bd00-a4dd9a31f5b4": {
+    "station": "WFMU 91.1 FM",
+    "city": "Jersey City",
+    "source": "hand-picked 2026-12-05: WFMU's studios are in Jersey City; the directory coordinates sit in central New Jersey"
+  },
+  "b76850b1-483e-4c0e-aaf3-313a548a868f": {
+    "station": "Alpha Boys Radio",
+    "city": "Kingston",
+    "source": "hand-picked 2026-12-05: Alpha Boys School is in Kingston; the directory coordinates sit in the middle of Jamaica"
+  },
+  "3487079b-91b1-4fb8-b315-c4150e705b7a": {
+    "station": "WBGO Jazz 88.3 FM",
+    "city": "Newark",
+    "source": "hand-picked 2026-12-05: WBGO is in Newark; the directory gives only the state"
+  },
+  "81696bc0-c341-4533-a67f-4342ba73db8c": {
+    "station": "Jazz Blues NPR",
+    "name": "Jazz24",
+    "source": "hand-picked 2026-12-05: this address is Jazz24's stream (KNKX, knkx-live-a.edge.audiocdn.com/6285); the entry's name is not the station's"
+  },
+  "961d5b7f-0601-11e8-ae97-52543be04c81": {
+    "station": "Fine Music Radio",
+    "city": "Cape Town",
+    "url": "https://edge.iono.fm/xhls/fmr_live_medium.m3u8",
+    "hls": true,
+    "source": "hand-picked 2026-12-05: Fine Music Radio is Cape Town's classical and jazz community station; HLS only, listed over plain HTTP, with no place"
+  },
+  "8267e5f1-5100-4d13-8d14-8e28635d9b63": {
+    "station": "Cultura FM 103.3",
+    "name": "Cultura FM",
+    "tags": [
+      "classical"
+    ],
+    "city": "São Paulo",
+    "hls": true,
+    "source": "hand-picked 2026-12-05: Cultura FM is São Paulo's public classical station; HLS only, no tags"
+  },
+  "33629782-ab5b-4654-8012-3e80311b79ab": {
+    "station": "Rádio MEC FM",
+    "tags": [
+      "classical"
+    ],
+    "city": "Rio de Janeiro",
+    "hls": true,
+    "source": "hand-picked 2026-12-05: Rádio MEC FM is the public classical station of Rio de Janeiro (EBC); HLS only, no tags, listed in Brasília"
+  },
+  "a5f67526-96c9-46b7-a01f-b07f791535b9": {
+    "station": "Rádio MEC AM",
+    "hls": true,
+    "source": "hand-picked 2026-12-05: Rádio MEC AM, Rio de Janeiro (EBC): Brazilian instrumental music and MPB; HLS only"
+  },
+  "03e68f6d-1ca3-459f-891a-c55d84711646": {
+    "station": "BBC Radio 3 (128k)",
+    "name": "BBC Radio 3",
+    "city": "London",
+    "url": "https://as-hls-ww-live.akamaized.net/pool_23461179/live/ww/bbc_radio_three/bbc_radio_three.isml/bbc_radio_three-audio%3d128000.norewind.m3u8",
+    "hls": true,
+    "source": "hand-picked 2026-12-05: BBC Radio 3, London; its international stream is HLS only, listed over plain HTTP, with no place"
+  },
+  "3bd6f9ec-b35c-498d-85fc-6368c811029f": {
+    "station": "AIR Raagam",
+    "tags": [
+      "indian classical",
+      "carnatic",
+      "hindustani"
+    ],
+    "hls": true,
+    "source": "hand-picked 2026-12-05: AIR Raagam is All India Radio's 24-hour Indian classical music channel; HLS only, no tags"
+  },
+  "f6f1bdc4-a825-44c6-b361-e6b1ae5f0858": {
+    "station": "Vividh Bharati",
+    "tags": [
+      "bollywood",
+      "film songs"
+    ],
+    "hls": true,
+    "source": "hand-picked 2026-12-05: Vividh Bharati is All India Radio's national music service (film songs), from Mumbai; HLS only, no tags"
+  },
+  "356a337d-4552-4b2d-bfdb-d381a6d85a9d": {
+    "station": "Cashmere Radio",
+    "city": "Berlin",
+    "url": "https://cashmereradio.out.airtime.pro/cashmereradio_b",
+    "source": "hand-picked 2026-12-05: another entry of Cashmere Radio; its address is the Ogg stream, which Safari cannot play, so it takes the MP3 stream of the station's other entries"
+  },
+  "25a121e6-847d-4313-9572-3e0979a40845": {
+    "station": "IFM Three -- Cybernetic Broadcasting System",
+    "name": "Intergalactic FM",
+    "tags": [
+      "electronic",
+      "italo disco"
+    ],
+    "city": "The Hague",
+    "source": "hand-picked 2026-12-05: another entry of Intergalactic FM's stream (radio.intergalactic.fm/1), pinned at the centre of the Netherlands"
+  },
+  "18972386-6d5e-47d0-8524-665f0b5cf90c": {
+    "station": "WFMU 91.1 FM",
+    "city": "Jersey City",
+    "source": "hand-picked 2026-12-05: another entry of WFMU; its studios are in Jersey City"
+  },
+  "d19052d9-963d-4559-98d2-ebd8337023cb": {
+    "station": "Radio Meuh",
+    "coords": [
+      45.904,
+      6.424
+    ],
+    "label": "La Clusaz",
+    "source": "hand-picked 2026-12-05: another entry of Radio Meuh (its second server, the same stream); La Clusaz, French Alps"
+  },
+  "e33244cc-4fa9-11e8-a4d1-52543be04c81": {
+    "station": "Radio Paradise Main Mix (EU) 128k MP3",
+    "name": "Radio Paradise",
+    "source": "hand-picked 2026-12-05: Radio Paradise's main mix; the entry's name describes the stream, not the station"
   }
 }

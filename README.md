@@ -42,6 +42,18 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   media element play only after a tap has played it, so every station uses
   the one element the first tap unlocked; otherwise each station the record
   moves on to by itself (after a miss, a lost stream or a drift) is refused.
+- When the record chooses for you, it leans on 61 hand-picked stations
+  (`scripts/picks.json`: a sound of their place, a steady stream, someone
+  choosing the music). The first drop of a visit, and a touch on the resting
+  needle, always land on one (with Night only, one where it is night; with
+  none to be had, anywhere). Anywhere picks one three times in four for its
+  first three turns, then a little under half the time; otherwise it is the
+  whole Earth. On the groove the Earth's order holds: only where several
+  stations share the next longitude (a city) does an unheard pick go first.
+  Among equally good search matches, picks come first. A touch on the record
+  or a hand turning it is never steered, and nothing on screen marks a pick.
+- A few picks broadcast only HLS; iOS plays them itself, other browsers
+  through hls.js, loaded only when one is chosen.
 - Media Session: lock screen and headphone controls show the station and place;
   next and previous move along the groove and back.
 - Back (← or the button) returns to the last place that played. Keeping a place
@@ -80,7 +92,9 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
 - `web/`: the site (Vite + three.js). `pnpm install && pnpm dev`, then open
   http://127.0.0.1:5199. `pnpm build` writes a static site to `web/dist/`.
-- `scripts/`: the catalog pipeline (Python, run with `uv run python -I ...`).
+- `scripts/`: the catalog pipeline (Python, run with `uv run python -I ...`),
+  hand-supplied station facts (`station_facts.json`) and the picks
+  (`picks.json`, each with why it is there).
 - `docs/shots/`: reference screenshots.
 - `reports/` and `research_notes/`: the design research (comparable products,
   award work and data-art practice, perception and UX studies, WebGL and audio
@@ -125,7 +139,9 @@ $B
    placed from their stated city or region (`places.py`, GeoNames), shown at
    that level and no finer; the rest stay off the record. Where the directory
    lacks a fact (tags, a city, a working address), `station_facts.json`
-   supplies it by hand, with its source. At one place, a
+   supplies it by hand, with its source. HLS streams stay off the record
+   unless a station is picked there by hand (`"hls": true`); the page plays
+   them natively on iOS and through hls.js elsewhere. At one place, a
    broadcaster (stream host and brand together, since hosting platforms carry
    many unrelated stations) keeps three channels.
 4. `probe_alternates.py` covers music stations whose listed address a browser
