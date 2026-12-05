@@ -184,18 +184,24 @@ export class Player {
     const token = {};
     this.token = token;
     let c = null;
+    let slow = false;
     const Hls = IS_HLS.test(station.url) && !IS_IOS ? await loadHls() : null;
     if (this.token !== token) return null;
     if (!IS_IOS) {
       try {
         c = await this.attempt(station.url, true, token, Hls);
-      } catch {
+      } catch (e) {
         c = null;
+        slow = e?.message === 'timeout';
       }
       if (this.token !== token) return this.dispose(c), null;
     }
     if (!c) {
-      c = await this.attempt(station.url, false, token, Hls);
+      // hls.js fetches under CORS either way, so trying without it changes
+      // nothing: an HLS stream that refused (404, CORS) is not tried again,
+      // and one that was only slow gets a second, warmer try, still listened to.
+      if (Hls && !slow) return null;
+      c = await this.attempt(station.url, Boolean(Hls), token, Hls);
       if (this.token !== token) return this.dispose(c), null;
     }
     this.current = c;
