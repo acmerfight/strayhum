@@ -50,6 +50,30 @@ try {
     assert.equal(streams.get((await request).url()), first);
     const retry = await page.waitForRequest(req => streams.has(req.url()) && streams.get(req.url()) !== first);
     assert.ok(openers.includes(streams.get(retry.url())), 'a failed opening stays within the opening pool');
+
+    // Restore a full Anywhere history and exercise the exact 50-press boundary.
+    await page.evaluate(ids => {
+      sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids.map(id => [id])));
+    }, catalog.picks.slice(0, 50));
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.locator('body.ready').waitFor();
+    const draws = await page.evaluate(() => {
+      const draw = action => {
+        const original = Math.random;
+        let remaining = 2;
+        Math.random = () => {
+          if (!--remaining) Math.random = original;
+          return 0; // choose the first available editorial pick
+        };
+        try { action(); } finally { Math.random = original; }
+        return JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')).at(-1)[0];
+      };
+      return [
+        draw(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true }))),
+        draw(() => document.querySelector('#anywhere').click()),
+      ];
+    });
+    assert.deepEqual(draws, [catalog.picks[50], catalog.picks[0]]);
   }
   assert.deepEqual(errors, []);
   console.log('Station catalog loaded and station search returned a Paris result.');

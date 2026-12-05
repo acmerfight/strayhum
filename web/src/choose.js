@@ -11,8 +11,9 @@
 export const RECENT = 30;
 // Anywhere: the share of presses that go to the picks, at first and after.
 export const EARLY_ANYWHERES = 3;
-export const PICK_SHARE_EARLY = 0.75;
-export const PICK_SHARE_LATER = 0.45;
+export const PICK_SHARE_EARLY = 0.80;
+export const PICK_SHARE_LATER = 0.50;
+export const ANYWHERE_RECENT = 50;
 // The groove: how far from the station's ring (record radius) the next place
 // may lie, tried narrowest first; the least step west (radians); and how close
 // in longitude stations count as one place, where an unheard pick goes first.
@@ -53,14 +54,16 @@ export function pickFirst(ctx) {
   return i >= 0 ? i : pickRandom(ctx);
 }
 
-// Anywhere, the nth press this visit (from 1): mostly picks at first, then a
-// little under half, so the whole Earth stays in play.
-export function pickAnywhere(ctx, nth) {
+// Both Anywhere pools exclude the same station IDs, including on a failed start.
+export function pickAnywhere(ctx, nth, excludedIds = new Set()) {
+  const isFresh = fresh(ctx, recentOf(ctx, RECENT));
+  const available = i => !excludedIds.has(ctx.stations[i].id) && isFresh(i);
   if (ctx.random() < (nth <= EARLY_ANYWHERES ? PICK_SHARE_EARLY : PICK_SHARE_LATER)) {
-    const i = pickFromPicks(ctx);
-    if (i >= 0) return i;
+    const picks = [...ctx.picks].filter(available);
+    if (picks.length) return one(picks, ctx.random);
   }
-  return pickRandom(ctx);
+  const pool = ctx.stations.map((_, i) => i).filter(available);
+  return pool.length ? one(pool, ctx.random) : -1;
 }
 
 // The next place along the groove: roughly the same latitude, further west.

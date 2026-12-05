@@ -86,7 +86,7 @@ test('the resting needle avoids the last 30 stations heard', () => {
 });
 
 // The agreed rule, written out so a change to it is a change to this test too.
-test('Anywhere: about 75% picks for the first 3 presses, then 45%', () => {
+test('Anywhere: 80% picks-first for the first 3 presses, then 50%', () => {
   const N = 1000;
   const picks = new Set(Array.from({ length: 50 }, (_, i) => i * 20));
   const share = (nth) => {
@@ -98,8 +98,21 @@ test('Anywhere: about 75% picks for the first 3 presses, then 45%', () => {
   };
   // A press that goes to the whole Earth can land on a pick by chance.
   const expect = (s) => s + (1 - s) * (picks.size / N);
-  for (const nth of [1, 2, 3]) assert.ok(Math.abs(share(nth) - expect(0.75)) < 0.02, `press ${nth}`);
-  for (const nth of [4, 10, 100]) assert.ok(Math.abs(share(nth) - expect(0.45)) < 0.02, `press ${nth}`);
+  for (const nth of [1, 2, 3]) assert.ok(Math.abs(share(nth) - expect(0.80)) < 0.02, `press ${nth}`);
+  for (const nth of [4, 10, 100]) assert.ok(Math.abs(share(nth) - expect(0.50)) < 0.02, `press ${nth}`);
+});
+
+test('Anywhere exclusions apply to both pools, including when picks are exhausted', () => {
+  const stations = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
+  const ctx = ctxOf(stations, {
+    picks: new Set([0, 1, 2]), history: [3], dead: new Set([2]), eligible: s => s.id !== 'e',
+  });
+  const excluded = new Set(['a', 'b']);
+  for (const chance of [0, 0.99]) {
+    ctx.random = () => chance;
+    assert.equal(pickAnywhere(ctx, 1, excluded), 5);
+    assert.equal(pickAnywhere(ctx, 4, new Set([...excluded, 'f'])), -1);
+  }
 });
 
 test('groove: the next station west, in the Earth\'s order', () => {

@@ -9,7 +9,7 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord } from './geo.js';
-import { pickRandom, pickFromPicks, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { ANYWHERE_RECENT, pickRandom, pickFromPicks, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
 import { openers } from '../../scripts/picks.json';
 
@@ -38,16 +38,16 @@ const QUIET_MODE = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 const $ = (id) => document.getElementById(id);
 const store = {
-  get(key, fallback) {
+  get(key, fallback, storage = 'localStorage') {
     try {
-      return JSON.parse(localStorage.getItem(`strayhum.${key}`)) ?? fallback;
+      return JSON.parse(window[storage].getItem(`strayhum.${key}`)) ?? fallback;
     } catch {
       return fallback;
     }
   },
-  set(key, value) {
+  set(key, value, storage = 'localStorage') {
     try {
-      localStorage.setItem(`strayhum.${key}`, JSON.stringify(value));
+      window[storage].setItem(`strayhum.${key}`, JSON.stringify(value));
     } catch {
       /* private mode */
     }
@@ -68,8 +68,9 @@ const state = {
   heard: new Set(), // every station that played this visit
   picks: new Set(), // stations the record offers when it chooses for you
   openers: [], // available opening picks in this catalog
-  opening: false, // this connection belongs to the intro button, including retries
+  retrySelection: null, // how the initiating action chooses again after a failed start
   anywheres: 0, // times Anywhere was asked this visit
+  anywhereHistory: store.get('anywhereHistory', [], 'sessionStorage'), // station IDs grouped by press
   dead: new Set(), // stations that gave no music this visit
   paused: false,
   failures: 0,
@@ -160,8 +161,31 @@ const choice = () => ({
 });
 const chooseRandom = () => pickRandom(choice());
 const chooseFirst = () => pickFirst(choice());
-const chooseAnywhere = () => pickAnywhere(choice(), ++state.anywheres);
 const chooseAlong = (from) => pickAlongGroove(choice(), from);
+
+function playAnywhere() {
+  if (!state.stations.length) return;
+  const nth = ++state.anywheres;
+  const previous = Array.isArray(state.anywhereHistory) ? state.anywhereHistory.slice(-ANYWHERE_RECENT) : [];
+  const excluded = new Set(previous.flat());
+  const attempts = [];
+  function draw() {
+    const index = pickAnywhere(choice(), nth, excluded);
+    if (index < 0) {
+      if (attempts.length) stopAfterMisses();
+      else setStatus('No other station matches these settings right now.');
+      return;
+    }
+    const id = state.stations[index].id;
+    excluded.add(id);
+    attempts.push(id);
+    // Reserve before connecting so rapid presses cannot choose the same stream.
+    state.anywhereHistory = [...previous, attempts].slice(-ANYWHERE_RECENT);
+    store.set('anywhereHistory', state.anywhereHistory, 'sessionStorage');
+    go(index, { retrySelection: draw });
+  }
+  draw();
+}
 
 function setStatus(text) {
   $('status').textContent = text || '';
@@ -239,13 +263,13 @@ function setPaused(paused) {
 // the surface noise runs until the music arrives. The place is named only once
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
-async function go(index, { along = false, back = false, resume = false, opening = false } = {}) {
+async function go(index, { along = false, back = false, resume = false, retrySelection = null } = {}) {
   if (index < 0 || index === undefined) return;
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
   setPaused(false);
   state.target = index;
-  state.opening = opening;
+  state.retrySelection = retrySelection;
   const travelling = along && state.current >= 0 && record.mode === 'playing';
   showNow();
   $('now').classList.add('arriving');
@@ -267,7 +291,7 @@ async function go(index, { along = false, back = false, resume = false, opening 
   if (!ok) return miss(index, seq, travelling);
 
   state.failures = 0;
-  state.opening = false;
+  state.retrySelection = null;
   state.current = index;
   state.heard.add(index);
   record.markVisited(index);
@@ -299,7 +323,7 @@ function dropOpening() {
     stopAfterMisses();
     return;
   }
-  go(index, { opening: true });
+  go(index, { retrySelection: dropOpening });
 }
 
 function miss(index, seq, travelling) {
@@ -316,7 +340,7 @@ function miss(index, seq, travelling) {
   }
   setTimeout(() => {
     if (seq !== state.seq) return;
-    if (state.opening) dropOpening();
+    if (state.retrySelection) state.retrySelection();
     else go(chooseAlong(index), { along: true });
   }, 900);
 }
@@ -355,7 +379,7 @@ function scheduleDrift() {
 function togglePause() {
   if (state.current < 0 && state.target < 0) return;
   if (state.paused) {
-    go(state.current >= 0 ? state.current : state.target, { back: true, resume: true, opening: state.opening });
+    go(state.current >= 0 ? state.current : state.target, { back: true, resume: true, retrySelection: state.retrySelection });
     return;
   }
   state.seq++;
@@ -735,7 +759,7 @@ function meter() {
 
 $('drop').addEventListener('click', dropOpening);
 $('groove').addEventListener('click', () => go(chooseAlong(state.current >= 0 ? state.current : state.target), { along: true }));
-$('anywhere').addEventListener('click', () => go(chooseAnywhere()));
+$('anywhere').addEventListener('click', playAnywhere);
 $('toggle').addEventListener('click', togglePause);
 $('back').addEventListener('click', back);
 $('keep').addEventListener('click', toggleKeep);
@@ -833,7 +857,7 @@ document.addEventListener('keydown', (e) => {
   } else if (e.key === 'ArrowLeft') {
     back();
   } else if (e.key.toLowerCase() === 'r') {
-    go(chooseAnywhere());
+    playAnywhere();
   } else if (e.key.toLowerCase() === 'k') {
     toggleKeep();
   }
