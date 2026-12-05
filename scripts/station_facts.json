@@ -1560,17 +1560,6 @@
     "url": "https://stream.paradisefm.cw/ParadiseLatin",
     "source": "https://paradisefm.cw/contact/ (Curaçao studio, Schottegatweg West); Paradise FM’s own stream identifies the channel and genre as Latin."
   },
-  "40ed722f-e71e-44b3-b5f4-e1230f1ee4d8": {
-    "station": "Radio dardimandi",
-    "name": "Radio Dardimandi",
-    "city": "Tbilisi",
-    "tags": [
-      "folk"
-    ],
-    "url": "https://nue01-edge01.itdc.ge/fm-dardimandi-97.1/index.m3u8",
-    "source": "https://dardimandi.com.ge/ and https://oiradio.co/dardimandi-s42426 (97.1 FM Tbilisi; Georgian songs across eras and genres).",
-    "hls": true
-  },
   "9fc550bf-b0fb-5261-a8ce-67837ced0836": {
     "station": "Radio Mayotte FM",
     "name": "Radio Mayotte FM",
