@@ -42,7 +42,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   media element play only after a tap has played it, so every station uses
   the one element the first tap unlocked; otherwise each station the record
   moves on to by itself (after a miss, a lost stream or a drift) is refused.
-- When the record chooses for you, it leans on 58 hand-picked stations
+- When the record chooses for you, it leans on 62 hand-picked stations
   (`scripts/picks.json`: a sound of their place, a steady stream, someone
   choosing the music). The first drop of a visit, and a touch on the resting
   needle, always land on one (with Night only, one where it is night; with

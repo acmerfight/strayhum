@@ -406,6 +406,34 @@
       "place": "Melbourne",
       "role": "independent",
       "why": "Melbourne's music community station."
+    },
+    {
+      "id": "1ee17d63-1702-11e8-ae97-52543be04c81",
+      "station": "Classic FM UK",
+      "place": "London",
+      "role": "standard",
+      "why": "Britain’s national commercial classical station, with orchestral favourites and listener requests."
+    },
+    {
+      "id": "c69d5d10-7028-4713-ba7c-3172e2adba06",
+      "station": "One World Radio",
+      "place": "Antwerp",
+      "role": "place",
+      "why": "Tomorrowland’s international dance channel from Belgium, with festival sets and DJ mixes."
+    },
+    {
+      "id": "c11a1301-4450-4d3c-b258-e530cc8c1fad",
+      "station": "BBC Radio 1",
+      "place": "London",
+      "role": "standard",
+      "why": "The BBC’s national youth music station, moving between new pop releases and specialist DJ shows."
+    },
+    {
+      "id": "acbeaef9-17d7-498f-ace0-dfbb78caa430",
+      "station": "央广音乐之声 · CNR MusicRadio",
+      "place": "Beijing",
+      "role": "everyday",
+      "why": "China National Radio’s national pop music station from Beijing, with a focus on Chinese-language pop."
     }
   ]
 }
