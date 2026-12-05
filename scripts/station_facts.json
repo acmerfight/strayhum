@@ -1619,5 +1619,169 @@
       -72.25206
     ],
     "label": "Providenciales"
+  },
+  "870328eb-17b1-4eba-86ca-108313756e96": {
+    "station": "Island 92",
+    "name": "Island 92",
+    "city": "Simpson Bay",
+    "tags": [
+      "rock",
+      "blues",
+      "music"
+    ],
+    "url": "https://ais-sa1.streamon.fm/7338_48k.aac",
+    "source": "https://island92.com/contact-us/ (rock and blues format, music schedule and Simpson Bay address).",
+    "countrycode": "SX",
+    "coords": [
+      18.03783,
+      -63.11852
+    ],
+    "label": "Simpson Bay"
+  },
+  "3b82cb4a-840b-4c3c-99bc-e0ba2ea4aa26": {
+    "station": "Radio Marshall",
+    "name": "Radio Marshall 103.5",
+    "city": "Yerevan",
+    "tags": [
+      "pop",
+      "music"
+    ],
+    "url": "https://eu.stream4cast.com/proxy/marshallfm/stream",
+    "source": "https://www.radiomarshall.am/ (Yerevan, 103.5 FM and live stream); https://spincounts.com/station/radio-marshall/ (station description and recorded pop rotation)."
+  },
+  "f27afa46-8650-4a88-a632-6f46e61427b2": {
+    "station": "Sawt El Ghad - Tarab",
+    "name": "Sawt El Ghad – Tarab",
+    "city": "Ramallah",
+    "tags": [
+      "music"
+    ],
+    "url": "https://sawtelghad.org:7007/;",
+    "source": "https://sawtelghad.org/ (Palestinian broadcaster); https://www.worldradios.app/en/location/ramallah (dedicated Arabic music channel). Broadcaster stream identifies as Sawt El Ghad Tarab."
+  },
+  "f9df2094-dcc3-53b4-9956-feadb2b5ec8f": {
+    "station": "Version FM",
+    "name": "Version FM 94.4",
+    "city": "Damascus",
+    "tags": [
+      "hits",
+      "music"
+    ],
+    "url": "https://versionfm.com/live/stream",
+    "source": "https://versionfm.com/ (Damascus studio and official live player); https://onlineradiobox.com/sy/version/ (station description of curated hit music).",
+    "direct_check": {
+      "at": "2026-12-05T13:57:52+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "SY"
+  },
+  "02052950-2f39-50cb-9c21-447c460bb01d": {
+    "station": "Owaz",
+    "name": "Owaz",
+    "city": "Ashgabat",
+    "tags": [
+      "music"
+    ],
+    "url": "https://radio.telecom.tm/listen/owaz/radio.mp3",
+    "source": "https://telecom.tm/tk/radio/ (Turkmenistan’s national radio streams); https://turkmentv.gov.tm/about_us (state broadcasting centre in Ashgabat); https://ru.wikipedia.org/wiki/Средства_массовой_информации_Туркменистана (TR4 Owaz music format).",
+    "direct_check": {
+      "at": "2026-12-05T13:59:09+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "TM"
+  },
+  "dfd8f7af-17d8-587b-a5da-fdd41eea16ca": {
+    "station": "Laef FM",
+    "name": "Laef FM Solomon Islands",
+    "city": "Honiara",
+    "tags": [
+      "christian music",
+      "music"
+    ],
+    "url": "https://streams3.vision.org.au/solomon.aac",
+    "source": "https://laeffm.sb/wp-content/uploads/2024/06/2023-Programme-Guide.pdf (all-day Christian music with scheduled teaching features, Honiara); https://laeffm.sb/ (country-specific live audio).",
+    "direct_check": {
+      "at": "2026-12-05T13:51:11+00:00",
+      "codec": "AAC"
+    },
+    "countrycode": "SB"
+  },
+  "ce71c1d4-8318-5112-b75c-f84716a32435": {
+    "station": "Life FM",
+    "name": "Life FM Cook Islands",
+    "city": "Rarotonga",
+    "tags": [
+      "christian music",
+      "music"
+    ],
+    "url": "https://streams3.vision.org.au/cookislands.aac",
+    "source": "https://lifefmcookislands.org/radio/ and https://lifefmcookislands.org/program-guide/ (island Christian music with scheduled teaching features; two local frequencies on Rarotonga). Map point represents the island.",
+    "direct_check": {
+      "at": "2026-12-05T13:51:11+00:00",
+      "codec": "AAC"
+    },
+    "countrycode": "CK",
+    "coords": [
+      -21.2333,
+      -159.7833
+    ],
+    "label": "Rarotonga"
+  },
+  "ab37a63a-58b9-5b50-81c5-9ba72dd81c65": {
+    "station": "Youth Radio",
+    "name": "Youth Radio 92.5 FM",
+    "city": "Concordia",
+    "tags": [
+      "urban",
+      "music"
+    ],
+    "url": "https://go.2stream.net/yrsxm2",
+    "source": "https://925yrsxm.com/en/ (Concordia address; soca, reggae, zouk, salsa, hip-hop, R&B and Afrobeat). The live stream identifies as Youth Radio SXM, urban.",
+    "direct_check": {
+      "at": "2026-12-05T13:57:01+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "MF",
+    "coords": [
+      18.06489,
+      -63.07794
+    ],
+    "label": "Concordia"
+  },
+  "41ed50d4-7490-50b1-82d6-4a85d596fd99": {
+    "station": "Island FM Guernsey",
+    "name": "Island FM Guernsey",
+    "city": "Saint Peter Port",
+    "tags": [
+      "hits",
+      "music"
+    ],
+    "url": "https://stream.rcs.revma.com/epatpyebanzuv",
+    "source": "https://www.islandfm.com/ (music rotation and live player); https://www.islandfm.com/contact/ (St. Peter Port). Stream identifies as contemporary hit radio.",
+    "direct_check": {
+      "at": "2026-12-05T13:57:02+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "GG",
+    "coords": [
+      49.45981,
+      -2.53527
+    ],
+    "label": "Saint Peter Port"
+  },
+  "312cf361-bcf6-5f45-95b2-3f0caf47cb0b": {
+    "station": "LGF Pop",
+    "name": "LGF Pop",
+    "city": "Conakry",
+    "tags": [
+      "music"
+    ],
+    "url": "https://stream.zeno.fm/lszf8behdpzuv",
+    "source": "https://lgfmedias.com/pop/ (Guinean music channel and separate radio player); https://lgfmedias.com/groupe/ (Guinean broadcaster). https://www.legisguinee.com/textes/arrete-2026-248-agrement-radio-lgf-pop-fm (Conakry registration).",
+    "direct_check": {
+      "at": "2026-12-05T13:57:52+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "GN"
   }
 }
