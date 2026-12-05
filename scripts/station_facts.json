@@ -1803,5 +1803,34 @@
     "station": "UC Radio Beethoven",
     "genre": "classical",
     "source": "The broadcaster identifies its service as classical music: https://www.beethovenfm.cl/quienes-somos/"
+  },
+  "1ee17d63-1702-11e8-ae97-52543be04c81": {
+    "station": "Classic FM UK",
+    "url": "https://media-ssl.musicradio.com/ClassicFM",
+    "source": "Global Player publishes this unrestricted Classic FM UK stream on the main London station page: https://www.globalplayer.com/live/classicfm/uk/"
+  },
+  "c69d5d10-7028-4713-ba7c-3172e2adba06": {
+    "station": "One World Radio",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OWR_INTERNATIONAL.mp3",
+    "source": "The LIVE button on Tomorrowland’s One World Radio page opens playerType=MAIN, which requests the OWR_INTERNATIONAL MP3 mount: https://www.tomorrowland.com/oneworldradio/",
+    "city": "Antwerp"
+  },
+  "c11a1301-4450-4d3c-b258-e530cc8c1fad": {
+    "station": "BBC Radio 1",
+    "url": "https://as-hls-ww-live.akamaized.net/pool_01505109/live/ww/bbc_radio_one/bbc_radio_one.isml/bbc_radio_one-audio%3d96000.norewind.m3u8",
+    "source": "BBC Radio 1, the national pop and new music network based in London. The international BBC Radio 1 HLS playlist identifies this worldwide 96 kbps rendition. https://www.bbc.co.uk/sounds/play/live/bbc_radio_one",
+    "name": "BBC Radio 1",
+    "city": "London",
+    "genre": "pop",
+    "hls": true
+  },
+  "acbeaef9-17d7-498f-ace0-dfbb78caa430": {
+    "station": "央广音乐之声 · CNR MusicRadio",
+    "url": "https://satellitepull.cnr.cn/live/wxyyzs/playlist.m3u8",
+    "source": "CNR’s national MusicRadio service in Beijing. The first-party satellite feed uses the wxyyzs mount. The official schedule lists it separately from CNR’s classical and regional stations. https://www.cnr.cn/jmb/",
+    "name": "央广音乐之声 · CNR MusicRadio",
+    "city": "Beijing",
+    "genre": "pop",
+    "hls": true
   }
 }
