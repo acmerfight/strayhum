@@ -1,0 +1,89 @@
+// How the record chooses a station for you. Your own choices (a touch on the
+// record, a hand turning it, a row in Find) never come through here.
+//
+// Pure functions: each takes what it needs and returns a station index, so the
+// rules can be changed and checked with `pnpm test` without a browser.
+//
+// The picks (scripts/picks.json) are stations with a sound of their place, a
+// steady stream and someone choosing the music. Nothing on screen marks them.
+
+// Stations heard this recently are not chosen again (by count, newest last).
+export const RECENT = 30;
+// Anywhere: the share of presses that go to the picks, at first and after.
+export const EARLY_ANYWHERES = 3;
+export const PICK_SHARE_EARLY = 0.75;
+export const PICK_SHARE_LATER = 0.45;
+// The groove: how far from the station's ring (record radius) the next place
+// may lie, tried narrowest first; the least step west (radians); and how close
+// in longitude stations count as one place, where an unheard pick goes first.
+export const GROOVE_RECENT = 40;
+export const GROOVE_BANDS = [0.012, 0.025, 0.05, 0.1];
+export const MIN_STEP = 0.035;
+export const SAME_PLACE = 0.006; // a few tens of kilometres
+
+const TAU = Math.PI * 2;
+
+// How far west `to` lies from `from`, once round the record (0..2π).
+export const westGap = (from, to) => (((from.a - to.a) % TAU) + TAU) % TAU;
+
+// ctx: { stations, picks: Set, heard: Set, history: [], dead: Set,
+//        eligible(station) -> bool, random() -> [0, 1) }
+const one = (list, random) => list[Math.floor(random() * list.length)];
+const fresh = (ctx, recent) => (i) => ctx.eligible(ctx.stations[i]) && !recent.has(i) && !ctx.dead.has(i);
+const recentOf = (ctx, n) => new Set(ctx.history.slice(-n));
+
+// Anywhere on the Earth, avoiding what was just heard; anything at all if
+// nothing else is left.
+export function pickRandom(ctx) {
+  const all = ctx.stations.map((_, i) => i);
+  const pool = all.filter(fresh(ctx, recentOf(ctx, RECENT)));
+  return one(pool.length ? pool : all, ctx.random);
+}
+
+// A pick, or -1 when none fits (Night only, all heard lately).
+export function pickFromPicks(ctx) {
+  const list = [...ctx.picks].filter(fresh(ctx, recentOf(ctx, RECENT)));
+  return list.length ? one(list, ctx.random) : -1;
+}
+
+// The first drop of the needle (and a touch on the resting needle) lands on a
+// pick, so the first thing heard is good.
+export function pickFirst(ctx) {
+  const i = pickFromPicks(ctx);
+  return i >= 0 ? i : pickRandom(ctx);
+}
+
+// Anywhere, the nth press this visit (from 1): mostly picks at first, then a
+// little under half, so the whole Earth stays in play.
+export function pickAnywhere(ctx, nth) {
+  if (ctx.random() < (nth <= EARLY_ANYWHERES ? PICK_SHARE_EARLY : PICK_SHARE_LATER)) {
+    const i = pickFromPicks(ctx);
+    if (i >= 0) return i;
+  }
+  return pickRandom(ctx);
+}
+
+// The next place along the groove: roughly the same latitude, further west.
+// The order is the Earth's. Only where several stations sit at that next
+// longitude (a city) does an unheard pick among them go first.
+export function pickAlongGroove(ctx, from) {
+  const a = ctx.stations[from];
+  if (!a) return pickRandom(ctx);
+  const ok = fresh(ctx, recentOf(ctx, GROOVE_RECENT));
+  for (const band of GROOVE_BANDS) {
+    const next = [];
+    let bestGap = Infinity;
+    ctx.stations.forEach((s, i) => {
+      if (i === from || Math.abs(s.r - a.r) > band || !ok(i)) return;
+      const gap = westGap(a, s);
+      if (gap <= MIN_STEP) return;
+      next.push([gap, i]);
+      bestGap = Math.min(bestGap, gap);
+    });
+    if (!next.length) continue;
+    const here = next.filter(([gap]) => gap <= bestGap + SAME_PLACE).sort((x, y) => x[0] - y[0]);
+    const pick = here.find(([, i]) => ctx.picks.has(i) && !ctx.heard.has(i));
+    return (pick || here[0])[1];
+  }
+  return pickRandom(ctx);
+}

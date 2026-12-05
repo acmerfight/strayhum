@@ -9,6 +9,8 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord } from './geo.js';
+import { pickRandom, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { fold, brandName, findHits, groupByBrand } from './find.js';
 
 const TEXT = {
   pause: 'Pause',
@@ -135,7 +137,7 @@ function placeOf(s) {
 }
 
 function renderStatic() {
-  $('foot').innerHTML = t('foot', state.stations.length);
+  $('foot').innerHTML = t('foot');
   renderKept();
 }
 
@@ -143,68 +145,20 @@ function eligible(s) {
   return !state.nightOnly || isNight(s.lat, s.lon, sunVector());
 }
 
-function pickRandom() {
-  const recent = new Set(state.history.slice(-30));
-  const ok = (i) => eligible(state.stations[i]) && !recent.has(i) && !state.dead.has(i);
-  const pool = state.stations.map((s, i) => i).filter(ok);
-  const list = pool.length ? pool : state.stations.map((s, i) => i);
-  return list[Math.floor(Math.random() * list.length)];
-}
-
-// When the record chooses for you, it chooses from the picks (picks.json):
-// stations with a sound of their place, a steady stream and someone choosing
-// the music. Nothing on screen marks them, and your own choices (a touch on
-// the record, a hand turning it, a search) are never steered.
-function pickFromPicks() {
-  const recent = new Set(state.history.slice(-30));
-  const list = [...state.picks].filter((i) => eligible(state.stations[i]) && !recent.has(i) && !state.dead.has(i));
-  return list.length ? list[Math.floor(Math.random() * list.length)] : -1;
-}
-
-// The first drop of the needle (and a touch on the resting needle) always
-// lands on a pick, so the first thing heard is good; with none to be had
-// (Night only, all recently heard), anywhere at all.
-function pickFirst() {
-  const i = pickFromPicks();
-  return i >= 0 ? i : pickRandom();
-}
-
-// Anywhere: mostly picks at first, then a little under half, so the whole
-// Earth stays in play.
-function pickAnywhere() {
-  state.anywheres++;
-  if (Math.random() < (state.anywheres <= 3 ? 0.75 : 0.45)) {
-    const i = pickFromPicks();
-    if (i >= 0) return i;
-  }
-  return pickRandom();
-}
-
-// The next place along the groove: roughly the same latitude, further west.
-// The order is the Earth's. Only where several stations sit at that next
-// longitude (a city) does an unheard pick among them go first.
-const SAME_PLACE = 0.006; // radians of longitude, a few tens of kilometres
-function pickAlongGroove(from) {
-  const a = state.stations[from];
-  if (!a) return pickRandom();
-  const recent = new Set(state.history.slice(-40));
-  for (const band of [0.012, 0.025, 0.05, 0.1]) {
-    const next = [];
-    let bestGap = Infinity;
-    state.stations.forEach((s, i) => {
-      if (i === from || recent.has(i) || state.dead.has(i) || !eligible(s) || Math.abs(s.r - a.r) > band) return;
-      const gap = (((a.a - s.a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-      if (gap <= 0.035) return;
-      next.push([gap, i]);
-      bestGap = Math.min(bestGap, gap);
-    });
-    if (!next.length) continue;
-    const here = next.filter(([gap]) => gap <= bestGap + SAME_PLACE).sort((x, y) => x[0] - y[0]);
-    const pick = here.find(([, i]) => state.picks.has(i) && !state.heard.has(i));
-    return (pick || here[0])[1];
-  }
-  return pickRandom();
-}
+// What the record chooses from: the station rules live in choose.js.
+const choice = () => ({
+  stations: state.stations,
+  picks: state.picks,
+  heard: state.heard,
+  history: state.history,
+  dead: state.dead,
+  eligible,
+  random: Math.random,
+});
+const chooseRandom = () => pickRandom(choice());
+const chooseFirst = () => pickFirst(choice());
+const chooseAnywhere = () => pickAnywhere(choice(), ++state.anywheres);
+const chooseAlong = (from) => pickAlongGroove(choice(), from);
 
 function setStatus(text) {
   $('status').textContent = text || '';
@@ -341,7 +295,7 @@ function miss(index, seq, travelling) {
     record.lift({ quick: true });
   }
   setTimeout(() => {
-    if (seq === state.seq) go(pickAlongGroove(index), { along: true });
+    if (seq === state.seq) go(chooseAlong(index), { along: true });
   }, 900);
 }
 
@@ -365,10 +319,10 @@ function scheduleDrift() {
   const since = performance.now();
   const check = () => {
     if (state.current !== from || !state.drift || state.paused) return;
-    const next = pickAlongGroove(from);
+    const next = chooseAlong(from);
     const a = state.stations[from];
     const s = state.stations[next];
-    const gap = (((a.a - s.a) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const gap = westGap(a, s);
     const stayed = performance.now() - since;
     if (stayed >= DRIFT_MIN_MS && (record.turned() >= gap || stayed >= DRIFT_MAX_MS)) go(next, { along: true });
     else state.driftTimer = setTimeout(check, 5000);
@@ -524,17 +478,7 @@ function closeIndex() {
 }
 
 // Find: the keyboard's way onto the record, and a way to go somewhere on purpose.
-const fold = (s) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
-
-// A broadcaster's name without its channel: "M80 Rádio – 60s" -> "M80 Rádio".
-const BRAND_SPLIT = /\s+[-–—|:•·(]\s*/;
-const brandName = (name) => name.split(BRAND_SPLIT)[0].trim() || name;
-const brandOf = (name) => fold(brandName(name));
-
+// Matching and order live in find.js.
 function renderFind() {
   const q = fold($('find-input').value.trim());
   const list = $('find-list');
@@ -545,34 +489,14 @@ function renderFind() {
     $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} stations`;
     return;
   }
-  state.stations.forEach((s) => {
-    s.fold ||= { place: fold(placeOf(s)), country: fold(regionName(s.cc)), name: fold(s.name) };
-  });
-  const score = (s) => {
-    const f = s.fold;
-    if (f.place.startsWith(q)) return 0;
-    if (f.country.startsWith(q)) return 1;
-    if (f.place.includes(q)) return 2;
-    if (f.name.includes(q)) return 3;
-    if (f.country.includes(q)) return 4;
-    return -1;
+  // Each station's labels are worked out once, on the first search.
+  const labels = (i) => {
+    const s = state.stations[i];
+    s.find ||= { place: placeOf(s), folded: { place: fold(placeOf(s)), country: fold(regionName(s.cc)), name: fold(s.name) } };
+    return s.find;
   };
-  const hits = [];
-  state.stations.forEach((s, i) => {
-    const sc = score(s);
-    if (sc >= 0) hits.push([sc, placeOf(s), i]);
-  });
-  // Match quality decides; among equal matches, picks come first.
-  hits.sort((a, b) => a[0] - b[0] || state.picks.has(b[2]) - state.picks.has(a[2]) || a[1].localeCompare(b[1]));
-  // One row per broadcaster at a place: "M80 Rádio – 60s / Ballads / Dance"
-  // is one station with channels.
-  const groups = new Map();
-  for (const [, place, i] of hits) {
-    const key = `${place}|${brandOf(state.stations[i].name)}`;
-    if (groups.has(key)) groups.get(key).push(i);
-    else groups.set(key, [i]);
-  }
-  const shown = [...groups.values()].slice(0, 40);
+  const hits = findHits(state.stations.length, q, labels, state.picks);
+  const shown = groupByBrand(hits, (i) => state.stations[i].name).slice(0, 40);
   list.replaceChildren(
     ...shown.map((members) =>
       stationButton(
@@ -626,7 +550,7 @@ if ('mediaSession' in navigator) {
     play: () => state.paused && togglePause(),
     pause: () => !state.paused && togglePause(),
     stop: () => !state.paused && togglePause(),
-    nexttrack: () => go(pickAlongGroove(state.current), { along: true }),
+    nexttrack: () => go(chooseAlong(state.current), { along: true }),
     previoustrack: () => back(),
   };
   for (const [action, fn] of Object.entries(handlers)) {
@@ -699,10 +623,10 @@ record.on('grab', () => {
   $('now').classList.add('arriving');
   setStatus('');
 });
-record.on('release', (i) => go(i >= 0 ? i : pickRandom()));
+record.on('release', (i) => go(i >= 0 ? i : chooseRandom()));
 
 // Touching the resting needle drops it somewhere.
-record.on('needle', () => go(pickFirst()));
+record.on('needle', () => go(chooseFirst()));
 
 record.on('pick', (i) => {
   $('caption').hidden = true;
@@ -766,7 +690,7 @@ player.on('lost', () => {
 function moveOn(index, seq) {
   setStatus(t('lostMove'));
   setTimeout(() => {
-    if (seq === state.seq) go(pickAlongGroove(index), { along: true });
+    if (seq === state.seq) go(chooseAlong(index), { along: true });
   }, 900);
 }
 
@@ -787,9 +711,9 @@ function meter() {
   requestAnimationFrame(tick);
 }
 
-$('drop').addEventListener('click', () => go(pickFirst()));
-$('groove').addEventListener('click', () => go(pickAlongGroove(state.current >= 0 ? state.current : state.target), { along: true }));
-$('anywhere').addEventListener('click', () => go(pickAnywhere()));
+$('drop').addEventListener('click', () => go(chooseFirst()));
+$('groove').addEventListener('click', () => go(chooseAlong(state.current >= 0 ? state.current : state.target), { along: true }));
+$('anywhere').addEventListener('click', () => go(chooseAnywhere()));
 $('toggle').addEventListener('click', togglePause);
 $('back').addEventListener('click', back);
 $('keep').addEventListener('click', toggleKeep);
@@ -882,12 +806,12 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     openIndex({ search: true });
   } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
-    if (state.current >= 0) go(pickAlongGroove(state.current), { along: true });
-    else go(pickFirst());
+    if (state.current >= 0) go(chooseAlong(state.current), { along: true });
+    else go(chooseFirst());
   } else if (e.key === 'ArrowLeft') {
     back();
   } else if (e.key.toLowerCase() === 'r') {
-    go(pickAnywhere());
+    go(chooseAnywhere());
   } else if (e.key.toLowerCase() === 'k') {
     toggleKeep();
   }

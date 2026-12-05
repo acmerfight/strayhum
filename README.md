@@ -92,6 +92,16 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
 - `web/`: the site (Vite + three.js). `pnpm install && pnpm dev`, then open
   http://127.0.0.1:5199. `pnpm build` writes a static site to `web/dist/`.
+  `pnpm test` checks the choosing and Find rules in a second, no browser.
+  Where to change what, in `web/src/`:
+  - `choose.js`: how the record chooses for you (first drop, Anywhere, the
+    groove), with its numbers named at the top.
+  - `find.js`: how Find matches and orders stations.
+  - `player.js`: connecting, HLS, loudness, noticing a lost stream.
+  - `record.js`: the record itself (drawing, turning, the needle, touch).
+  - `geo.js`: projection, sun, night.
+  - `main.js`: the page: wiring, labels, the Index, Kept, keys.
+  - `style.css`, `../index.html`: layout and words on screen.
 - `scripts/`: the catalog pipeline (Python, run with `uv run python -I ...`),
   hand-supplied station facts (`station_facts.json`) and the picks
   (`picks.json`, each with why it is there).

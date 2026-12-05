@@ -1,0 +1,126 @@
+// The record's own choices (src/choose.js). Run: pnpm test
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { toDisc } from '../src/geo.js';
+import {
+  pickFirst,
+  pickAnywhere,
+  pickAlongGroove,
+  westGap,
+  SAME_PLACE,
+} from '../src/choose.js';
+
+// A repeatable random source (mulberry32).
+function seeded(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Stations on one ring (r), spread round the record by angle a.
+const ring = (n, r = 0.5) => Array.from({ length: n }, (_, i) => ({ a: (i / n) * Math.PI * 2, r, night: i % 2 === 0 }));
+const ctxOf = (stations, more = {}) => ({
+  stations,
+  picks: new Set(),
+  heard: new Set(),
+  history: [],
+  dead: new Set(),
+  eligible: () => true,
+  random: seeded(1),
+  ...more,
+});
+
+test('first drop lands on a pick, never one just heard or dead', () => {
+  const ctx = ctxOf(ring(200), { picks: new Set([3, 5, 7]), history: [3], dead: new Set([5]) });
+  for (let k = 0; k < 200; k++) assert.equal(pickFirst(ctx), 7);
+});
+
+test('first drop keeps Night only, and falls back to any night station', () => {
+  const stations = ring(200);
+  const night = (s) => s.night;
+  const ctx = ctxOf(stations, { picks: new Set([1, 3, 4]), eligible: night });
+  for (let k = 0; k < 100; k++) assert.equal(pickFirst(ctx), 4);
+  const none = ctxOf(stations, { picks: new Set([1, 3]), eligible: night });
+  for (let k = 0; k < 100; k++) {
+    const i = pickFirst(none);
+    assert.ok(stations[i].night && !none.picks.has(i));
+  }
+});
+
+test('first drop avoids the last 30 stations heard', () => {
+  const picks = new Set(Array.from({ length: 31 }, (_, i) => i));
+  const ctx = ctxOf(ring(500), { picks, history: [...picks].slice(0, 30) });
+  assert.equal(pickFirst(ctx), 30);
+});
+
+// The agreed rule, written out so a change to it is a change to this test too.
+test('Anywhere: about 75% picks for the first 3 presses, then 45%', () => {
+  const N = 1000;
+  const picks = new Set(Array.from({ length: 50 }, (_, i) => i * 20));
+  const share = (nth) => {
+    const ctx = ctxOf(ring(N), { picks, random: seeded(nth) });
+    let hit = 0;
+    const T = 20000;
+    for (let k = 0; k < T; k++) hit += picks.has(pickAnywhere(ctx, nth));
+    return hit / T;
+  };
+  // A press that goes to the whole Earth can land on a pick by chance.
+  const expect = (s) => s + (1 - s) * (picks.size / N);
+  for (const nth of [1, 2, 3]) assert.ok(Math.abs(share(nth) - expect(0.75)) < 0.02, `press ${nth}`);
+  for (const nth of [4, 10, 100]) assert.ok(Math.abs(share(nth) - expect(0.45)) < 0.02, `press ${nth}`);
+});
+
+test('groove: the next station west, in the Earth\'s order', () => {
+  const s = [
+    { a: 1.0, r: 0.5 },
+    { a: 0.9, r: 0.5 }, // next west
+    { a: 0.5, r: 0.5 },
+    { a: 0.99, r: 0.5 }, // too close (a step of 0.01)
+    { a: 0.95, r: 0.7 }, // another ring
+  ];
+  assert.equal(pickAlongGroove(ctxOf(s), 0), 1);
+  assert.equal(pickAlongGroove(ctxOf(s, { history: [1] }), 0), 2);
+});
+
+test('groove: an unheard pick goes first only among stations at one place', () => {
+  const s = [
+    { a: 1.0, r: 0.5 },
+    { a: 0.9, r: 0.5 }, // nearest
+    { a: 0.9 - SAME_PLACE / 2, r: 0.5 }, // same place, a pick
+    { a: 0.9 - SAME_PLACE * 2, r: 0.5 }, // further on, a pick
+  ];
+  assert.equal(pickAlongGroove(ctxOf(s, { picks: new Set([2, 3]) }), 0), 2);
+  assert.equal(pickAlongGroove(ctxOf(s, { picks: new Set([3]) }), 0), 1);
+  assert.equal(pickAlongGroove(ctxOf(s, { picks: new Set([2]), heard: new Set([2]) }), 0), 1);
+});
+
+// On the real record: the picks change only a few next stations, by no more
+// than SAME_PLACE of longitude, and every change lands on a pick.
+test('groove on the real record barely moves for the picks', () => {
+  const cat = JSON.parse(readFileSync(new URL('../public/stations.json', import.meta.url)));
+  const stations = cat.rows.map((row) => Object.fromEntries(cat.fields.map((f, i) => [f, row[i]])));
+  // Placed on the record as Record.setStations places them.
+  for (const s of stations) {
+    const [x, y] = toDisc(s.lat, s.lon);
+    Object.assign(s, { r: Math.hypot(x, y), a: Math.atan2(y, x) });
+  }
+  const byId = new Map(stations.map((s, i) => [s.id, i]));
+  const picks = new Set(cat.picks.map((id) => byId.get(id)));
+  assert.equal(picks.size, cat.picks.length, 'every pick is on the record');
+  const plain = ctxOf(stations);
+  const steered = ctxOf(stations, { picks });
+  let changed = 0;
+  for (let from = 0; from < stations.length; from += 25) {
+    const a = pickAlongGroove(plain, from);
+    const b = pickAlongGroove(steered, from);
+    if (a === b) continue;
+    changed++;
+    assert.ok(picks.has(b));
+    assert.ok(westGap(stations[from], stations[b]) - westGap(stations[from], stations[a]) <= SAME_PLACE + 1e-9);
+  }
+  assert.ok(changed / (stations.length / 25) < 0.05, `${changed} changed`);
+});
