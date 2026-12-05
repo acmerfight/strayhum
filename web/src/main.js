@@ -9,8 +9,9 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord } from './geo.js';
-import { ANYWHERE_RECENT, pickRandom, pickFromPicks, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { ANYWHERE_RECENT, pickRandom, pickOpening, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
+import { mainlandSelection, pickSearchChannel } from './region.js';
 import { openers } from '../../scripts/picks.json';
 
 const TEXT = {
@@ -67,6 +68,7 @@ const state = {
   history: [], // stations that actually played, for Back
   heard: new Set(), // every station that played this visit
   picks: new Set(), // stations the record offers when it chooses for you
+  mainland: null,
   openers: [], // available opening picks in this catalog
   retrySelection: null, // how the initiating action chooses again after a failed start
   anywheres: 0, // times Anywhere was asked this visit
@@ -152,7 +154,8 @@ function eligible(s) {
 // What the record chooses from: the station rules live in choose.js.
 const choice = () => ({
   stations: state.stations,
-  picks: state.picks,
+  picks: state.mainland?.picks ?? state.picks,
+  candidates: state.mainland?.candidates,
   heard: state.heard,
   history: state.history,
   dead: state.dead,
@@ -160,7 +163,10 @@ const choice = () => ({
   random: Math.random,
 });
 const chooseRandom = () => pickRandom(choice());
-const chooseFirst = () => pickFirst(choice());
+function playFirst() {
+  if (state.mainland) dropOpening();
+  else go(pickFirst(choice()));
+}
 const chooseAlong = (from) => pickAlongGroove(choice(), from);
 
 function playAnywhere() {
@@ -264,7 +270,10 @@ function setPaused(paused) {
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
 async function go(index, { along = false, back = false, resume = false, retrySelection = null } = {}) {
-  if (index < 0 || index === undefined) return;
+  if (index < 0 || index === undefined) {
+    if (state.mainland && state.stations.length) stopAfterMisses();
+    return;
+  }
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
   setPaused(false);
@@ -317,7 +326,7 @@ function stopAfterMisses() {
 
 function dropOpening() {
   if (!state.stations.length) return;
-  const index = pickFromPicks(choice(), state.openers);
+  const index = pickOpening(choice(), state.openers, state.mainland?.openingTiers);
   if (index < 0) {
     showNow();
     stopAfterMisses();
@@ -366,6 +375,7 @@ function scheduleDrift() {
   const check = () => {
     if (state.current !== from || !state.drift || state.paused) return;
     const next = chooseAlong(from);
+    if (next < 0) return;
     const a = state.stations[from];
     const s = state.stations[next];
     const gap = westGap(a, s);
@@ -549,7 +559,7 @@ function renderFind() {
         members[0],
         () => {
           closeIndex();
-          go(members[Math.floor(Math.random() * members.length)]);
+          go(pickSearchChannel(members, state.mainland));
         },
         { lead: 'station', channels: members.length, name: members.length > 1 ? brandName(state.stations[members[0]].name) : null },
       ),
@@ -672,7 +682,7 @@ record.on('grab', () => {
 record.on('release', (i) => go(i >= 0 ? i : chooseRandom()));
 
 // Touching the resting needle drops it somewhere.
-record.on('needle', () => go(chooseFirst()));
+record.on('needle', playFirst);
 
 record.on('pick', (i) => {
   $('caption').hidden = true;
@@ -734,6 +744,7 @@ player.on('lost', () => {
 });
 
 function moveOn(index, seq) {
+  if (state.mainland) state.dead.add(index);
   setStatus(t('lostMove'));
   setTimeout(() => {
     if (seq === state.seq) go(chooseAlong(index), { along: true });
@@ -853,7 +864,7 @@ document.addEventListener('keydown', (e) => {
     openIndex({ search: true });
   } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
     if (state.current >= 0) go(chooseAlong(state.current), { along: true });
-    else go(chooseFirst());
+    else playFirst();
   } else if (e.key === 'ArrowLeft') {
     back();
   } else if (e.key.toLowerCase() === 'r') {
@@ -871,7 +882,9 @@ setInterval(() => {
 async function boot() {
   applyStill();
   const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
-  const { fields, rows, picks = [] } = await res.json();
+  const { fields, rows, picks = [], cnPlayback } = await res.json();
+  state.mainland = mainlandSelection(new URLSearchParams(location.search).get('region'),
+    res.headers.get('X-Strayhum-Region'), cnPlayback, rows.length);
   state.stations = rows.map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
   const byId = new Map(state.stations.map((s, i) => [s.id, i]));
   state.picks = new Set(picks.map((id) => byId.get(id)).filter((i) => i !== undefined));

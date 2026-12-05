@@ -31,20 +31,33 @@ export const westGap = (from, to) => (((from.a - to.a) % TAU) + TAU) % TAU;
 //        eligible(station) -> bool, random() -> [0, 1) }
 const one = (list, random) => list[Math.floor(random() * list.length)];
 const fresh = (ctx, recent) => (i) => ctx.eligible(ctx.stations[i]) && !recent.has(i) && !ctx.dead.has(i);
+const candidates = (ctx) => ctx.candidates ?? ctx.stations.map((_, i) => i);
 const recentOf = (ctx, n) => new Set(ctx.history.slice(-n));
 
 // Anywhere on the Earth, avoiding what was just heard; anything at all if
 // nothing else is left.
 export function pickRandom(ctx) {
-  const all = ctx.stations.map((_, i) => i);
+  const all = candidates(ctx);
   const pool = all.filter(fresh(ctx, recentOf(ctx, RECENT)));
-  return one(pool.length ? pool : all, ctx.random);
+  if (pool.length) return one(pool, ctx.random);
+  const fallback = ctx.candidates ? all.filter(fresh(ctx, new Set())) : all;
+  return fallback.length ? one(fallback, ctx.random) : -1;
 }
 
 // A pick, or -1 when none fits (Night only, all heard lately).
 export function pickFromPicks(ctx, picks = ctx.picks) {
   const list = [...picks].filter(fresh(ctx, recentOf(ctx, RECENT)));
   return list.length ? one(list, ctx.random) : -1;
+}
+
+// Regional opening retries exhaust each evidence tier before moving down.
+export function pickOpening(ctx, openers, regionalTiers) {
+  if (!regionalTiers) return pickFromPicks(ctx, openers);
+  for (const tier of regionalTiers) {
+    const index = pickFromPicks(ctx, tier);
+    if (index >= 0) return index;
+  }
+  return pickRandom(ctx);
 }
 
 // The first drop of the needle (and a touch on the resting needle) lands on a
@@ -62,7 +75,7 @@ export function pickAnywhere(ctx, nth, excludedIds = new Set()) {
     const picks = [...ctx.picks].filter(available);
     if (picks.length) return one(picks, ctx.random);
   }
-  const pool = ctx.stations.map((_, i) => i).filter(available);
+  const pool = candidates(ctx).filter(available);
   return pool.length ? one(pool, ctx.random) : -1;
 }
 
@@ -73,10 +86,12 @@ export function pickAlongGroove(ctx, from) {
   const a = ctx.stations[from];
   if (!a) return pickRandom(ctx);
   const ok = fresh(ctx, recentOf(ctx, GROOVE_RECENT));
+  const all = candidates(ctx);
   for (const band of GROOVE_BANDS) {
     const next = [];
     let bestGap = Infinity;
-    ctx.stations.forEach((s, i) => {
+    all.forEach((i) => {
+      const s = ctx.stations[i];
       if (i === from || Math.abs(s.r - a.r) > band || !ok(i)) return;
       const gap = westGap(a, s);
       if (gap <= MIN_STEP) return;
