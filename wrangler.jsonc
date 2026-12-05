@@ -1,0 +1,16 @@
+{
+  "name": "strayhum",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "strayhum.com", "custom_domain": true }
+  ],
+  "build": {
+    "command": "pnpm --dir web run build"
+  },
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "none"
+  }
+}
