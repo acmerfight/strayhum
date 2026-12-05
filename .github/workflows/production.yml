@@ -30,6 +30,11 @@ jobs:
         run: |
           corepack pnpm test
           corepack pnpm run build
+      - name: Verify the built site in Chromium
+        working-directory: web
+        run: |
+          corepack pnpm exec playwright install --with-deps --only-shell chromium
+          node test/smoke.js
       - name: Package tested site
         id: artifact
         run: |
@@ -48,7 +53,7 @@ jobs:
     name: Deploy to strayhum.com
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     environment:
       name: production
       url: https://strayhum.com
@@ -65,7 +70,9 @@ jobs:
           package-manager-cache: false
       - name: Install locked deployment tooling
         working-directory: web
-        run: corepack pnpm install --frozen-lockfile --ignore-scripts
+        run: |
+          corepack pnpm install --frozen-lockfile --ignore-scripts
+          corepack pnpm exec playwright install --with-deps --only-shell chromium
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: site-${{ needs.build.outputs.attempt }}
@@ -82,15 +89,12 @@ jobs:
             echo "A newer main commit superseded this deployment." >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Publish the tested version
+        id: publish
         if: steps.head.outputs.current == 'true'
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          tag="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          cli=web/node_modules/.bin/wrangler
-          "$cli" versions upload --config release/wrangler.json --tag "$tag" --message "$GITHUB_SHA"
-          "$cli" versions deploy --config release/wrangler.json --version-tag "$tag" --percentage 100 --yes --message "$GITHUB_SHA"
+        run: bash scripts/production-release.sh publish
       - name: Verify the live homepage and station catalog
         if: steps.head.outputs.current == 'true'
         run: |
@@ -105,3 +109,18 @@ jobs:
           done
           echo "::error::The live site did not match the tested build."
           exit 1
+      - name: Verify production station search in Chromium
+        if: steps.head.outputs.current == 'true'
+        run: node web/test/smoke.js https://strayhum.com || node web/test/smoke.js https://strayhum.com
+      - name: Restore and verify the previous production version
+        id: restore
+        if: failure() && steps.publish.outputs.candidate != '' && steps.publish.outputs.previous != ''
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PREVIOUS_VERSION: ${{ steps.publish.outputs.previous }}
+          CANDIDATE_VERSION: ${{ steps.publish.outputs.candidate }}
+        run: bash scripts/production-release.sh rollback
+      - name: Verify restored site in Chromium
+        if: failure() && steps.restore.outcome == 'success'
+        run: node web/test/smoke.js https://strayhum.com || node web/test/smoke.js https://strayhum.com
