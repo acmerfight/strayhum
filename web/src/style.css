@@ -157,16 +157,20 @@ a:focus-visible {
   transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
 }
 
-.chip[aria-pressed='true'],
 .chip[aria-expanded='true'] {
   color: var(--ink);
   border-color: var(--hair);
 }
 
-
 .count {
   color: var(--amber);
   margin-left: 4px;
+}
+
+/* On the way in, the number of kept places is only a faint mark. */
+.chip .count {
+  margin-left: 9px;
+  opacity: 0.62;
 }
 
 /* ---------- the label: the lower left corner beside the record ---------- */
@@ -179,17 +183,26 @@ a:focus-visible {
   z-index: 2;
 }
 
-/* What you can do while it plays: the upper right corner, under the tools,
-   clear of the needle that runs off to the lower right. */
+/* What a listener reaches for while it plays, and nothing else: one row in
+   the upper right corner, under the index, clear of the needle that runs off
+   to the lower right. Preferences live in the index. */
 .deck {
   position: fixed;
   right: var(--gx);
   top: calc(var(--top-h, 92px) + 18px);
   width: var(--deck-w, 380px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 18px;
+}
+
+/* The index opens over this corner: the listening row steps away until it
+   closes, so the two never overlap. */
+.deck {
+  transition: opacity 0.4s var(--ease), visibility 0s;
+}
+
+body.index-open .deck {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s var(--ease), visibility 0s 0.3s;
 }
 
 .deck .controls {
@@ -198,30 +211,38 @@ a:focus-visible {
   row-gap: 14px;
 }
 
-.deck .row2 {
-  margin-top: 0;
-  justify-content: flex-end;
-  gap: 22px;
-}
-
-.deck .long {
-  display: none;
-}
-
 .deck .vol input {
-  width: 56px;
+  width: 64px;
 }
 
-/* Controls wrap only between whole groups (play and back; groove and
-   anywhere; volume and the two switches), never leaving one word on a line. */
+body.deck-tight .deck .controls {
+  gap: 20px;
+}
+
+body.deck-tight .deck .group {
+  gap: 12px;
+}
+
+body.deck-tight .deck .round {
+  width: 48px;
+  height: 48px;
+}
+
+body.deck-tight .deck .round.small {
+  width: 36px;
+  height: 36px;
+}
+
+body.deck-tight .deck .vol input {
+  width: 52px;
+}
+
+/* The row wraps only between whole items (play and back; the groove;
+   volume), never inside one. */
 .controls .group {
   display: flex;
   align-items: center;
-  gap: inherit;
-}
-
-.actions {
-  flex-wrap: nowrap;
+  gap: 14px;
 }
 
 /* Lower rows of the label have more room beside the round record. A pair
@@ -479,12 +500,6 @@ a:focus-visible {
   display: none;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 22px;
-}
-
 .act {
   font-family: var(--mono);
   font-weight: 400;
@@ -530,13 +545,6 @@ a:focus-visible {
   }
 }
 
-.row2 {
-  display: flex;
-  align-items: center;
-  gap: 30px;
-  margin-top: 28px;
-}
-
 .vol input {
   -webkit-appearance: none;
   appearance: none;
@@ -573,48 +581,14 @@ a:focus-visible {
   background: var(--ink);
 }
 
-.toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  font-family: var(--mono);
-  font-weight: 400;
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--dim);
-  white-space: nowrap;
-  cursor: pointer;
-  padding: 4px 0;
-  border-bottom: 1px solid transparent;
-  transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
-}
-
-/* The checkbox stays for meaning and keyboard; what shows is the same
-   grammar as the header chips: words, and a point of light when on. */
-.toggle input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.toggle:has(input:checked) {
-  color: var(--ink);
-  border-color: var(--hair);
-}
-
 /* The lamp of a switch hangs in the gap to its left, so turning it on lights
    the lamp and nothing moves. */
-.chip[aria-pressed],
 .act[aria-pressed] {
   position: relative;
 }
 
-.chip[aria-pressed]::before,
 .act[aria-pressed]::before,
-.toggle::before {
+.pref::before {
   content: '';
   position: absolute;
   left: -13px;
@@ -630,21 +604,9 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.chip[aria-pressed='true']::before,
 .act[aria-pressed='true']::before,
-.toggle:has(input:checked)::before {
+.pref:has(input:checked)::before {
   opacity: 1;
-}
-
-.toggle:has(input:focus-visible) {
-  outline: 1px solid var(--amber);
-  outline-offset: 5px;
-}
-
-@media (hover: hover) {
-  .toggle:hover {
-    color: var(--ink);
-  }
 }
 
 /* ---------- hover caption ---------- */
@@ -698,14 +660,14 @@ a:focus-visible {
   white-space: nowrap;
 }
 
-/* ---------- kept ---------- */
+/* ---------- the index ---------- */
 
 .panel {
   position: fixed;
   top: calc(84px + env(safe-area-inset-top));
   right: var(--gx);
-  width: min(320px, calc(100vw - 2 * var(--gx)));
-  max-height: 60vh;
+  width: min(340px, calc(100vw - 2 * var(--gx)));
+  max-height: calc(100dvh - 84px - 32px - env(safe-area-inset-top));
   overflow: auto;
   z-index: 5;
   padding: 26px 28px 20px;
@@ -830,6 +792,90 @@ a:focus-visible {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--mute);
+}
+
+.find-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.find-foot .mini {
+  flex: none;
+}
+
+.browse[hidden] {
+  display: none;
+}
+
+.index .kept {
+  margin-top: 18px;
+}
+
+.index .prefs {
+  margin-top: 30px;
+}
+
+/* A status line under the kept tools takes room only when it says something. */
+.kept .hint:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+/* Listening preferences: a word that lights, and what it does, faintly. */
+.pref {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid rgba(236, 230, 217, 0.07);
+  cursor: pointer;
+}
+
+.pref input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pref-name {
+  flex: none;
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+  transition: color 0.3s var(--ease);
+}
+
+.pref-note {
+  min-width: 0;
+  font-style: italic;
+  font-size: 15px;
+  line-height: 1.2;
+  text-align: right;
+  color: var(--mute);
+}
+
+.pref:has(input:checked) .pref-name {
+  color: var(--ink);
+}
+
+.pref:has(input:focus-visible) {
+  outline: 1px solid var(--amber);
+  outline-offset: 4px;
+}
+
+@media (hover: hover) {
+  .pref:hover .pref-name {
+    color: var(--ink);
+  }
 }
 
 .kept .empty {
@@ -1050,10 +1096,6 @@ body.still .live {
     letter-spacing: 0.12em;
   }
 
-  .chip[aria-pressed]::before {
-    left: -9px;
-  }
-
   .stage {
     top: var(--record-bottom, 55vh);
     bottom: auto;
@@ -1065,13 +1107,10 @@ body.still .live {
   .deck {
     position: static;
     width: auto;
-    align-items: stretch;
-    gap: 0;
     margin-top: 12px;
   }
 
-  .deck .controls,
-  .deck .row2 {
+  .deck .controls {
     justify-content: flex-start;
   }
 
@@ -1118,20 +1157,13 @@ body.still .live {
     height: 48px;
   }
 
-  .actions {
-    flex-wrap: nowrap;
-    gap: 22px;
-  }
-
   /* 44px touch targets, drawn as before: the reach is an invisible margin */
-  .act,
-  .toggle {
+  .act {
     position: relative;
     white-space: nowrap;
   }
 
-  .act::after,
-  .toggle::after {
+  .act::after {
     content: '';
     position: absolute;
     inset: -14px -8px;
@@ -1145,14 +1177,6 @@ body.still .live {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-
-  .row2 {
-    margin-top: 18px;
-  }
-
-  .toggle {
-    letter-spacing: 0.1em;
   }
 
   .foot .long {
@@ -1175,7 +1199,7 @@ body.still .live {
   }
 
   .controls {
-    gap: 14px;
+    gap: 22px;
   }
 
   .round.small {
@@ -1183,8 +1207,9 @@ body.still .live {
     height: 36px;
   }
 
-  .row2 {
-    gap: 22px;
+  .pref {
+    min-height: 48px;
+    align-items: center;
   }
 
   .vol input {

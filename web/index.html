@@ -25,10 +25,8 @@
         <p class="motto">music only, live from everywhere</p>
       </div>
       <nav class="tools" aria-label="Tools">
-        <button class="chip" id="find-toggle" aria-expanded="false" aria-controls="find" aria-keyshortcuts="/">Find<span class="long"> a place</span></button>
-        <button class="chip" id="night" aria-pressed="false">Night<span class="long"> only</span></button>
-        <button class="chip" id="kept-toggle" aria-expanded="false" aria-controls="kept">Kept <span id="kept-count" class="count">0</span></button>
-        <button class="chip" id="still" aria-pressed="false" title="Stop the record turning and the lights twinkling"><span class="long">Hold </span>still</button>
+        <!-- One way in to everything that is not listening: finding, keeping, preferences. -->
+        <button class="chip" id="index-toggle" aria-expanded="false" aria-controls="index" aria-keyshortcuts="/">Index<span class="count" id="index-count" hidden></span></button>
       </nav>
     </header>
 
@@ -52,26 +50,20 @@
         <p class="status" id="status" role="status"></p>
       </section>
 
+      <!-- While it plays, only what a listener reaches for: pause, back, the groove, volume. -->
       <section class="deck" id="deck" aria-label="Playing">
         <div class="controls">
           <div class="group">
-          <button class="round" id="toggle" aria-label="Pause" aria-keyshortcuts="Space">
-            <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" /></svg>
-            <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
-          </button>
-          <button class="round small" id="back" aria-label="Back to the last place" aria-keyshortcuts="ArrowLeft" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 7 9.5 12l5 5" /></svg>
-          </button>
+            <button class="round" id="toggle" aria-label="Pause" aria-keyshortcuts="Space">
+              <svg viewBox="0 0 24 24" class="i-pause" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11" /></svg>
+              <svg viewBox="0 0 24 24" class="i-play" aria-hidden="true"><path d="M9 6.5v11l9-5.5z" /></svg>
+            </button>
+            <button class="round small" id="back" aria-label="Back to the last place" aria-keyshortcuts="ArrowLeft" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 7 9.5 12l5 5" /></svg>
+            </button>
           </div>
-          <div class="actions">
-            <button class="act" id="groove" aria-keyshortcuts="ArrowRight N">Follow the groove</button>
-            <button class="act" id="anywhere" aria-keyshortcuts="R">Anywhere</button>
-          </div>
-        </div>
-        <div class="row2">
+          <button class="act" id="groove" aria-keyshortcuts="ArrowRight N">Follow the groove</button>
           <label class="vol" id="vol"><span class="sr">Volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
-          <label class="toggle"><input type="checkbox" id="drift" /><span>Drift west<span class="long"> on my own</span></span></label>
-          <label class="toggle"><input type="checkbox" id="needle-sound" /><span>Needle sound</span></label>
         </div>
       </section>
     </main>
@@ -79,23 +71,40 @@
     <p class="inscription" id="inscription" aria-hidden="true"></p>
     <div class="scrim" id="scrim" hidden></div>
 
-    <aside class="panel find" id="find" hidden aria-label="Find a place">
-      <label class="sr" for="find-input">Find a city, country or station</label>
-      <input id="find-input" type="search" placeholder="A city, a country, a station…" autocomplete="off" spellcheck="false" />
-      <p class="hint" id="find-hint"></p>
-      <ol id="find-list"></ol>
-    </aside>
+    <!-- The index: finding and keeping places, then how you like to listen.
+         Typing in the field turns the whole drawer into results. -->
+    <aside class="panel index" id="index" hidden aria-label="Index">
+      <section class="find" aria-label="Find a place">
+        <label class="sr" for="find-input">Find a city, country or station</label>
+        <input id="find-input" type="search" placeholder="A city, a country, a station…" autocomplete="off" spellcheck="false" />
+        <div class="find-foot">
+          <p class="hint" id="find-hint"></p>
+          <button class="mini" id="anywhere" aria-keyshortcuts="R">Anywhere</button>
+        </div>
+        <ol id="find-list"></ol>
+      </section>
 
-    <aside class="panel kept" id="kept" hidden aria-label="Places you kept">
-      <h3>Places you kept</h3>
-      <ol id="kept-list"></ol>
-      <p class="empty">Nothing yet. Keep a place you love.</p>
-      <div class="kept-tools">
-        <button class="mini" id="kept-link">Copy link</button>
-        <button class="mini" id="kept-export">Export</button>
-        <label class="mini">Import<input type="file" id="kept-import" accept="application/json,.json" class="sr" /></label>
+      <div class="browse" id="browse">
+        <section class="kept" aria-labelledby="kept-title">
+          <h3 id="kept-title">Kept <span id="kept-count" class="count"></span></h3>
+          <ol id="kept-list"></ol>
+          <p class="empty">Nothing yet. Keep a place you love.</p>
+          <div class="kept-tools">
+            <button class="mini" id="kept-link">Copy link</button>
+            <button class="mini" id="kept-export">Export</button>
+            <label class="mini">Import<input type="file" id="kept-import" accept="application/json,.json" class="sr" /></label>
+          </div>
+          <p class="hint" id="kept-hint" role="status"></p>
+        </section>
+
+        <section class="prefs" aria-labelledby="prefs-title">
+          <h3 id="prefs-title">Listening</h3>
+          <label class="pref"><input type="checkbox" id="night" /><span class="pref-name">Night only</span><span class="pref-note">only where it is night now</span></label>
+          <label class="pref"><input type="checkbox" id="drift" /><span class="pref-name">Drift west</span><span class="pref-note">move on as the Earth turns</span></label>
+          <label class="pref"><input type="checkbox" id="needle-sound" /><span class="pref-name">Needle sound</span><span class="pref-note">a soft crackle as it lands</span></label>
+          <label class="pref"><input type="checkbox" id="still" /><span class="pref-name">Hold still</span><span class="pref-note">no turning, no twinkling</span></label>
+        </section>
       </div>
-      <p class="hint" id="kept-hint" role="status"></p>
     </aside>
 
     <div class="caption" id="caption" hidden>

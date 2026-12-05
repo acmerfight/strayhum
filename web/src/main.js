@@ -404,7 +404,7 @@ function renderKept() {
       .filter((i) => i !== undefined)
       .map((i) => {
         const li = stationButton(i, (j) => {
-          closePanels();
+          closeIndex();
           go(j);
         });
         if (i === state.current) {
@@ -422,8 +422,12 @@ function renderKept() {
         return li;
       }),
   );
-  $('kept-count').textContent = String(state.kept.length);
-  $('kept').querySelector('.kept-tools').hidden = state.kept.length === 0;
+  const n = state.kept.length;
+  $('kept-count').textContent = n ? String(n) : '';
+  // The way in says, faintly, that something is kept inside.
+  $('index-count').hidden = n === 0;
+  $('index-count').textContent = String(n);
+  document.querySelector('.kept .kept-tools').hidden = n === 0;
 }
 
 function unkeep(id) {
@@ -432,7 +436,7 @@ function unkeep(id) {
   renderKept();
   if (state.current >= 0) renderNow();
   scheduleDrift();
-  $('kept').querySelector('.pick, .mini')?.focus();
+  document.querySelector('.kept .pick, .kept .mini')?.focus();
 }
 
 function mergeKept(ids) {
@@ -454,28 +458,31 @@ function keptLink() {
   return `${location.origin}${location.pathname}#kept=${state.kept.join(',')}`;
 }
 
-// ---------- panels ----------
+// ---------- the index: one drawer for finding, keeping and preferences ----------
 
-function setPanel(name, open) {
-  const panel = $(name);
-  panel.hidden = !open;
-  $(`${name}-toggle`).setAttribute('aria-expanded', String(open));
-  $('scrim').hidden = $('find').hidden && $('kept').hidden;
+const indexOpen = () => !$('index').hidden;
+
+function setIndex(open) {
+  $('index').hidden = !open;
+  $('scrim').hidden = !open;
+  $('index-toggle').setAttribute('aria-expanded', String(open));
+  document.body.classList.toggle('index-open', open);
 }
 
-function closePanels() {
-  setPanel('kept', false);
-  setPanel('find', false);
-}
-
-function togglePanel(name) {
-  const open = $(name).hidden;
-  closePanels();
-  setPanel(name, open);
-  if (open && name === 'find') {
-    $('find-input').focus();
+function openIndex({ search = false } = {}) {
+  if (!indexOpen()) {
+    setIndex(true);
     renderFind();
   }
+  // A keyboard goes straight to the field; a touch does not raise one.
+  if (search || matchMedia('(pointer: fine)').matches) $('find-input').focus();
+}
+
+function closeIndex() {
+  if (!indexOpen()) return;
+  const inside = $('index').contains(document.activeElement);
+  setIndex(false);
+  if (inside) $('index-toggle').focus();
 }
 
 // Find: the keyboard's way onto the record, and a way to go somewhere on purpose.
@@ -493,9 +500,11 @@ const brandOf = (name) => fold(brandName(name));
 function renderFind() {
   const q = fold($('find-input').value.trim());
   const list = $('find-list');
+  // While you type, the drawer is all results; cleared, it is the index again.
+  $('browse').hidden = Boolean(q);
   if (!q) {
     list.replaceChildren();
-    $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} stations. Type to look.`;
+    $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} stations`;
     return;
   }
   state.stations.forEach((s) => {
@@ -530,7 +539,7 @@ function renderFind() {
       stationButton(
         members[0],
         () => {
-          closePanels();
+          closeIndex();
           go(members[Math.floor(Math.random() * members.length)]);
         },
         { lead: 'station', channels: members.length, name: members.length > 1 ? brandName(state.stations[members[0]].name) : null },
@@ -546,12 +555,12 @@ function renderFind() {
 }
 
 function applyNightMask() {
-  $('night').setAttribute('aria-pressed', String(state.nightOnly));
+  $('night').checked = state.nightOnly;
   record.setMask((s) => eligible(s));
 }
 
 function applyStill() {
-  $('still').setAttribute('aria-pressed', String(state.still));
+  $('still').checked = state.still;
   document.body.classList.toggle('still', state.still);
   record.setStill(state.still);
 }
@@ -604,7 +613,7 @@ function wake(e) {
   if (!QUIET_MODE) return;
   wake.timer = setTimeout(() => {
     const busy =
-      !$('find').hidden || !$('kept').hidden || $('now').classList.contains('arriving') || document.activeElement?.matches('input');
+      indexOpen() || $('now').classList.contains('arriving') || document.activeElement?.matches('input');
     if (document.body.classList.contains('playing') && !state.paused && !busy) {
       document.body.classList.add('idle');
     }
@@ -674,12 +683,15 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   // Half the record's width at the row of a block nearest its centre.
   const half = (dy) => (dy <= 0 ? R : dy >= R ? 0 : Math.sqrt(R * R - dy * dy));
   const room = (h) => Math.max(240, Math.min(460, cx - half(h) - gx - 32));
-  // Each row gets the room at its own height: the deck's first row (play,
-  // groove, anywhere) sits higher than its switches, the label's place
-  // line higher than its coordinates.
+  // Each row gets the room at its own height: the deck's one row by its
+  // lower edge, the label's place line higher than its coordinates.
   const deckTop = topH + 18;
   document.body.style.setProperty('--top-h', `${topH}px`);
-  document.body.style.setProperty('--deck-w', `${room(cy - (deckTop + 56))}px`);
+  const deckW = room(cy - (deckTop + 54));
+  document.body.style.setProperty('--deck-w', `${deckW}px`);
+  // Where the corner is narrow (laptops), the one row draws a little smaller
+  // so it stays one row, Back included.
+  document.body.classList.toggle('deck-tight', deckW < 390);
   document.body.style.setProperty('--label-w', `${room(base - 200 - cy)}px`);
   document.body.style.setProperty('--where-w', `${room(base - 95 - cy)}px`);
 });
@@ -736,15 +748,17 @@ function meter() {
 
 $('drop').addEventListener('click', () => go(pickRandom()));
 $('groove').addEventListener('click', () => go(pickAlongGroove(state.current >= 0 ? state.current : state.target), { along: true }));
-$('anywhere').addEventListener('click', () => go(pickRandom()));
+$('anywhere').addEventListener('click', () => {
+  closeIndex();
+  go(pickRandom());
+});
 $('toggle').addEventListener('click', togglePause);
 $('back').addEventListener('click', back);
 $('keep').addEventListener('click', toggleKeep);
 $('volume').addEventListener('input', (e) => player.setVolume(Number(e.target.value)));
 $('vol').hidden = !player.canSetVolume;
-$('kept-toggle').addEventListener('click', () => togglePanel('kept'));
-$('scrim').addEventListener('click', closePanels);
-$('find-toggle').addEventListener('click', () => togglePanel('find'));
+$('index-toggle').addEventListener('click', () => (indexOpen() ? closeIndex() : openIndex()));
+$('scrim').addEventListener('click', closeIndex);
 $('find-input').addEventListener('input', renderFind);
 $('find-input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') $('find-list').querySelector('button')?.click();
@@ -761,13 +775,13 @@ $('find-list').addEventListener('keydown', (e) => {
   if (next) next.querySelector('button').focus();
   else if (e.key === 'ArrowUp') $('find-input').focus();
 });
-$('night').addEventListener('click', () => {
-  state.nightOnly = !state.nightOnly;
+$('night').addEventListener('change', (e) => {
+  state.nightOnly = e.target.checked;
   store.set('night', state.nightOnly);
   applyNightMask();
 });
-$('still').addEventListener('click', () => {
-  state.still = !state.still;
+$('still').addEventListener('change', (e) => {
+  state.still = e.target.checked;
   store.set('still', state.still);
   applyStill();
 });
@@ -818,7 +832,7 @@ $('kept-import').addEventListener('change', async (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') {
-    closePanels();
+    closeIndex();
     return;
   }
   if (e.target.closest('input, textarea')) return;
@@ -828,8 +842,7 @@ document.addEventListener('keydown', (e) => {
     togglePause();
   } else if (e.key === '/') {
     e.preventDefault();
-    if ($('find').hidden) togglePanel('find');
-    else $('find-input').focus();
+    openIndex({ search: true });
   } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
     if (state.current >= 0) go(pickAlongGroove(state.current), { along: true });
     else go(pickRandom());
@@ -860,7 +873,7 @@ async function boot() {
     const n = mergeKept(m[1].split(','));
     history.replaceState(null, '', location.pathname + location.search);
     if (n) {
-      setPanel('kept', true);
+      openIndex();
       keptHint(`${n} place${n === 1 ? '' : 's'} added to what you kept.`);
     }
   }

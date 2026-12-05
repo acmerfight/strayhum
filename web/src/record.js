@@ -697,7 +697,7 @@ export class Record {
     }
     // Stacked layout where the corners beside the record are too small for
     // words: portrait and near-square screens (style.css mirrors this).
-    const portrait = w / h < 1.45;
+    const portrait = w / h <= 1.45; // same as the CSS max-aspect-ratio: 29/20, which includes 1.45
     // The record is the work: in the middle of the room, the words at its corners.
     const radiusPx = portrait ? Math.min(w * 0.43, h * 0.235) : Math.min(h * 0.39, w * 0.3);
     const cx = w * 0.5;

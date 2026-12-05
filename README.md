@@ -15,10 +15,13 @@ at the speed of the Earth: one revolution per sidereal day.
 ## How playback behaves
 
 The record sits in the middle of the room. Its label (where the music is,
-the station) is in the lower left corner beside it; what you can do while it
-plays is in the upper right, clear of the needle. Touch the record anywhere
-and the needle drops on the nearest light; touch the resting needle and it
-drops anywhere.
+the station) is in the lower left corner beside it. While it plays, the upper
+right holds only what a listener reaches for, in one row clear of the needle:
+pause, back, follow the groove, volume. Everything else (finding a place,
+what you kept, how you like to listen) is in the Index, one word in the
+corner that opens a drawer and takes no room when closed. Touch the record
+anywhere and the needle drops on the nearest light; touch the resting needle
+and it drops anywhere.
 
 Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
@@ -50,10 +53,15 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   the dusk.
 - A hand on the playing record lifts the needle and turns the record; letting
   go lowers the needle on whatever is under it.
-- Find (`/`) searches city, country and station and is the keyboard route onto
-  the record. A broadcaster's channels at one place are one row. Hold still stops the turning and twinkling (on by default with
-  reduced motion). With either, dropping the needle never spins the record:
-  it dims, is set to the station, and comes back. Kept places can be copied as a link, exported and imported.
+- The Index (`/` opens it at the search field) has two parts. Find searches
+  city, country and station and is the keyboard route onto the record; while
+  you type, the drawer is all results. A broadcaster's channels at one place
+  are one row, and Anywhere drops the needle at random. Below it are the
+  places you kept (copy as a link, export, import; the Index shows a faint
+  count), then Listening: Night only, Drift west, Needle sound and Hold still.
+- Hold still stops the turning and twinkling (on by default with reduced
+  motion). With it or reduced motion, dropping the needle never spins the
+  record: it dims, is set to the station, and comes back.
 - Places whose music played this visit keep a faint ember arc along their
   groove, so after an hour the record holds the trace of tonight's listening.
   It is not stored; a new visit starts clean.
