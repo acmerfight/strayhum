@@ -41,8 +41,8 @@ export function pickRandom(ctx) {
 }
 
 // A pick, or -1 when none fits (Night only, all heard lately).
-export function pickFromPicks(ctx) {
-  const list = [...ctx.picks].filter(fresh(ctx, recentOf(ctx, RECENT)));
+export function pickFromPicks(ctx, picks = ctx.picks) {
+  const list = [...picks].filter(fresh(ctx, recentOf(ctx, RECENT)));
   return list.length ? one(list, ctx.random) : -1;
 }
 

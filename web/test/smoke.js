@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
@@ -28,6 +29,27 @@ try {
     for (const layer of layers) await layer.waitFor({ state: 'hidden' });
     await page.getByRole('button', { name: 'Index' }).click();
     for (const layer of layers) await layer.waitFor({ state: 'visible' });
+
+    // Exercise the actual intro button and its retry without depending on live broadcasters.
+    const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+    const catalog = JSON.parse(readFileSync(new URL('../public/stations.json', import.meta.url)));
+    const streams = new Map(catalog.rows.map(row => [row[catalog.fields.indexOf('url')], row[0]]));
+    const first = openers[1];
+    await page.route(u => streams.has(u.href), route => route.abort('failed'));
+    await page.locator('#drop').evaluate((button, draw) => {
+      button.addEventListener('click', () => {
+        const original = Math.random;
+        Math.random = () => {
+          Math.random = original;
+          return draw;
+        };
+      }, { capture: true, once: true });
+    }, 1.5 / openers.length);
+    const request = page.waitForRequest(req => streams.has(req.url()));
+    await page.locator('#drop').click();
+    assert.equal(streams.get((await request).url()), first);
+    const retry = await page.waitForRequest(req => streams.has(req.url()) && streams.get(req.url()) !== first);
+    assert.ok(openers.includes(streams.get(retry.url())), 'a failed opening stays within the opening pool');
   }
   assert.deepEqual(errors, []);
   console.log('Station catalog loaded and station search returned a Paris result.');

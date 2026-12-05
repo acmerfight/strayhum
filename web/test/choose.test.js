@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { toDisc } from '../src/geo.js';
 import {
   pickFirst,
+  pickFromPicks,
   pickAnywhere,
   pickAlongGroove,
   westGap,
@@ -34,12 +35,39 @@ const ctxOf = (stations, more = {}) => ({
   ...more,
 });
 
-test('first drop lands on a pick, never one just heard or dead', () => {
+test('the intro offers each opening station an equal interval of the random draw', () => {
+  const catalog = JSON.parse(readFileSync(new URL('../public/stations.json', import.meta.url)));
+  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  const byId = new Map(catalog.rows.map((row, i) => [row[0], i]));
+  const pool = openers.map(id => byId.get(id));
+  assert.equal(pool.length, 20);
+  assert.equal(new Set(pool).size, 20);
+  assert.ok(openers.every(id => byId.has(id) && catalog.picks.includes(id)));
+  const ctx = ctxOf(catalog.rows);
+  pool.forEach((expected, i) => {
+    for (const fraction of [0, 0.5, 0.999]) {
+      ctx.random = () => (i + fraction) / pool.length;
+      assert.equal(pickFromPicks(ctx, pool), expected);
+    }
+  });
+});
+
+test('opening retries stay among eligible openers, even when other picks are available', () => {
+  const pool = [1, 2, 4];
+  const ctx = ctxOf(ring(10), { picks: new Set([...pool, 6]), eligible: s => s.night });
+  ctx.dead.add(2);
+  assert.equal(pickFromPicks(ctx, pool), 4);
+  ctx.dead.add(4);
+  assert.equal(pickFromPicks(ctx, pool), -1);
+  assert.equal(pickFromPicks(ctx), 6);
+});
+
+test('the resting needle lands on a pick, never one just heard or dead', () => {
   const ctx = ctxOf(ring(200), { picks: new Set([3, 5, 7]), history: [3], dead: new Set([5]) });
   for (let k = 0; k < 200; k++) assert.equal(pickFirst(ctx), 7);
 });
 
-test('first drop keeps Night only, and falls back to any night station', () => {
+test('the resting needle keeps Night only, and falls back to any night station', () => {
   const stations = ring(200);
   const night = (s) => s.night;
   const ctx = ctxOf(stations, { picks: new Set([1, 3, 4]), eligible: night });
@@ -51,7 +79,7 @@ test('first drop keeps Night only, and falls back to any night station', () => {
   }
 });
 
-test('first drop avoids the last 30 stations heard', () => {
+test('the resting needle avoids the last 30 stations heard', () => {
   const picks = new Set(Array.from({ length: 31 }, (_, i) => i));
   const ctx = ctxOf(ring(500), { picks, history: [...picks].slice(0, 30) });
   assert.equal(pickFirst(ctx), 30);

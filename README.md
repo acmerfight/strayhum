@@ -44,9 +44,11 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   moves on to by itself (after a miss, a lost stream or a drift) is refused.
 - When the record chooses for you, it leans on 62 hand-picked stations
   (`scripts/picks.json`: a sound of their place, a steady stream, someone
-  choosing the music). The first drop of a visit, and a touch on the resting
-  needle, always land on one (with Night only, one where it is night; with
-  none to be had, anywhere). Anywhere picks one three times in four for its
+  choosing the music). The intro’s “Drop the needle” button draws uniformly
+  from the 20 stations listed in `openers`. Night only narrows that list to
+  stations where it is night. If the stream fails to start, the next attempt
+  draws from the remaining eligible openers. Touching the resting needle
+  uses the full set of picks. Anywhere picks one three times in four for its
   first three turns, then a little under half the time; otherwise it is the
   whole Earth. On the groove the Earth's order holds: only where several
   stations share the next longitude (a city) does an unheard pick go first.

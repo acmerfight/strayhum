@@ -9,8 +9,9 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord } from './geo.js';
-import { pickRandom, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { pickRandom, pickFromPicks, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
+import { openers } from '../../scripts/picks.json';
 
 const TEXT = {
   pause: 'Pause',
@@ -66,6 +67,8 @@ const state = {
   history: [], // stations that actually played, for Back
   heard: new Set(), // every station that played this visit
   picks: new Set(), // stations the record offers when it chooses for you
+  openers: [], // available opening picks in this catalog
+  opening: false, // this connection belongs to the intro button, including retries
   anywheres: 0, // times Anywhere was asked this visit
   dead: new Set(), // stations that gave no music this visit
   paused: false,
@@ -236,12 +239,13 @@ function setPaused(paused) {
 // the surface noise runs until the music arrives. The place is named only once
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
-async function go(index, { along = false, back = false, resume = false } = {}) {
+async function go(index, { along = false, back = false, resume = false, opening = false } = {}) {
   if (index < 0 || index === undefined) return;
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
   setPaused(false);
   state.target = index;
+  state.opening = opening;
   const travelling = along && state.current >= 0 && record.mode === 'playing';
   showNow();
   $('now').classList.add('arriving');
@@ -263,6 +267,7 @@ async function go(index, { along = false, back = false, resume = false } = {}) {
   if (!ok) return miss(index, seq, travelling);
 
   state.failures = 0;
+  state.opening = false;
   state.current = index;
   state.heard.add(index);
   record.markVisited(index);
@@ -278,15 +283,30 @@ async function go(index, { along = false, back = false, resume = false } = {}) {
   scheduleDrift();
 }
 
+function stopAfterMisses() {
+  state.failures = 0;
+  player.lift();
+  record.lift();
+  setPaused(true);
+  setStatus(t('quiet'));
+}
+
+function dropOpening() {
+  if (!state.stations.length) return;
+  const index = pickFromPicks(choice(), state.openers);
+  if (index < 0) {
+    showNow();
+    stopAfterMisses();
+    return;
+  }
+  go(index, { opening: true });
+}
+
 function miss(index, seq, travelling) {
   state.dead.add(index);
   state.failures++;
   if (state.failures >= MAX_FAILURES) {
-    state.failures = 0;
-    player.lift();
-    record.lift();
-    setPaused(true);
-    setStatus(t('quiet'));
+    stopAfterMisses();
     return;
   }
   setStatus(t('noSignal'));
@@ -295,7 +315,9 @@ function miss(index, seq, travelling) {
     record.lift({ quick: true });
   }
   setTimeout(() => {
-    if (seq === state.seq) go(chooseAlong(index), { along: true });
+    if (seq !== state.seq) return;
+    if (state.opening) dropOpening();
+    else go(chooseAlong(index), { along: true });
   }, 900);
 }
 
@@ -333,7 +355,7 @@ function scheduleDrift() {
 function togglePause() {
   if (state.current < 0 && state.target < 0) return;
   if (state.paused) {
-    go(state.current >= 0 ? state.current : state.target, { back: true, resume: true });
+    go(state.current >= 0 ? state.current : state.target, { back: true, resume: true, opening: state.opening });
     return;
   }
   state.seq++;
@@ -711,7 +733,7 @@ function meter() {
   requestAnimationFrame(tick);
 }
 
-$('drop').addEventListener('click', () => go(chooseFirst()));
+$('drop').addEventListener('click', dropOpening);
 $('groove').addEventListener('click', () => go(chooseAlong(state.current >= 0 ? state.current : state.target), { along: true }));
 $('anywhere').addEventListener('click', () => go(chooseAnywhere()));
 $('toggle').addEventListener('click', togglePause);
@@ -829,6 +851,7 @@ async function boot() {
   state.stations = rows.map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
   const byId = new Map(state.stations.map((s, i) => [s.id, i]));
   state.picks = new Set(picks.map((id) => byId.get(id)).filter((i) => i !== undefined));
+  state.openers = openers.map((id) => byId.get(id)).filter((i) => state.picks.has(i));
   record.setStations(state.stations);
   applyNightMask();
   // A shared list of kept places arrives in the address: #kept=id,id,…
