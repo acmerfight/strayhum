@@ -215,8 +215,9 @@ body.index-open .deck {
   width: 64px;
 }
 
-body.deck-tight .deck .controls {
-  gap: 20px;
+body.deck-tight .deck .controls,
+body.deck-tight .deck .actions {
+  gap: 16px;
 }
 
 body.deck-tight .deck .group {
@@ -234,11 +235,45 @@ body.deck-tight .deck .round.small {
 }
 
 body.deck-tight .deck .vol input {
-  width: 52px;
+  width: 44px;
 }
 
-/* The row wraps only between whole items (play and back; the groove;
-   volume), never inside one. */
+body.deck-snug .deck .controls,
+body.deck-snug .deck .actions {
+  gap: 12px;
+}
+
+body.deck-snug .deck .group {
+  gap: 10px;
+}
+
+body.deck-snug .deck .act {
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+
+body.deck-snug .deck .round {
+  width: 44px;
+  height: 44px;
+}
+
+body.deck-snug .deck .round.small {
+  width: 32px;
+  height: 32px;
+}
+
+body.deck-snug .deck .vol input {
+  width: 32px;
+}
+
+/* The row wraps only between whole items (play and back; the groove and
+   anywhere, which stay together; volume), never inside one. Volume goes
+   first. */
+.actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 22px;
+}
 .controls .group {
   display: flex;
   align-items: center;
@@ -794,17 +829,6 @@ body.deck-tight .deck .vol input {
   color: var(--mute);
 }
 
-.find-foot {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.find-foot .mini {
-  flex: none;
-}
-
 .browse[hidden] {
   display: none;
 }
@@ -1153,8 +1177,8 @@ body.still .live {
 
 
   .round {
-    width: 48px;
-    height: 48px;
+    width: 44px;
+    height: 44px;
   }
 
   /* 44px touch targets, drawn as before: the reach is an invisible margin */
@@ -1198,13 +1222,24 @@ body.still .live {
     display: none;
   }
 
-  .controls {
-    gap: 22px;
+  /* The row stays one row on a phone, Back included: a little smaller,
+     tighter, its words a touch closer. */
+  .controls,
+  .actions {
+    gap: 16px;
+  }
+
+  .controls .group {
+    gap: 10px;
+  }
+
+  .deck .act {
+    letter-spacing: 0.15em;
   }
 
   .round.small {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .pref {
@@ -1232,6 +1267,14 @@ body.still .live {
 
   .panel li .pick {
     min-height: 52px;
+  }
+}
+
+/* The smallest phones (375 px): three pixels less between, still one row. */
+@media (max-aspect-ratio: 29/20) and (max-width: 380px) {
+  .controls,
+  .actions {
+    gap: 13px;
   }
 }
 

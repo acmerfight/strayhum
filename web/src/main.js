@@ -687,11 +687,13 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   // lower edge, the label's place line higher than its coordinates.
   const deckTop = topH + 18;
   document.body.style.setProperty('--top-h', `${topH}px`);
-  const deckW = room(cy - (deckTop + 54));
+  // The deck's one row may run wider than a block of words.
+  const deckW = Math.max(240, Math.min(520, cx - half(cy - (deckTop + 54)) - gx - 20));
   document.body.style.setProperty('--deck-w', `${deckW}px`);
-  // Where the corner is narrow (laptops), the one row draws a little smaller
-  // so it stays one row, Back included.
-  document.body.classList.toggle('deck-tight', deckW < 390);
+  // Where the corner is narrow, the row draws a little smaller to stay one
+  // row, and smaller again where it is narrower still.
+  document.body.classList.toggle('deck-tight', deckW < 480);
+  document.body.classList.toggle('deck-snug', deckW < 420);
   document.body.style.setProperty('--label-w', `${room(base - 200 - cy)}px`);
   document.body.style.setProperty('--where-w', `${room(base - 95 - cy)}px`);
 });
@@ -748,10 +750,7 @@ function meter() {
 
 $('drop').addEventListener('click', () => go(pickRandom()));
 $('groove').addEventListener('click', () => go(pickAlongGroove(state.current >= 0 ? state.current : state.target), { along: true }));
-$('anywhere').addEventListener('click', () => {
-  closeIndex();
-  go(pickRandom());
-});
+$('anywhere').addEventListener('click', () => go(pickRandom()));
 $('toggle').addEventListener('click', togglePause);
 $('back').addEventListener('click', back);
 $('keep').addEventListener('click', toggleKeep);

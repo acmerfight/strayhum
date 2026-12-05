@@ -17,7 +17,7 @@ at the speed of the Earth: one revolution per sidereal day.
 The record sits in the middle of the room. Its label (where the music is,
 the station) is in the lower left corner beside it. While it plays, the upper
 right holds only what a listener reaches for, in one row clear of the needle:
-pause, back, follow the groove, volume. Everything else (finding a place,
+pause, back, follow the groove, anywhere (a place at random), volume. Everything else (finding a place,
 what you kept, how you like to listen) is in the Index, one word in the
 corner that opens a drawer and takes no room when closed. Touch the record
 anywhere and the needle drops on the nearest light; touch the resting needle
@@ -56,7 +56,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 - The Index (`/` opens it at the search field) has two parts. Find searches
   city, country and station and is the keyboard route onto the record; while
   you type, the drawer is all results. A broadcaster's channels at one place
-  are one row, and Anywhere drops the needle at random. Below it are the
+  are one row. Below it are the
   places you kept (copy as a link, export, import; the Index shows a faint
   count), then Listening: Night only, Drift west, Needle sound and Hold still.
 - Hold still stops the turning and twinkling (on by default with reduced

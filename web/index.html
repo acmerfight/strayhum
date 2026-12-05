@@ -50,7 +50,8 @@
         <p class="status" id="status" role="status"></p>
       </section>
 
-      <!-- While it plays, only what a listener reaches for: pause, back, the groove, volume. -->
+      <!-- While it plays, only what a listener reaches for: pause, back, west along the
+           groove, anywhere at all, volume. -->
       <section class="deck" id="deck" aria-label="Playing">
         <div class="controls">
           <div class="group">
@@ -62,7 +63,10 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 7 9.5 12l5 5" /></svg>
             </button>
           </div>
-          <button class="act" id="groove" aria-keyshortcuts="ArrowRight N">Follow the groove</button>
+          <div class="actions">
+            <button class="act" id="groove" aria-keyshortcuts="ArrowRight N">Follow the groove</button>
+            <button class="act" id="anywhere" aria-keyshortcuts="R">Anywhere</button>
+          </div>
           <label class="vol" id="vol"><span class="sr">Volume</span><input id="volume" type="range" min="0" max="1" step="0.01" value="0.85" /></label>
         </div>
       </section>
@@ -77,10 +81,7 @@
       <section class="find" aria-label="Find a place">
         <label class="sr" for="find-input">Find a city, country or station</label>
         <input id="find-input" type="search" placeholder="A city, a country, a station…" autocomplete="off" spellcheck="false" />
-        <div class="find-foot">
-          <p class="hint" id="find-hint"></p>
-          <button class="mini" id="anywhere" aria-keyshortcuts="R">Anywhere</button>
-        </div>
+        <p class="hint" id="find-hint"></p>
         <ol id="find-list"></ol>
       </section>
 
