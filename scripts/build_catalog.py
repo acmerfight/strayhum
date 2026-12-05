@@ -334,10 +334,25 @@ def apply_facts(stations, path=FACTS_PATH):
     for a town too small for the city list), a working address, a name, and
     whether its HLS stream may go on the record."""
     facts = json.load(open(path)) if os.path.exists(path) else {}
+    listed = {s["stationuuid"] for s in stations}
+    for sid, f in facts.items():
+        if sid.startswith("_"):
+            continue
+        check = f.get("direct_check")
+        if check and sid not in listed:
+            # Broadcaster feeds absent from the directory use our dated audio
+            # check. The same freshness and playback filters apply below.
+            stations.append({
+                "stationuuid": sid, "codec": check["codec"], "bitrate": 0,
+                "lastcheckoktime_iso8601": check["at"], "lastcheckok": True,
+                "ssl_error": False, "hls": False, "country": "", "tags": "",
+            })
     for s in stations:
         f = facts.get(s["stationuuid"])
         if not f:
             continue
+        if f.get("countrycode"):
+            s["countrycode"] = f["countrycode"]
         if f.get("tags"):
             s["tags"] = ",".join([t for t in s["tags"].split(",") if t] + f["tags"])
         if f.get("city"):
@@ -380,6 +395,7 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
     alt_ok = {a["id"]: a["fix"] for a in read_jsonl(alternates_jsonl) if a.get("ok")}
 
     stations = json.load(open(stations_path))
+    newest = max(s["lastchecktime_iso8601"] for s in stations if s["lastchecktime_iso8601"])
     apply_facts(stations)
     uf = UnionFind(len(stations))
     first = {}
@@ -420,7 +436,6 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
 
     # Radio Browser checks every stream; skip ones that failed TLS or have not
     # answered a check for a week, relative to the newest check in the dump.
-    newest = max(s["lastchecktime_iso8601"] for s in stations if s["lastchecktime_iso8601"])
     fresh_after = (datetime.fromisoformat(newest.replace("Z", "+00:00")) - timedelta(days=7)).isoformat()
     for i, s in enumerate(stations):
         if s["ssl_error"] or not s["lastcheckok"] or (s["lastcheckoktime_iso8601"] or "") < fresh_after[:19]:

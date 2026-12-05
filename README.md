@@ -149,7 +149,11 @@ $B
    placed from their stated city or region (`places.py`, GeoNames), shown at
    that level and no finer; the rest stay off the record. Where the directory
    lacks a fact (tags, a city, a working address), `station_facts.json`
-   supplies it by hand, with its source. HLS streams stay off the record
+   supplies it by hand, with its source. For a feed missing from Radio Browser,
+   the facts also record its territory and a `direct_check` with the decoded
+   codec and UTC verification time. These feeds use the same seven-day
+   freshness window; renew the timestamp after checking HTTPS audio and
+   playback in the site. HLS streams stay off the record
    unless a station is picked there by hand (`"hls": true`); the page plays
    them natively on iOS and through hls.js elsewhere. At one place, a
    broadcaster (stream host and brand together, since hosting platforms carry

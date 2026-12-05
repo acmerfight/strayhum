@@ -1,5 +1,5 @@
 {
-  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; coords (lat, lon) and label place a station in a town too small for the city list; url replaces its address; name replaces its name; hls: true lets its HLS stream on the record (played by hls.js outside Safari). Each entry says where the facts come from. Streams of entries hand-picked on 2026-12-05 were played in a browser before they went in.",
+  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; coords (lat, lon) and label place a station in a town too small for the city list; url replaces its address; name replaces its name; hls: true lets its HLS stream on the record (played by hls.js outside Safari). Each entry says where the facts come from. Streams of entries hand-picked on 2026-12-05 were played in a browser before they went in. For broadcasters missing from the directory, a stable UUIDv5 uses the broadcaster URL and the URL namespace. direct_check records the UTC audio check and decoded codec. countrycode supplies the verified territory.",
   "d04217b3-11be-4f7e-b6d7-8e238ca27efa": {
     "station": "Mazaj FM",
     "tags": [
@@ -1432,5 +1432,203 @@
     ],
     "url": "https://radio.mosaiquefm.net/mosatarab",
     "source": "https://www.mosaiquefm.net/fr/player/1/tarab (dedicated Arabic tarab music channel); https://content.mosaiquefm.net/uploads/FCK_files/files/MOSAIQUE_FM_TARIFS_Rentrre_2023-VF.pdf (Tunis studio)."
+  },
+  "8d79497f-6f50-486a-bacd-97bf47cb7e65": {
+    "station": "93.7 KHJ Oldies",
+    "name": "93.7 KHJ Oldies",
+    "city": "Tafuna",
+    "tags": [
+      "oldies"
+    ],
+    "url": "https://ice26.securenetsystems.net/KKHJHD2",
+    "source": "https://www.southseasbroadcasting.com/history/ (KKHJ-HD2 oldies format and Tafuna studios in American Samoa).",
+    "countrycode": "AS",
+    "coords": [
+      -14.33583,
+      -170.72
+    ],
+    "label": "Tafuna"
+  },
+  "5fbfd132-ffa3-5061-a026-8f452e7b2d0e": {
+    "station": "V103",
+    "name": "V103",
+    "city": "Tafuna",
+    "tags": [
+      "music"
+    ],
+    "url": "https://ice26.securenetsystems.net/WVUV",
+    "source": "https://www.southseasbroadcasting.com/history/ (Samoan and Polynesian music; studios on Fagaima Road, Tafuna).",
+    "direct_check": {
+      "at": "2026-12-05T13:24:48+00:00",
+      "codec": "AAC"
+    },
+    "countrycode": "AS",
+    "coords": [
+      -14.33583,
+      -170.72
+    ],
+    "label": "Tafuna"
+  },
+  "66996f7c-623f-484d-810c-db1ef62241b9": {
+    "station": "Saint.FM",
+    "name": "Saint FM Community Radio",
+    "city": "Jamestown",
+    "tags": [
+      "music"
+    ],
+    "url": "https://orbit.citrus3.com:8306/stream",
+    "source": "https://sainthelenaisland.info/saintfmcr.htm (Jamestown studio; music-led daytime programmes and continuous music outside live hours).",
+    "coords": [
+      -15.92488,
+      -5.71816
+    ],
+    "label": "Jamestown"
+  },
+  "961c9ca5-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Saint Barth",
+    "name": "Radio Saint Barth",
+    "city": "Gustavia",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://go.2stream.net/rsb",
+    "source": "https://radiostbarth.com/ (station player and playlists); https://www.directory-saintbarth.com/fr/categorie/radios-locales (Gustavia); https://radiyox.com/saint-barthelemy/radio-st-barth (pop and rock format).",
+    "countrycode": "BL",
+    "coords": [
+      17.89618,
+      -62.84978
+    ],
+    "label": "Gustavia"
+  },
+  "cdd65fdd-3a21-481f-a20e-d20b0f58f625": {
+    "station": "Aldan: Hitt Radio",
+    "name": "Aldan",
+    "city": "Saltangará",
+    "tags": [
+      "hits"
+    ],
+    "url": "https://streaming.radio.co/s4d14b9fcc/listen",
+    "source": "https://www.aldan.fo/um-ras-2/ (daily music schedule and Saltangará studio).",
+    "coords": [
+      62.11647,
+      -6.71797
+    ],
+    "label": "Saltangará"
+  },
+  "cfb12052-0fb9-4620-befe-d54349f49637": {
+    "station": "NIA Pacifique",
+    "name": "NIA Radio – Pacifique",
+    "city": "Nouméa",
+    "tags": [
+      "electronic"
+    ],
+    "url": "https://radio.nia.nc/radio/8000/pacific-hq-stream.aac",
+    "source": "https://nia.nc/ (deep house, techno and electronic music schedule); https://techsouthpacific.org/fr/radio/nc/nia-pacifique (Nouméa)."
+  },
+  "13d89fef-124c-421f-bc6c-8a022e3d1f52": {
+    "station": "Power 98",
+    "name": "Power 98 Guam",
+    "city": "Barrigada",
+    "tags": [
+      "top 40"
+    ],
+    "url": "https://ice3.securenetsystems.net/KZGZ",
+    "source": "https://power98.com/about-us/ and https://power98.com/members/naenae/ (Top 40 station, Sunday reggae show, Barrigada studio).",
+    "coords": [
+      13.46913,
+      144.79901
+    ],
+    "label": "Barrigada"
+  },
+  "bf623240-80f1-42cb-ae81-b1fd2e7e9969": {
+    "station": "Dolfijn FM Classic 80's 90's",
+    "name": "Dolfijn FM Classic",
+    "city": "Willemstad",
+    "tags": [
+      "oldies"
+    ],
+    "url": "https://radiostreamfm.com:8120/radio.mp3",
+    "source": "https://dolfijngo.com/wp-content/uploads/2022/04/Dolfijn-Mediakit-2022-NL.pdf (Willemstad); directory 80s and 90s format, stream identifies as Dolfijn Classic."
+  },
+  "09915bf0-a722-49c0-92f7-e9951c45e53e": {
+    "station": "Paradise FM Latin",
+    "name": "Paradise FM Latin",
+    "city": "Willemstad",
+    "tags": [
+      "latin"
+    ],
+    "url": "https://stream.paradisefm.cw/ParadiseLatin",
+    "source": "https://paradisefm.cw/contact/ (Curaçao studio, Schottegatweg West); Paradise FM’s own stream identifies the channel and genre as Latin."
+  },
+  "40ed722f-e71e-44b3-b5f4-e1230f1ee4d8": {
+    "station": "Radio dardimandi",
+    "name": "Radio Dardimandi",
+    "city": "Tbilisi",
+    "tags": [
+      "folk"
+    ],
+    "url": "https://nue01-edge01.itdc.ge/fm-dardimandi-97.1/index.m3u8",
+    "source": "https://dardimandi.com.ge/ and https://oiradio.co/dardimandi-s42426 (97.1 FM Tbilisi; Georgian songs across eras and genres).",
+    "hls": true
+  },
+  "9fc550bf-b0fb-5261-a8ce-67837ced0836": {
+    "station": "Radio Mayotte FM",
+    "name": "Radio Mayotte FM",
+    "city": "Sohoa",
+    "tags": [
+      "music"
+    ],
+    "url": "https://hosting.radiomedia.fr/mayottefm",
+    "source": "https://mayottefm.fr/radio-mayotte-fm/ (Sohoa studio, music schedule including zouk, kompa and reggae, and broadcaster player).",
+    "direct_check": {
+      "at": "2026-12-05T13:24:48+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "YT",
+    "coords": [
+      -12.82233,
+      45.10552
+    ],
+    "label": "Sohoa"
+  },
+  "1d854a2b-a744-55cf-82ce-a532dae0a55f": {
+    "station": "Steel FM",
+    "name": "Steel FM",
+    "city": "Mariehamn",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://ice31.securenetsystems.net/STEELFM",
+    "source": "https://steelfm.ax/ and https://steelfm.ax/ny-musik (Mariehamn station, on-air playlist and weekly music additions).",
+    "direct_check": {
+      "at": "2026-12-05T13:27:42+00:00",
+      "codec": "AAC"
+    },
+    "countrycode": "AX",
+    "coords": [
+      60.09726,
+      19.93481
+    ],
+    "label": "Mariehamn"
+  },
+  "ef3c0e39-4fbc-5d69-a603-efcf90910f05": {
+    "station": "88 JAMZ",
+    "name": "88 JAMZ",
+    "city": "Providenciales",
+    "tags": [
+      "top 40"
+    ],
+    "url": "https://broadcast.shoutcheap.com/proxy/gremajor/stream",
+    "source": "https://streema.com/radios/88_Jamz (station description: Top 40 and island urban; Princess Drive, Grace Bay, Providenciales); https://worldradiomap.com/tc/play/88jamz.htm (stream).",
+    "direct_check": {
+      "at": "2026-12-05T13:27:42+00:00",
+      "codec": "MP3"
+    },
+    "countrycode": "TC",
+    "coords": [
+      21.78254,
+      -72.25206
+    ],
+    "label": "Providenciales"
   }
 }
