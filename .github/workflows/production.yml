@@ -28,6 +28,7 @@ jobs:
       - name: Test and build static site
         working-directory: web
         run: |
+          python3 -m unittest discover -s ../scripts -p test_verify_homepage.py
           corepack pnpm test
           corepack pnpm run build
       - name: Verify the built site in Chromium
@@ -97,10 +98,12 @@ jobs:
         run: bash scripts/production-release.sh publish
       - name: Verify the live homepage and station catalog
         if: steps.head.outputs.current == 'true'
+        env:
+          CF_WEB_ANALYTICS_SITE_TOKEN: ${{ vars.CF_WEB_ANALYTICS_SITE_TOKEN }}
         run: |
           for attempt in {1..8}; do
             if curl -fsS --max-time 20 https://strayhum.com/ -o "$RUNNER_TEMP/index.html" &&
-               cmp -s "$RUNNER_TEMP/index.html" release/web/dist/index.html &&
+               python3 scripts/verify_homepage.py release/web/dist/index.html "$RUNNER_TEMP/index.html" &&
                curl -fsS --max-time 30 https://strayhum.com/stations.json -o "$RUNNER_TEMP/stations.json" &&
                cmp -s "$RUNNER_TEMP/stations.json" release/web/dist/stations.json; then
               exit 0
