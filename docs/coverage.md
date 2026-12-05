@@ -38,7 +38,7 @@ only, not as a data source.
 
 | | Radio Garden channels / places | First | Playback-checked | Now |
 |---|---|---|---|---|
-| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,193 / 6,166 |
+| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,196 / 6,166 |
 | United States | 5,938 | 868 | 2,198 | 3,181 |
 | Brazil | 3,970 | 149 | 602 | 723 |
 | Germany | 1,755 | 421 | 1,498 | 2,117 |
@@ -88,9 +88,10 @@ because another entry of the same stream is tagged news or talk. The record
 has 165 fewer points, mostly where a copy of a station sat apart from the
 station itself.
 
-Of the 19 picks, 16 are on the record now. Mazaj FM (no tags or place in any
-entry), Hot 102.7's main channel (no tags) and RNZ Concert (its working
-address is not in Radio Browser) would need facts supplied by hand.
+All 19 picks are on the record. Three needed facts the directory lacks,
+supplied by hand in `scripts/station_facts.json` with their sources: Mazaj FM
+(no tags or place in any entry), Hot 102.7's main channel (no tags, only the
+province) and RNZ Concert (its working HTTPS address is not in Radio Browser).
 
 ## Every station plays (checked 2026-12-04)
 
@@ -119,7 +120,7 @@ other browsers may play them.
 
 | Music stations | Count | What it would take |
 |---|---|---|
-| HTTP-only streams with no HTTPS on their server | 3,775 placeable (music or untagged) | An HTTPS relay: a backend, with bandwidth cost |
+| HTTP-only streams with no HTTPS on their server | 3,774 placeable (music or untagged) | An HTTPS relay: a backend, with bandwidth cost |
 | HTTPS but no place in their data | 5,844 (before pooling entries) | Better place sources than Radio Browser's fields |
 | HLS or other formats | 987 | A front-end HLS player, where the stream allows CORS |
 

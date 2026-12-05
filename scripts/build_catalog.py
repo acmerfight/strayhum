@@ -317,6 +317,27 @@ def read_jsonl(path):
     return [json.loads(line) for line in open(path)] if path and os.path.exists(path) else []
 
 
+FACTS_PATH = os.path.join(os.path.dirname(__file__), "station_facts.json")
+
+
+def apply_facts(stations, path=FACTS_PATH):
+    """Facts supplied by hand where the directory lacks them
+    (station_facts.json): tags, a city, a working address, a name."""
+    facts = json.load(open(path)) if os.path.exists(path) else {}
+    for s in stations:
+        f = facts.get(s["stationuuid"])
+        if not f:
+            continue
+        if f.get("tags"):
+            s["tags"] = ",".join([t for t in s["tags"].split(",") if t] + f["tags"])
+        if f.get("city"):
+            s["state"], s["geo_lat"], s["geo_long"] = f["city"], None, None
+        if f.get("url"):
+            s["url"] = s["url_resolved"] = f["url"]
+        if f.get("name"):
+            s["name"] = f["name"]
+
+
 def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_jsonl=None, alternates_jsonl=None):
     """For each station in the directory, what keeps it off the record, if
     anything. Yields (station, url, evidence, coords, placed, issue).
@@ -343,6 +364,7 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
     alt_ok = {a["id"]: a["fix"] for a in read_jsonl(alternates_jsonl) if a.get("ok")}
 
     stations = json.load(open(stations_path))
+    apply_facts(stations)
     uf = UnionFind(len(stations))
     first = {}
     for i, s in enumerate(stations):

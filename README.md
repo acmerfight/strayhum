@@ -115,7 +115,9 @@ $B
    tags, places, names and server declarations are pooled over them, and tags
    over same-name entries in one country. Stations without coordinates are
    placed from their stated city or region (`places.py`, GeoNames), shown at
-   that level and no finer; the rest stay off the record. At one place, a
+   that level and no finer; the rest stay off the record. Where the directory
+   lacks a fact (tags, a city, a working address), `station_facts.json`
+   supplies it by hand, with its source. At one place, a
    broadcaster (stream host and brand together, since hosting platforms carry
    many unrelated stations) keeps three channels.
 4. `probe_alternates.py` covers music stations whose listed address a browser

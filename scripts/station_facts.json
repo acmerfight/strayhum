@@ -1,0 +1,22 @@
+{
+  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; url replaces its address; name replaces its name. Each entry says where the facts come from.",
+  "d04217b3-11be-4f7e-b6d7-8e238ca27efa": {
+    "station": "Mazaj FM",
+    "tags": ["arabic pop", "golden hits", "pop"],
+    "city": "Amman",
+    "source": "main branch hand-picked stations (dist/stations.js): Amman, 'Arabic pop & golden hits'; the directory has no tags or place"
+  },
+  "d6647132-efaf-4de4-a76b-7e71383117b8": {
+    "station": "Hot 102.7 FM",
+    "tags": ["classic hits", "hits"],
+    "city": "Johannesburg",
+    "source": "main branch hand-picked stations (dist/stations.js): Johannesburg, 'Classic hits'; the directory has no tags and only the province"
+  },
+  "d0af46a6-6292-11e9-a622-52543be04c81": {
+    "station": "RNZ Concert AAC (128kbps)",
+    "name": "RNZ Concert",
+    "city": "Wellington",
+    "url": "https://stream-ice.radionz.co.nz/Concert_aac128",
+    "source": "main branch hand-picked stations (dist/stations.js): Wellington and this address; the directory lists only plain-HTTP addresses, whose host has no HTTPS. The stream itself declares icy-name 'RNZ Concert', icy-genre 'Classical'"
+  }
+}
