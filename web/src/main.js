@@ -9,9 +9,9 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord } from './geo.js';
-import { ANYWHERE_RECENT, pickRandom, pickOpening, pickFirst, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { ANYWHERE_RECENT, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
-import { mainlandSelection, pickSearchChannel } from './region.js';
+import { stationSelection } from './region.js';
 import { openers } from '../../scripts/picks.json';
 
 const TEXT = {
@@ -67,9 +67,8 @@ const state = {
   target: -1, // the station the needle is heading for
   history: [], // stations that actually played, for Back
   heard: new Set(), // every station that played this visit
-  picks: new Set(), // stations the record offers when it chooses for you
-  mainland: null,
-  openers: [], // available opening picks in this catalog
+  editorialPicks: new Set(), // used to order results in the full directory
+  selection: stationSelection({ count: 0 }), // populated when the directory arrives
   retrySelection: null, // how the initiating action chooses again after a failed start
   anywheres: 0, // times Anywhere was asked this visit
   anywhereHistory: store.get('anywhereHistory', [], 'sessionStorage'), // station IDs grouped by press
@@ -154,8 +153,7 @@ function eligible(s) {
 // What the record chooses from: the station rules live in choose.js.
 const choice = () => ({
   stations: state.stations,
-  picks: state.mainland?.picks ?? state.picks,
-  candidates: state.mainland?.candidates,
+  ...state.selection,
   heard: state.heard,
   history: state.history,
   dead: state.dead,
@@ -163,10 +161,6 @@ const choice = () => ({
   random: Math.random,
 });
 const chooseRandom = () => pickRandom(choice());
-function playFirst() {
-  if (state.mainland) dropOpening();
-  else go(pickFirst(choice()));
-}
 const chooseAlong = (from) => pickAlongGroove(choice(), from);
 
 function playAnywhere() {
@@ -271,7 +265,10 @@ function setPaused(paused) {
 // named: the needle lifts (or slides on) and the record moves on.
 async function go(index, { along = false, back = false, resume = false, retrySelection = null } = {}) {
   if (index < 0 || index === undefined) {
-    if (state.mainland && state.stations.length) stopAfterMisses();
+    if (state.stations.length) {
+      showNow();
+      stopAfterMisses();
+    }
     return;
   }
   const seq = ++state.seq;
@@ -317,6 +314,9 @@ async function go(index, { along = false, back = false, resume = false, retrySel
 }
 
 function stopAfterMisses() {
+  state.seq++;
+  clearTimeout(state.driftTimer);
+  player.stop();
   state.failures = 0;
   player.lift();
   record.lift();
@@ -326,13 +326,7 @@ function stopAfterMisses() {
 
 function dropOpening() {
   if (!state.stations.length) return;
-  const index = pickOpening(choice(), state.openers, state.mainland?.openingTiers);
-  if (index < 0) {
-    showNow();
-    stopAfterMisses();
-    return;
-  }
-  go(index, { retrySelection: dropOpening });
+  go(pickOpening(choice()), { retrySelection: dropOpening });
 }
 
 function miss(index, seq, travelling) {
@@ -551,7 +545,7 @@ function renderFind() {
     s.find ||= { place: placeOf(s), folded: { place: fold(placeOf(s)), country: fold(regionName(s.cc)), name: fold(s.name) } };
     return s.find;
   };
-  const hits = findHits(state.stations.length, q, labels, state.picks);
+  const hits = findHits(state.stations.length, q, labels, state.editorialPicks);
   const shown = groupByBrand(hits, (i) => state.stations[i].name).slice(0, 40);
   list.replaceChildren(
     ...shown.map((members) =>
@@ -559,7 +553,7 @@ function renderFind() {
         members[0],
         () => {
           closeIndex();
-          go(pickSearchChannel(members, state.mainland));
+          go(pickSearchChannel(members, state.selection.ranks));
         },
         { lead: 'station', channels: members.length, name: members.length > 1 ? brandName(state.stations[members[0]].name) : null },
       ),
@@ -682,7 +676,7 @@ record.on('grab', () => {
 record.on('release', (i) => go(i >= 0 ? i : chooseRandom()));
 
 // Touching the resting needle drops it somewhere.
-record.on('needle', playFirst);
+record.on('needle', dropOpening);
 
 record.on('pick', (i) => {
   $('caption').hidden = true;
@@ -744,7 +738,7 @@ player.on('lost', () => {
 });
 
 function moveOn(index, seq) {
-  if (state.mainland) state.dead.add(index);
+  state.dead.add(index);
   setStatus(t('lostMove'));
   setTimeout(() => {
     if (seq === state.seq) go(chooseAlong(index), { along: true });
@@ -864,7 +858,7 @@ document.addEventListener('keydown', (e) => {
     openIndex({ search: true });
   } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
     if (state.current >= 0) go(chooseAlong(state.current), { along: true });
-    else playFirst();
+    else dropOpening();
   } else if (e.key === 'ArrowLeft') {
     back();
   } else if (e.key.toLowerCase() === 'r') {
@@ -883,12 +877,17 @@ async function boot() {
   applyStill();
   const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
   const { fields, rows, picks = [], cnPlayback } = await res.json();
-  state.mainland = mainlandSelection(new URLSearchParams(location.search).get('region'),
-    res.headers.get('X-Strayhum-Region'), cnPlayback, rows.length);
   state.stations = rows.map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
   const byId = new Map(state.stations.map((s, i) => [s.id, i]));
-  state.picks = new Set(picks.map((id) => byId.get(id)).filter((i) => i !== undefined));
-  state.openers = openers.map((id) => byId.get(id)).filter((i) => state.picks.has(i));
+  state.editorialPicks = new Set(picks.map((id) => byId.get(id)).filter((i) => i !== undefined));
+  state.selection = stationSelection({
+    override: new URLSearchParams(location.search).get('region'),
+    edgeRegion: res.headers.get('X-Strayhum-Region'),
+    ranks: cnPlayback,
+    count: rows.length,
+    picks: state.editorialPicks,
+    openers: openers.map(id => byId.get(id)).filter(i => state.editorialPicks.has(i)),
+  });
   record.setStations(state.stations);
   applyNightMask();
   // A shared list of kept places arrives in the address: #kept=id,id,…

@@ -1,19 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalog } from '../cn-catalog.js';
-import { mainlandSelection, pickSearchChannel } from '../src/region.js';
-import { pickOpening, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
+import { stationSelection } from '../src/region.js';
+import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
 
+function profile(override, edgeRegion, ranks, count) {
+  return stationSelection({ override, edgeRegion, ranks, count, openers: [0], picks: new Set([0]) });
+}
+
 test('a mainland exit is automatic, overrides win, invalid or old data falls back', () => {
-  const profile = (override, edge) => mainlandSelection(override, edge, '106453', 6);
-  assert.deepEqual(profile(null, 'cn').openingTiers, [[2], [4], [3], [5]]);
-  assert.deepEqual(profile('cn', 'global').candidates, [0, 2, 3, 4, 5]);
-  assert.equal(profile('global', 'cn'), null);
-  assert.equal(profile(null, 'global'), null);
-  assert.deepEqual(profile('unknown', 'cn'), profile(null, 'cn'));
-  for (const ranks of [undefined, '', '00', '7x', ' 6']) {
-    assert.equal(mainlandSelection('cn', null, ranks, 2), null);
+  const select = (override, edge) => profile(override, edge, '106453', 6);
+  assert.deepEqual(select(null, 'cn').openingTiers, [[2], [4], [3], [5]]);
+  assert.deepEqual(select('cn', 'global').candidates, [0, 2, 3, 4, 5]);
+  const global = select(null, 'global');
+  assert.deepEqual(global, { openingTiers: [[0]], picks: new Set([0]), candidates: [0, 1, 2, 3, 4, 5], ranks: null });
+  assert.deepEqual(select('global', 'cn'), global);
+  assert.deepEqual(select('unknown', 'cn'), select(null, 'cn'));
+  for (const ranks of [undefined, '', '00', '7x', ' 6', '6\n']) {
+    assert.deepEqual(profile('cn', null, ranks, 2), profile('global', null, ranks, 2));
   }
 });
 
@@ -32,36 +37,55 @@ test('the edge returns a private country hint on the same catalog response', asy
 });
 
 test('CN opening, retries, Anywhere and groove draw from verified streams', () => {
-  const region = mainlandSelection('cn', null, '6654310', 7);
+  const region = profile('cn', null, '6654310', 7);
   const ctx = { ...region, history: [], heard: new Set(), dead: new Set(), random: () => 0,
     stations: Array.from({length:7}, (_, i) => ({id:String(i),r:.5,a:i/7})), eligible: () => true };
   for (const expected of [0,1,2,3,4,5]) {
-    assert.equal(pickOpening(ctx, [], region.openingTiers), expected);
+    assert.equal(pickOpening(ctx), expected);
     ctx.dead.add(expected);
   }
-  assert.equal(pickOpening(ctx, [], region.openingTiers), -1);
+  assert.equal(pickOpening(ctx), -1);
   ctx.dead.clear();
   ctx.eligible = s => Number(s.id) > 3;
-  assert.equal(pickOpening(ctx, [], region.openingTiers), 4);
+  assert.equal(pickOpening(ctx), 4);
   assert.equal(pickAnywhere(ctx, 1, new Set(['4'])), 5);
   assert.equal(pickAlongGroove(ctx, 0), 5);
   ctx.eligible = () => false;
   assert.equal(pickRandom(ctx), -1);
 });
 
+// Give both modes the same stations. Every automatic action must then make
+// the same choice, including under restrictive settings and after failures.
+for (const edgeRegion of ['cn', 'global']) {
+  test(`${edgeRegion}: opening, discovery and groove respect night, failures and recent history`, () => {
+    const selection = stationSelection({ edgeRegion, count: 3, ranks: '611', openers: [0], picks: new Set([0]) });
+    const ctx = { ...selection, stations: ['day', 'failed', 'night'].map((id, i) => ({ id, r: .5, a: i })),
+      history: [], heard: new Set(), dead: new Set([1]), eligible: s => s.id !== 'day', random: () => 0 };
+    assert.equal(pickOpening(ctx), 2);
+    assert.equal(pickAnywhere(ctx, 1), 2);
+    assert.equal(pickAlongGroove(ctx, 0), 2);
+    ctx.history.push(2);
+    assert.equal(pickRandom(ctx), 2);
+    assert.equal(pickAnywhere(ctx, 1), -1);
+    ctx.dead.add(2);
+    assert.equal(pickOpening(ctx), -1);
+    assert.equal(pickAlongGroove(ctx, 0), -1);
+  });
+}
+
 test('build joins exact stream evidence to current catalog order', () => {
   const {rows,fields,cnPlayback} = JSON.parse(buildCatalog());
-  const profile = mainlandSelection('cn', null, cnPlayback, rows.length);
-  const names = tier => profile.openingTiers[tier].map(i=>rows[i][fields.indexOf('name')]).sort();
+  const selection = profile('cn', null, cnPlayback, rows.length);
+  const names = tier => selection.openingTiers[tier].map(i=>rows[i][fields.indexOf('name')]).sort();
   assert.deepEqual(names(0), ['EthiOldies','La 2x4']);
   assert.deepEqual(names(1), ['Oroko Radio']);
-  assert.ok(profile.candidates.length > rows.length/2);
+  assert.ok(selection.candidates.length > rows.length/2);
   assert.ok(rows.every((r, i) => !['stream.zeno.fm','listen.radioking.com'].includes(new URL(r[fields.indexOf('url')]).hostname) || cnPlayback[i]==='0'));
 });
 
 test('a grouped result prefers proven channels and a direct choice always works', () => {
-  const selection = mainlandSelection('cn', null, '0133', 4);
-  assert.equal(pickSearchChannel([0, 1, 2, 3], selection, () => 0.9), 3);
-  assert.equal(pickSearchChannel([0], selection, () => 0), 0);
+  const selection = profile('cn', null, '0133', 4);
+  assert.equal(pickSearchChannel([0, 1, 2, 3], selection.ranks, () => 0.9), 3);
+  assert.equal(pickSearchChannel([0], selection.ranks, () => 0), 0);
   assert.equal(pickSearchChannel([0, 1], null, () => 0), 0);
 });

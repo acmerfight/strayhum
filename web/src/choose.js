@@ -28,43 +28,42 @@ const TAU = Math.PI * 2;
 export const westGap = (from, to) => (((from.a - to.a) % TAU) + TAU) % TAU;
 
 // ctx: { stations, picks: Set, heard: Set, history: [], dead: Set,
-//        eligible(station) -> bool, random() -> [0, 1) }
+//        candidates, openingTiers, eligible(station) -> bool, random() -> [0, 1) }
 const one = (list, random) => list[Math.floor(random() * list.length)];
 const fresh = (ctx, recent) => (i) => ctx.eligible(ctx.stations[i]) && !recent.has(i) && !ctx.dead.has(i);
-const candidates = (ctx) => ctx.candidates ?? ctx.stations.map((_, i) => i);
 const recentOf = (ctx, n) => new Set(ctx.history.slice(-n));
 
-// Anywhere on the Earth, avoiding what was just heard; anything at all if
-// nothing else is left.
+// Relax recent history only when every eligible working station was heard recently.
 export function pickRandom(ctx) {
-  const all = candidates(ctx);
+  const all = ctx.candidates;
   const pool = all.filter(fresh(ctx, recentOf(ctx, RECENT)));
   if (pool.length) return one(pool, ctx.random);
-  const fallback = ctx.candidates ? all.filter(fresh(ctx, new Set())) : all;
+  const fallback = all.filter(fresh(ctx, new Set()));
   return fallback.length ? one(fallback, ctx.random) : -1;
 }
 
 // A pick, or -1 when none fits (Night only, all heard lately).
-export function pickFromPicks(ctx, picks = ctx.picks) {
+function pickFromPicks(ctx, picks) {
   const list = [...picks].filter(fresh(ctx, recentOf(ctx, RECENT)));
   return list.length ? one(list, ctx.random) : -1;
 }
 
-// Regional opening retries exhaust each evidence tier before moving down.
-export function pickOpening(ctx, openers, regionalTiers) {
-  if (!regionalTiers) return pickFromPicks(ctx, openers);
-  for (const tier of regionalTiers) {
+// The intro, resting needle and first keyboard step all try the opening tiers
+// in order, then the wider pool. A failed attempt follows the same route.
+export function pickOpening(ctx) {
+  for (const tier of ctx.openingTiers) {
     const index = pickFromPicks(ctx, tier);
     if (index >= 0) return index;
   }
   return pickRandom(ctx);
 }
 
-// The first drop of the needle (and a touch on the resting needle) lands on a
-// pick, so the first thing heard is good.
-export function pickFirst(ctx) {
-  const i = pickFromPicks(ctx);
-  return i >= 0 ? i : pickRandom(ctx);
+// A search result can represent several channels. Ties have equal weight,
+// including when all channels are unranked. A named channel stays selectable.
+export function pickSearchChannel(members, ranks, random = Math.random) {
+  if (!ranks || members.length <= 1) return one(members, random);
+  const best = Math.max(...members.map(i => Number(ranks[i])));
+  return one(members.filter(i => Number(ranks[i]) === best), random);
 }
 
 // Both Anywhere pools exclude the same station IDs, including on a failed start.
@@ -75,7 +74,7 @@ export function pickAnywhere(ctx, nth, excludedIds = new Set()) {
     const picks = [...ctx.picks].filter(available);
     if (picks.length) return one(picks, ctx.random);
   }
-  const pool = candidates(ctx).filter(available);
+  const pool = ctx.candidates.filter(available);
   return pool.length ? one(pool, ctx.random) : -1;
 }
 
@@ -86,7 +85,7 @@ export function pickAlongGroove(ctx, from) {
   const a = ctx.stations[from];
   if (!a) return pickRandom(ctx);
   const ok = fresh(ctx, recentOf(ctx, GROOVE_RECENT));
-  const all = candidates(ctx);
+  const all = ctx.candidates;
   for (const band of GROOVE_BANDS) {
     const next = [];
     let bestGap = Infinity;

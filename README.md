@@ -100,6 +100,12 @@ website request's Cloudflare country code. A mainland exit gets the regional
 selection. Use `/?region=cn` or `/?region=global` to override it, including
 when a proxy routes the website and the streams differently.
 
+Both network modes use the same interface and player. At catalog load,
+`web/src/region.js` supplies the candidate stations, preferred stations,
+opening tiers and channel ranks. Keep network-specific choices in those data.
+Change controls, retries and playback in the shared code. The release workflow
+exercises the same browser interactions with both station selections.
+
 The first mainland drop draws from streams that started within eight seconds
 and played a clean minute on both Beijing trials. Retries move through slower
 two-pass openers, then other picks that played a clean minute. Anywhere and
