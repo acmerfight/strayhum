@@ -7,7 +7,7 @@
     { "pattern": "strayhum.com", "custom_domain": true }
   ],
   "build": {
-    "command": "pnpm --dir web run build"
+    "command": "pnpm --dir web test && pnpm --dir web run build"
   },
   "assets": {
     "directory": "./web/dist",

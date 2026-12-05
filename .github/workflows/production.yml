@@ -1,0 +1,107 @@
+name: Deploy strayhum
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      attempt: ${{ steps.artifact.outputs.attempt }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        working-directory: web
+        run: corepack pnpm install --frozen-lockfile
+      - name: Test and build static site
+        working-directory: web
+        run: |
+          corepack pnpm test
+          corepack pnpm run build
+      - name: Package tested site
+        id: artifact
+        run: |
+          echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+          mkdir -p release/web
+          mv web/dist release/web/dist
+          jq 'del(.build)' wrangler.json > release/wrangler.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: site-${{ github.run_attempt }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 3
+
+  deploy:
+    name: Deploy to strayhum.com
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://strayhum.com
+    concurrency:
+      group: strayhum-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - name: Install locked deployment tooling
+        working-directory: web
+        run: corepack pnpm install --frozen-lockfile --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site-${{ needs.build.outputs.attempt }}
+          path: release
+      - name: Check whether this commit still heads main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head_sha" == "$GITHUB_SHA" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "A newer main commit superseded this deployment." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Publish the tested version
+        if: steps.head.outputs.current == 'true'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          tag="gh-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          cli=web/node_modules/.bin/wrangler
+          "$cli" versions upload --config release/wrangler.json --tag "$tag" --message "$GITHUB_SHA"
+          "$cli" versions deploy --config release/wrangler.json --version-tag "$tag" --percentage 100 --yes --message "$GITHUB_SHA"
+      - name: Verify the live homepage and station catalog
+        if: steps.head.outputs.current == 'true'
+        run: |
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 20 https://strayhum.com/ -o "$RUNNER_TEMP/index.html" &&
+               cmp -s "$RUNNER_TEMP/index.html" release/web/dist/index.html &&
+               curl -fsS --max-time 30 https://strayhum.com/stations.json -o "$RUNNER_TEMP/stations.json" &&
+               cmp -s "$RUNNER_TEMP/stations.json" release/web/dist/stations.json; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The live site did not match the tested build."
+          exit 1
