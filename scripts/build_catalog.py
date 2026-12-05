@@ -203,6 +203,10 @@ def probe_results(playable_jsonl):
     return dead, fixed
 
 
+# Query parameters that track or bust caches, never name a stream.
+TRACKING = {"ref", "nocache", "type", "_art", "upd-scheme"}
+
+
 def stream_key(url):
     """The stream an address points at, whatever the scheme, default port or
     tracking parameters. A query only counts where it names the stream
@@ -216,10 +220,12 @@ def stream_key(url):
     if not host:
         return None
     netloc = host if port in (None, 80, 443) else f"{host}:{port}"
-    path = parts.path.rstrip("/")
+    # SHOUTcast spellings of one stream: "/;", "/stream;", "/;stream.mp3".
+    path = re.sub(r"/*;.*$", "", parts.path).rstrip("/")
     query = ""
     if not path or re.search(r"\.(php|aspx?|cgi|pl)$", path, re.I):
-        query = "&".join(sorted(q for q in parts.query.split("&") if "=" in q))
+        pairs = parts.query.replace("&amp;", "&").split("&")
+        query = "&".join(sorted(q for q in pairs if "=" in q and q.split("=")[0].lower() not in TRACKING))
     return f"{netloc}{path}?{query}"
 
 

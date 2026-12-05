@@ -48,7 +48,7 @@ def fetch(url, budget):
         body, head = os.path.join(tmp, "body"), os.path.join(tmp, "head")
         started = time.time()
         proc = subprocess.Popen(
-            ["curl", "-sL", "--max-redirs", "5", "-r", "0-", "--max-time", str(budget), "-A", UA,
+            ["curl", "-sL", "--proto", "=http,https", "--proto-redir", "=http,https", "--max-redirs", "5", "-r", "0-", "--max-time", str(budget), "-A", UA,
              "-H", "Accept: audio/*,*/*;q=0.8", "-D", head, "-o", body, url],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         first = None
@@ -92,7 +92,8 @@ def fetch_hls(url, budget):
     deadline = time.time() + budget
     for _ in range(3):
         left = max(1, int(deadline - time.time()))
-        r = subprocess.run(["curl", "-sL", "--max-redirs", "5", "--max-time", str(left), "-A", UA, url],
+        r = subprocess.run(["curl", "-sL", "--proto", "=http,https", "--proto-redir", "=http,https", "--max-redirs", "5",
+                            "--max-time", str(left), "-A", UA, url],
                            capture_output=True)
         text = r.stdout.decode("utf-8", "replace")
         if not text.lstrip().startswith("#EXTM3U"):

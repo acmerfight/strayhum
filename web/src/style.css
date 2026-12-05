@@ -12,6 +12,16 @@
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', monospace;
   --gx: clamp(22px, 5vw, 80px);
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  /* Room the portrait layout needs under the record: the label and the
+     controls, with volume on its own line (Record.resize reads this). */
+  --below: 320px;
+}
+
+/* iOS hides the volume slider (the buttons on the phone set it). */
+@supports (-webkit-touch-callout: none) {
+  :root {
+    --below: 284px;
+  }
 }
 
 * {
@@ -1208,12 +1218,13 @@ body.still .live {
   }
 
   body {
+    --portrait-r: max(80px, min(43vw, 23.5dvh, (100dvh - max(74px, 8.5dvh) - var(--below)) / 2));
     --glow-x: 50%;
-    --glow-y: calc(max(74px, 8.5dvh) + min(43vw, 23.5dvh));
+    --glow-y: calc(max(74px, 8.5dvh) + var(--portrait-r));
   }
 
   .poster {
-    --r: min(43vw, 23.5dvh);
+    --r: var(--portrait-r);
     left: calc(50vw - var(--r));
     top: max(74px, 8.5dvh);
   }
@@ -1267,6 +1278,18 @@ body.still .live {
 
   .panel li .pick {
     min-height: 52px;
+  }
+}
+
+/* Landscape phones: the opening words sit above the credits, which keep to
+   one line. */
+@media (min-aspect-ratio: 29/20) and (max-height: 500px) {
+  body:not(.playing) .stage {
+    bottom: calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .foot .long {
+    display: none;
   }
 }
 

@@ -38,17 +38,18 @@ only, not as a data source.
 
 | | Radio Garden channels / places | First | Playback-checked | Now |
 |---|---|---|---|---|
-| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,210 / 6,171 |
-| United States | 5,938 | 868 | 2,198 | 3,182 |
-| Brazil | 3,970 | 149 | 602 | 727 |
-| Germany | 1,755 | 421 | 1,498 | 2,118 |
+| World | 38,708 / 12,948 | 3,077 / 2,340 | 10,949 / 5,125 | 15,177 / 6,149 |
+| United States | 5,938 | 868 | 2,198 | 3,181 |
+| Brazil | 3,970 | 149 | 602 | 725 |
+| Germany | 1,755 | 421 | 1,498 | 2,095 |
 | France | 1,873 | 133 | 357 | 492 |
-| Mexico | 1,268 | 85 | 903 | 1,046 |
+| Mexico | 1,268 | 85 | 903 | 1,038 |
 | China | 312 | 2 | 197 | 360 |
 | India | 324 | 10 | 36 | 47 |
 | Nigeria | 457 | 2 | 18 | 20 |
 
-"Now" is after the rules round and the hand-picked stations below.
+"Now" is after the rules round, the hand-picked stations and the stream
+de-duplication below.
 
 ## Rules round (2026-12-04)
 
@@ -151,7 +152,7 @@ marks them:
 | Find | Same scoring; picks first on ties |
 | Touching or turning the record | Untouched |
 
-Over the whole record the groove rule changes 241 of 15,210 next stations, by
+Over the whole record (15,210 stations then) the groove rule changed 241 next stations, by
 at most 0.0059 rad of longitude.
 
 Checked in browsers: all 61 picks played through the real page in headless
@@ -161,6 +162,20 @@ so Rinse, WFMU and YES 933 were checked in Firefox instead: they play, but
 Firefox reports a decode error at the start while the music keeps going. The
 player used to treat that as a lost stream and restart; a decode error is now
 left to the frozen-clock check. Not checked: real Safari and iOS devices.
+
+## One stream, one light (2026-12-05)
+
+Some broadcasters list one stream many times under different names and
+places, told apart only by a tracking parameter (`?ref=...`) or a SHOUTcast
+spelling (`/;`, `/;stream.mp3`): one rautemusik stream was lit in eleven
+German cities. Those spellings now count as one stream, so 57 copies left
+the record; pooling their entries brought 25 stations on, of which 24
+passed the playback check. A review also found about 35 stations whose
+directory coordinates lie far from every city of their stated country.
+About half are in the ocean, but the other half are real places: remote
+towns far from any large city (Kulusuk in Greenland, Illizi in the Sahara)
+or overseas places filed under another code (Martinique under France). No
+rule tells the two apart from the data alone, so they were left as they are.
 
 ## Still missing
 

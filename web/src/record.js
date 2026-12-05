@@ -699,9 +699,15 @@ export class Record {
     // words: portrait and near-square screens (style.css mirrors this).
     const portrait = w / h <= 1.45; // same as the CSS max-aspect-ratio: 29/20, which includes 1.45
     // The record is the work: in the middle of the room, the words at its corners.
-    const radiusPx = portrait ? Math.min(w * 0.43, h * 0.235) : Math.min(h * 0.39, w * 0.3);
+    // Portrait: on a short screen the record gives way so the words and
+    // controls under it (--below, style.css) stay on screen.
+    const top = Math.max(74, h * 0.085);
+    const below = parseFloat(getComputedStyle(document.body).getPropertyValue('--below')) || 0;
+    const radiusPx = portrait
+      ? Math.max(80, Math.min(w * 0.43, h * 0.235, (h - top - below) / 2))
+      : Math.min(h * 0.39, w * 0.3);
     const cx = w * 0.5;
-    const cy = portrait ? radiusPx + Math.max(74, h * 0.085) : h * 0.5;
+    const cy = portrait ? radiusPx + top : h * 0.5;
     const cam = this.camera;
     cam.left = -w / 2 / radiusPx;
     cam.right = w / 2 / radiusPx;
@@ -781,7 +787,7 @@ export class Record {
         if (d < -Math.PI) d += TAU;
         if (this.mode === 'playing') {
           // A hand on a playing record lifts the needle; small slips do not.
-          drag.slip += Math.abs(d);
+          drag.slip = Math.max(drag.slip, Math.abs(d)); // from where the finger landed
           if (drag.slip < 0.03) return;
           this.mode = 'held';
           this.playIndex = -1;
