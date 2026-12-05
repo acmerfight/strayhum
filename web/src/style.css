@@ -1302,7 +1302,8 @@ body.still .live {
 }
 
 /* Landscape phones: the opening words sit above the credits, which keep to
-   one line. */
+   one line. The Index reaches down to the credits here, so they step away
+   while it is open, as the words do under the portrait drawer. */
 @media (min-aspect-ratio: 29/20) and (max-height: 500px) {
   body:not(.playing) .stage {
     bottom: calc(64px + env(safe-area-inset-bottom));
@@ -1310,6 +1311,21 @@ body.still .live {
 
   .foot .long {
     display: none;
+  }
+
+  .foot {
+    transition: opacity 0.3s var(--ease), visibility 0.3s;
+  }
+
+  body.index-open .foot {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .foot {
+      transition: none;
+    }
   }
 }
 
