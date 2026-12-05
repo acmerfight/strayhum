@@ -1,5 +1,5 @@
 {
-  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; coords (lat, lon) and label place a station in a town too small for the city list; url replaces its address; name replaces its name; hls: true lets its HLS stream on the record (played by hls.js outside Safari). Each entry says where the facts come from. Streams of entries hand-picked on 2026-12-05 were played in a browser before they went in. For broadcasters missing from the directory, a stable UUIDv5 uses the broadcaster URL and the URL namespace. direct_check records the UTC audio check and decoded codec. countrycode supplies the verified territory.",
+  "_about": "Facts about Radio Browser stations supplied by hand, where the directory lacks them. Keyed by stationuuid. tags are added to the station's own; city replaces its stated place; coords (lat, lon) and label place a station in a town too small for the city list; url replaces its address; name replaces its name; hls: true lets its HLS stream on the record (played by hls.js outside Safari). Each entry says where the facts come from. Streams of entries hand-picked on 2026-12-05 were played in a browser before they went in. For broadcasters missing from the directory, a stable UUIDv5 uses the broadcaster URL and the URL namespace. direct_check records the UTC audio check and decoded codec. countrycode supplies the verified territory. A genre sets the verified primary display category when pooled directory tags are misleading.",
   "d04217b3-11be-4f7e-b6d7-8e238ca27efa": {
     "station": "Mazaj FM",
     "tags": [
@@ -1783,5 +1783,25 @@
       "codec": "MP3"
     },
     "countrycode": "GN"
+  },
+  "995d2b4f-bf51-45df-89bf-9a50be55f3d5": {
+    "station": "CMBF – Radio Musical Nacional",
+    "url": "https://icecast.teveo.cu/Nbtz7HT3",
+    "source": "Radio Cubana links to this Teveo player for CMBF. Its player loads the named Radio Musical Nacional mount directly: https://teveo.cu/live/audio/z25YE9fxVrYjtTHF/embed?auto=true"
+  },
+  "34edbcea-ce81-4e39-81ab-71e74745d544": {
+    "station": "Radio Swiss Classic",
+    "url": "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128",
+    "source": "The broadcaster publishes this HTTPS MP3 address for its German classical service: https://www.radioswissclassic.ch/de/empfang/internet"
+  },
+  "7122f761-9a93-48be-834c-a3c718bb54f5": {
+    "station": "Singapore Chinese POP YES FM 933",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/YES933AAC.aac",
+    "source": "Mediacorp’s YES 933 page publishes the YES933AAC feed for its Mandarin pop station: https://data.melisten.sg/radio/yes-933"
+  },
+  "51247a1f-6e65-4663-bfc6-af0efbdea129": {
+    "station": "UC Radio Beethoven",
+    "genre": "classical",
+    "source": "The broadcaster identifies its service as classical music: https://www.beethovenfm.cl/quienes-somos/"
   }
 }

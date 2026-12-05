@@ -205,20 +205,6 @@
       "why": "One of America's great jazz stations."
     },
     {
-      "id": "09951ddb-6bcf-41b7-90ec-bef14ce2988c",
-      "station": "HORIZONTE 107.9 (CDMX)",
-      "place": "Mexico City",
-      "role": "quiet",
-      "why": "Mexico City's public jazz station."
-    },
-    {
-      "id": "94840993-87f2-4051-b187-d2a07e04882c",
-      "station": "RADIO UNAM (AM): Experiencia Sonora",
-      "place": "Mexico City",
-      "role": "place",
-      "why": "The National University's station, Mexico City."
-    },
-    {
       "id": "727216d6-8d5e-4e4a-83f7-1f5e097439d8",
       "station": "IBERO.2 90.9 (CDMX)",
       "place": "Mexico City",
@@ -287,13 +273,6 @@
       "place": "Rio de Janeiro",
       "role": "quiet",
       "why": "Rio de Janeiro's public classical station."
-    },
-    {
-      "id": "a5f67526-96c9-46b7-a01f-b07f791535b9",
-      "station": "Rádio MEC AM",
-      "place": "Rio de Janeiro",
-      "role": "place",
-      "why": "Brazilian instrumental music and MPB from Rio's public radio."
     },
     {
       "id": "7babd377-ed7c-4a63-9778-47b0fd94983b",

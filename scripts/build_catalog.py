@@ -355,6 +355,8 @@ def apply_facts(stations, path=FACTS_PATH):
             s["countrycode"] = f["countrycode"]
         if f.get("tags"):
             s["tags"] = ",".join([t for t in s["tags"].split(",") if t] + f["tags"])
+        if f.get("genre"):
+            s["_genre"] = f["genre"]
         if f.get("city"):
             s["state"], s["geo_lat"], s["geo_long"] = f["city"], None, None
         if f.get("coords"):
@@ -514,13 +516,13 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, pl
             continue
         seen_url.add(key_url)
         seen_name.add(key_name)
-        tags = s.get("_tags") or []
+        genre = s.get("_genre") or pick_genre(s.get("_tags") or [])
         why[evidence] += 1
         if placed:
             # Placed from the station's stated city or region: show only that.
             prec = "c" if placed["kind"] == "city" else "r"
             rows.append([s["stationuuid"], name, placed["label"], s["countrycode"], round(placed["lat"], 3),
-                         round(placed["lon"], 3), placed["tz"], pick_genre(tags), url, s["bitrate"] or 0, prec, True])
+                         round(placed["lon"], 3), placed["tz"], genre, url, s["bitrate"] or 0, prec, True])
             continue
         lat, lon = coords
         cands = by_cc.get(s["countrycode"]) or []
@@ -538,7 +540,7 @@ def main(stations_path, select_py, out_path, admin1_path, headers_jsonl=None, pl
             anchored = any(dist[c["geonameid"]] <= 8 and c["population"] >= 50000 for c in cands)
         city = s.get("_label") or city
         rows.append([s["stationuuid"], name, city, s["countrycode"], round(lat, 3), round(lon, 3),
-                     tz, pick_genre(tags), url, s["bitrate"] or 0, "p", anchored])
+                     tz, genre, url, s["bitrate"] or 0, "p", anchored])
 
     rows = thin_clusters(rows)
     fields = ["id", "name", "city", "cc", "lat", "lon", "tz", "genre", "url", "kbps", "prec"]
