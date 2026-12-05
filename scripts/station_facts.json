@@ -1021,5 +1021,270 @@
       "classical"
     ],
     "source": "https://will.illinois.edu/ (WILL Classical 90.9 FM, classical and jazz schedule)"
+  },
+  "e593ce86-310b-4bf7-9b03-5ef76899cfbc": {
+    "station": "Vibz FM",
+    "name": "Vibz FM 92.9",
+    "city": "Saint John’s",
+    "tags": [
+      "reggae"
+    ],
+    "url": "https://testvibz-silcomwireless.radioca.st/stream.mp3",
+    "source": "https://vibzfm.live/contact (St. John’s studio; soca, reggae and dancehall)."
+  },
+  "77c74fc0-db97-4cef-a117-c7353bbc7b11": {
+    "station": "Kristal FM",
+    "name": "KRISTALfm",
+    "city": "Bandar Seri Begawan",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://play.thestreamtech.com:7038/",
+    "source": "https://kristal.media/get-featured/ and https://kristal.media/contact-us/ (Brunei music rotation and Bandar Seri Begawan studio)."
+  },
+  "70a43176-1c16-4fef-bc52-9c43d1857bf8": {
+    "station": "Qabayan Radio 94.3 FM (FLAC)",
+    "name": "Qabayan Radio 94.3 FM",
+    "city": "Doha",
+    "tags": [
+      "opm"
+    ],
+    "url": "https://c2.radioboss.fm:8478/live",
+    "source": "https://www.qabayanfm.com/blank (Filipino music format); https://www.qabayanfm.com/ (Doha office)."
+  },
+  "7e3e786a-fd83-48cb-b10f-dec8ffed31a5": {
+    "station": "Radio Olive 106.3 FM",
+    "name": "Radio Olive 106.3 FM",
+    "city": "Doha",
+    "tags": [
+      "bollywood"
+    ],
+    "url": "https://osrnstream.olivesuno.com/olive1063.mp3",
+    "source": "https://olive.qa/ and https://olive.qa/contact/ (Hindi music and DJ schedule; Doha)."
+  },
+  "bd06bffb-7cd9-4d12-9100-e9471b67f25a": {
+    "station": "Radio San Marino Classic",
+    "name": "Radio San Marino Classic",
+    "city": "San Marino",
+    "tags": [
+      "oldies"
+    ],
+    "url": "https://d18ufyp3q60j7u.cloudfront.net/radio-ch01/radio-ch02/playlist.m3u8",
+    "source": "https://www.sanmarinortv.sm/assets/pagesContent/advertising/brochure_2023.pdf (60s–80s music format); https://www.comunitaitalofona.org/chi-siamo/san-marino-rtv/ (San Marino).",
+    "hls": true,
+    "coords": [
+      43.93667,
+      12.44639
+    ],
+    "label": "San Marino"
+  },
+  "0b3b3d2e-da13-43ca-9063-880174892737": {
+    "station": "EnergyFM",
+    "name": "Energy FM – Isle of Man",
+    "city": "Douglas",
+    "tags": [
+      "hits"
+    ],
+    "url": "https://ukwesta.streaming.broadcast.radio/energyfm",
+    "source": "https://www.energyfm.net/ and https://www.energyfm.net/cms/page_99925.shtml (music programming and Douglas contact)."
+  },
+  "fd3cd8c1-d551-46da-8b09-e02060028ea8": {
+    "station": "3FM (128Kbps MP3)",
+    "name": "3FM Isle of Man",
+    "city": "Braddan",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://stream.rcs.revma.com/0kv9v43t87zuv",
+    "source": "https://www.three.fm/music/ and https://www.three.fm/about/ (playlist; Cooil Road, Braddan). Map point represents the Cooil locality.",
+    "coords": [
+      54.154,
+      -4.54
+    ],
+    "label": "Braddan"
+  },
+  "9a7b2ebb-4ad4-4e2f-a096-30a72d71ad31": {
+    "station": "Vibes Radio",
+    "name": "Vibes Radio Dominica",
+    "city": "Roseau",
+    "tags": [
+      "reggae"
+    ],
+    "url": "https://vibesradio.dm/stream",
+    "source": "https://vibesradio.dm/ (station player); https://www.dom767.com/dompages/vibes-radio-93-9/ (music format and Roseau address).",
+    "coords": [
+      15.30174,
+      -61.38808
+    ],
+    "label": "Roseau"
+  },
+  "0314dcbc-da16-4ca2-90d4-15a2cd761ba8": {
+    "station": "Mega Hit FM",
+    "name": "Mega Hit FM",
+    "city": "Kralendijk",
+    "tags": [
+      "top 40"
+    ],
+    "url": "https://megahitfm.krioyohosting.com:1012/stream",
+    "source": "https://www.megahitfm.com/ (hit chart, country and rock shows, and Kralendijk studio).",
+    "coords": [
+      12.15,
+      -68.26667
+    ],
+    "label": "Kralendijk"
+  },
+  "5682c16a-581c-442b-a13e-849c9f926263": {
+    "station": "FM Belowground",
+    "name": "FM BELOWGROUND",
+    "city": "Hong Kong",
+    "tags": [
+      "electronic"
+    ],
+    "url": "https://listen.belowground.fm/radio/8000/radio.mp3",
+    "source": "https://belowground.fm/shows/ (Hong Kong DJ sets and electronic music programmes)."
+  },
+  "ff98b8d3-f26a-4801-8c02-6759c15f0003": {
+    "station": "RTHK Radio 4",
+    "name": "香港電台第四台 RTHK Radio 4",
+    "city": "Hong Kong",
+    "tags": [
+      "classical"
+    ],
+    "url": "https://stm.rthk.hk/radio4",
+    "source": "https://www.rthk.hk/radio/radio4 (Hong Kong classical music schedule).",
+    "hls": true
+  },
+  "50d40505-0930-4068-b96a-4cf5cf0444bc": {
+    "station": "Bahamianor Nuttin 92.5 FM",
+    "name": "Bahamian or Nuttin 92.5 FM",
+    "city": "Nassau",
+    "tags": [
+      "junkanoo",
+      "music"
+    ],
+    "url": "https://s2.reliastream.com/proxy/rumcayme?mp=/stream",
+    "source": "https://bahamianornuttin.com/ (Bahamian rake-and-scrape and Junkanoo); directory coordinates in Nassau."
+  },
+  "b06e68ea-8a7f-44bd-b66d-7783b4252958": {
+    "station": "Flaix FM Andorra",
+    "name": "Flaix FM Andorra",
+    "city": "Andorra la Vella",
+    "tags": [
+      "dance"
+    ],
+    "url": "https://streaming.giraweb.com/8020/stream",
+    "source": "https://flaix.ad/ca/ and https://flaixandorra.com/ca/contacta-ns/ (music channels, frequencies and Andorra la Vella address)."
+  },
+  "0a1db9e4-ced2-41b2-8cf0-492261189bad": {
+    "station": "Flaixbac Andorra",
+    "name": "Flaixbac Andorra",
+    "city": "Andorra la Vella",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://streaming.giraweb.com/8010/stream",
+    "source": "https://flaix.ad/ca/ and https://flaixandorra.com/ca/contacta-ns/ (separate Flaixbac channel and Andorra la Vella address)."
+  },
+  "b7b12be9-bf46-46d8-bcfc-234872f1c79c": {
+    "station": "Hott FM",
+    "name": "HOTT 107.5 FM",
+    "city": "Hamilton",
+    "tags": [
+      "hip-hop"
+    ],
+    "url": "https://iic.streamguys1.com/HOTT",
+    "source": "https://hott1075bermuda.com/submit-your-music/ (music rotation); Inter-Island Communications, Hamilton, Bermuda.",
+    "coords": [
+      32.2949,
+      -64.78303
+    ],
+    "label": "Hamilton"
+  },
+  "dc21ad68-27c9-4a77-9dd2-561c136366c8": {
+    "station": "Magic 102.7 FM",
+    "name": "Magic 102.7 FM Bermuda",
+    "city": "Hamilton",
+    "tags": [
+      "oldies"
+    ],
+    "url": "https://iic.streamguys1.com/MAGIC",
+    "source": "https://magic1027bermuda.com/about-us/ (Hamilton; adult contemporary and old-school classics).",
+    "coords": [
+      32.2949,
+      -64.78303
+    ],
+    "label": "Hamilton"
+  },
+  "5b1eff00-d967-4bfd-aa72-bf4b201068f9": {
+    "station": "Power 95 FM",
+    "name": "Power 95 FM Grenada",
+    "city": "Saint George’s",
+    "tags": [
+      "soca",
+      "music"
+    ],
+    "url": "https://stream.zeno.fm/1d022fxdvreuv",
+    "source": "https://www.power95fm.com/about.html and https://gd.linkedin.com/company/wheremusiclives (Grenadian and Caribbean urban music; St. George’s).",
+    "coords": [
+      12.05288,
+      -61.75226
+    ],
+    "label": "Saint George’s"
+  },
+  "98c19a49-660e-4508-9f44-73fabc11f189": {
+    "station": "Beach Bar Radio",
+    "name": "Beach Bar Radio",
+    "city": "Cruz Bay",
+    "tags": [
+      "music"
+    ],
+    "url": "https://streaming.radio.co/s23d2a636c/listen",
+    "source": "https://beachbarstjohn.com/radio/ (the Beach Bar’s music stream in Cruz Bay, St. John).",
+    "coords": [
+      18.33134,
+      -64.79375
+    ],
+    "label": "Cruz Bay"
+  },
+  "63b06607-97d8-487e-975b-82ef2fe0bb0b": {
+    "station": "Z99 Grand Cayman",
+    "name": "Z99 Grand Cayman",
+    "city": "George Town",
+    "tags": [
+      "top 40"
+    ],
+    "url": "https://z99-hurleysmedia.radioca.st/stream",
+    "source": "https://www.compassmedia.ky/wp-content/uploads/2025/05/FINAL-Radio-rate-sheet-2024-v10-2.pdf and https://www.compassmedia.ky/contact/ (Top 40; George Town)."
+  },
+  "be8f2bad-ecf7-420f-af22-7fba6aa57662": {
+    "station": "Island FM - The Rhythm Of Cayman",
+    "name": "Island FM 98.9",
+    "city": "George Town",
+    "tags": [
+      "reggae"
+    ],
+    "url": "https://iriefm-hurleysmedia.radioca.st/stream",
+    "source": "https://www.compassmedia.ky/wp-content/uploads/2025/05/FINAL-Radio-rate-sheet-2024-v10-2.pdf and https://www.compassmedia.ky/contact/ (soca, reggae and calypso; George Town)."
+  },
+  "293e8cc2-69b5-4dd4-9af1-a5e0a929292f": {
+    "station": "Big Fish 95.5FM",
+    "name": "Big Fish 95.5 FM",
+    "city": "George Town",
+    "tags": [
+      "contemporary christian music"
+    ],
+    "url": "https://ice41.securenetsystems.net/BIGFISH",
+    "source": "https://bigfish955.ky/ and https://bigfish955.ky/contact-us/ (faith-based music; George Town map)."
+  },
+  "18d9b902-3d2b-442a-8287-752fa3923340": {
+    "station": "SBC Paradise FM - Seychelles Best Mix",
+    "name": "SBC Paradise FM",
+    "city": "Victoria",
+    "tags": [
+      "music"
+    ],
+    "url": "https://streaming.fabrik.fm/paradise-fm/echocast/audio/index.m3u8",
+    "source": "https://www.sbc.sc/about-us/ (youth music station); https://statehouse.gov.sc/news/6400/president-ramkalawan-presides-over-official-handover-of-new-sbc-headquarters (Union Vale, Greater Victoria).",
+    "hls": true
   }
 }
