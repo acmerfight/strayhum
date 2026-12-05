@@ -219,5 +219,102 @@
     "station": "Radio Paradise Main Mix (EU) 128k MP3",
     "name": "Radio Paradise",
     "source": "hand-picked 2026-12-05: Radio Paradise's main mix; the entry's name describes the stream, not the station"
+  },
+  "f040eba8-1cef-45e7-a20d-8134bb5ea7e8": {
+    "station": "Mutant Radio",
+    "tags": [
+      "music"
+    ],
+    "city": "Tbilisi",
+    "source": "https://www.mutantradio.net/about"
+  },
+  "a393b4b5-4964-4d81-bdff-9b3bc9f23081": {
+    "station": "Paradise FM 103.1 Curacao",
+    "tags": [
+      "pop"
+    ],
+    "name": "Paradise FM Curaçao",
+    "city": "Willemstad",
+    "url": "https://stream.paradisefm.cw/ParadiseFM",
+    "source": "https://paradisefm.cw/luisteren/ and https://915.cw/contact-us/"
+  },
+  "09e12efd-f96c-4f70-a407-64be9eca4747": {
+    "station": "HITradio 915 Curacao",
+    "tags": [
+      "pop"
+    ],
+    "name": "915 Curaçao",
+    "city": "Willemstad",
+    "url": "https://stream.paradisefm.cw/HITradio915",
+    "source": "https://915.cw/contact-us/ (shared studios with Paradise FM)"
+  },
+  "2bdf5d11-cf73-4595-a891-f6093f52ffd8": {
+    "station": "Chérie FM",
+    "tags": [
+      "pop",
+      "rock"
+    ],
+    "name": "Chérie FM Guyane",
+    "city": "Cayenne",
+    "url": "https://cheriefmguyane.ice.infomaniak.ch/cheriefmguyane-64.aac",
+    "source": "https://www.cheriefmguyane.fr/ (Cayenne); the HTTPS stream identifies itself as CHERIE FM GUYANE"
+  },
+  "c800eacd-c6e4-46f6-860e-71e975200882": {
+    "station": "Nostalgie",
+    "tags": [
+      "oldies"
+    ],
+    "name": "Nostalgie Guyane",
+    "url": "https://go.2stream.net/nostalgieguy",
+    "source": "https://www.nostalgiedom.fr/ (Guyane player); the stream identifies itself as NOSTALGIE GUYANE, Classic Hits"
+  },
+  "e5a15731-33f9-4e6f-ac18-8c31dbe9d9fa": {
+    "station": "Slam 101.1",
+    "tags": [
+      "rap",
+      "hip-hop"
+    ],
+    "name": "Slam 101.1 FM",
+    "label": "Haggatt Hall",
+    "url": "https://usa19.fastcast4u.com:4420/;stream",
+    "source": "https://www.slam101fm.com/ (on-air player and Haggatt Hall studio); coordinates from the matching Radio Browser entry 7a0615f7-b493-4408-af6c-9c86475e19a3",
+    "coords": [
+      13.106126,
+      -59.576497
+    ]
+  },
+  "bfed685c-4101-45e3-b556-c4679e9ecd2f": {
+    "station": "Y103.3 FM",
+    "tags": [
+      "pop",
+      "reggae"
+    ],
+    "label": "Haggatt Hall",
+    "url": "https://usa19.fastcast4u.com:4340/stream",
+    "source": "https://www.y103fm.com/ (the player uses port 4340 on usa19; TLS works there)"
+  },
+  "1c07a1b8-b380-4403-a985-53948874b763": {
+    "station": "Tiare FM",
+    "tags": [
+      "music"
+    ],
+    "city": "Papeete",
+    "source": "https://www.tiarefm.pf/ (local Tahitian music); Radio 1 / Tiare FM contest rules identify the studio as Fare Ute, Papeete"
+  },
+  "b1860078-c432-4c82-843e-943fddd98b65": {
+    "station": "Radio Navtarang",
+    "tags": [
+      "bollywood"
+    ],
+    "city": "Suva",
+    "source": "https://navtarang.com.fj/members/ and https://cfl.com.fj/ (Fiji broadcaster and its studios)"
+  },
+  "89127635-0608-4fdd-9629-fec7b42586ec": {
+    "station": "Radio Helix 104.4 FM",
+    "tags": [
+      "pop"
+    ],
+    "city": "Prizren",
+    "source": "https://radiohelix.com/ (player); Radio Browser places the station in Prizren"
   }
 }
