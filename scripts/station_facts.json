@@ -1286,5 +1286,151 @@
     "url": "https://streaming.fabrik.fm/paradise-fm/echocast/audio/index.m3u8",
     "source": "https://www.sbc.sc/about-us/ (youth music station); https://statehouse.gov.sc/news/6400/president-ramkalawan-presides-over-official-handover-of-new-sbc-headquarters (Union Vale, Greater Victoria).",
     "hls": true
+  },
+  "dbffe503-a05b-407c-bffd-c0b394c80f7d": {
+    "station": "Choice FM 93.3",
+    "name": "Choice FM 93.3",
+    "city": "Freetown",
+    "tags": [
+      "music"
+    ],
+    "url": "https://stream.zeno.fm/ct0gvk9149puv",
+    "source": "https://choicefmfreetown.weebly.com/radio-team.html (half-hour music blocks with brief updates); https://natca.gov.sl/wp-content/uploads/2026/03/Broadcasting-Statistics.docx.pdf (Freetown frequency)."
+  },
+  "fec3a9b2-e7c5-4c88-a436-01d5df464952": {
+    "station": "Klass FM 92.9",
+    "name": "Klass FM 92.9",
+    "city": "The Valley",
+    "tags": [
+      "reggae"
+    ],
+    "url": "https://klassfm929.radioca.st/stream",
+    "source": "https://klass929.com/ (Caribbean Flavor station and live player); https://www.caribezyne.com/listing/klass-fm/ (The Valley; dancehall, reggae and oldies format).",
+    "coords": [
+      18.21704,
+      -63.05783
+    ],
+    "label": "The Valley"
+  },
+  "91ee4dd4-3b2a-4b30-b442-c9f4a7217f55": {
+    "station": "Christmas Island Community Radio",
+    "name": "6RCI Christmas Island Community Radio",
+    "city": "Drumsite",
+    "tags": [
+      "music"
+    ],
+    "url": "https://streams.radio.co/s254f35e58/listen",
+    "source": "https://www.6rci.net/ (station schedule and continuous music library outside live shows); https://christmasisland.squarespace.com/radio (Nursery Road); https://www.ga.gov.au/image_cache/GA5673.pdf (Nursery locality in Drumsite, approximate map point).",
+    "coords": [
+      -10.43244,
+      105.66949
+    ],
+    "label": "Drumsite"
+  },
+  "b478e94e-6500-42b0-8995-ad7c430e891f": {
+    "station": "Радио \"Тироз\"",
+    "name": "Радио Тироз (Radio Tiroz)",
+    "city": "Khujand",
+    "tags": [
+      "music"
+    ],
+    "url": "https://eu1.fastcast4u.com/proxy/khusrav/stream",
+    "source": "https://tiroz.tj/o-nas/ (Khujand; station describes its format as music and entertainment)."
+  },
+  "a9f842e9-b9aa-4e1b-a7f3-57a287314e21": {
+    "station": "Radio Gibraltar Plus 100.5",
+    "name": "Radio Gibraltar Plus 100.5",
+    "city": "Gibraltar",
+    "tags": [
+      "easy listening"
+    ],
+    "url": "https://s2.myradiostream.com/32910/listen.mp3",
+    "source": "https://www.gbc.gi/news/gbc-announces-new-and-stronger-tv-and-radio-schedule (Gibraltar smooth music service on 100.5 FM; daily ballads and classics).",
+    "coords": [
+      36.14474,
+      -5.35257
+    ],
+    "label": "Gibraltar"
+  },
+  "b7f2d67d-36b8-4fac-ae4e-5e0bf71b0e87": {
+    "station": "Glam Radio",
+    "name": "Glam Radio",
+    "city": "Pristina",
+    "tags": [
+      "hits"
+    ],
+    "url": "https://stream.glamradio.fm:8443/glamradio",
+    "source": "https://glamradio.fm/ (Prishtina station; Albanian Music, Glam Gold, chart shows and daily music programming)."
+  },
+  "c287d828-7656-4486-9ce2-a31dd68a5110": {
+    "station": "Nau FM",
+    "name": "Nau FM",
+    "city": "Port Moresby",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://stream.rcs.revma.com/ae7zr39kmbpwv",
+    "source": "https://naufm.net/ (PNG youth music format and music survey); https://naufm.net/contacts/ (Port Moresby)."
+  },
+  "6b687628-4aea-47ac-a5e6-1104e92f9791": {
+    "station": "არ დაიდარდო (Ar Daidardo)",
+    "name": "არ დაიდარდო (Ar Daidardo)",
+    "city": "Tbilisi",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tv.cdn.xsg.ge/cld9-0386/ardaidardo/tracks-a1/mono.m3u8",
+    "source": "https://fortuna.ge/ar-daidardo/ (Georgian music service, artist shows and songs); https://yp.com.ge/en/organizations/org-67907-en (Tbilisi station address).",
+    "hls": true
+  },
+  "274c00f6-c79b-4730-9ed9-d23f1739e8ed": {
+    "station": "Babylon FM",
+    "name": "Babylon FM",
+    "city": "Erbil",
+    "tags": [
+      "pop"
+    ],
+    "url": "https://eu7.fastcast4u.com/proxy/babylonarabia?mp=%2F1",
+    "source": "https://babylonfm.net/ (99.3 FM Erbil; music rotation, playlists and music shows)."
+  },
+  "8d542c3e-a374-41a0-8daf-b7eb342fba53": {
+    "station": "Radio O'zbegim Taronasi",
+    "name": "O'zbegim Taronasi FM 101.0",
+    "city": "Tashkent",
+    "tags": [
+      "top 40"
+    ],
+    "url": "https://fm101.uz:9943/fm101_low.aac",
+    "source": "https://fm101.uz/category/rubriki/ (Top 20 and daily music shows); https://fm101.uz/contact-us/ (Tashkent)."
+  },
+  "0b6caf55-392b-470e-84fd-db518a9cadc1": {
+    "station": "Mosaique FM DJ",
+    "name": "Mosaïque FM DJ",
+    "city": "Tunis",
+    "tags": [
+      "electronic"
+    ],
+    "url": "https://radio.mosaiquefm.net/mosadj",
+    "source": "https://www.mosaiquefm.net/ (dedicated DJ web radio; stream identifies as ELECTRO); https://content.mosaiquefm.net/uploads/FCK_files/files/MOSAIQUE_FM_TARIFS_Rentrre_2023-VF.pdf (Tunis studio)."
+  },
+  "2ca459a9-367a-4184-a14b-9a0f67f7ad5c": {
+    "station": "Mosaique FM Gold",
+    "name": "Mosaïque FM Gold",
+    "city": "Tunis",
+    "tags": [
+      "oldies"
+    ],
+    "url": "https://radio.mosaiquefm.net/mosagold",
+    "source": "https://www.mosaiquefm.net/player/2/gold (Gold channel); https://content.mosaiquefm.net/uploads/FCK_files/files/MOSAIQUE_FM_TARIFS_Rentrre_2023-VF.pdf (Tunis studio)."
+  },
+  "064734c4-5ca8-4b17-b1ad-587e1c2896d6": {
+    "station": "Mosaique FM Tarab",
+    "name": "Mosaïque FM Tarab",
+    "city": "Tunis",
+    "tags": [
+      "music"
+    ],
+    "url": "https://radio.mosaiquefm.net/mosatarab",
+    "source": "https://www.mosaiquefm.net/fr/player/1/tarab (dedicated Arabic tarab music channel); https://content.mosaiquefm.net/uploads/FCK_files/files/MOSAIQUE_FM_TARIFS_Rentrre_2023-VF.pdf (Tunis studio)."
   }
 }
