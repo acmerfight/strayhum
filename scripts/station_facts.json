@@ -316,5 +316,718 @@
     ],
     "city": "Prizren",
     "source": "https://radiohelix.com/ (player); Radio Browser places the station in Prizren"
+  },
+  "e21f6651-f2e0-4fe6-8e45-2cf63b7e5c96": {
+    "station": "90.7 Magic FM",
+    "url": "https://listen.rba.co.rw:8085/mgcfm",
+    "city": "Kigali",
+    "tags": [
+      "pop"
+    ],
+    "source": "https://rbanew.prod.risa.rw/ (RBA describes Magic FM as contemporary music and entertainment); https://listen.rba.co.rw/radios/radiomagic.html"
+  },
+  "963482a3-0601-11e8-ae97-52543be04c81": {
+    "station": "Caribbean KISS FM 105.5 Castries",
+    "url": "https://auds2.intacs.com/caribbeankissfm",
+    "source": "Radio Browser listing and stream identification: no name"
+  },
+  "18ece015-83f6-4caa-958c-adfb30b53e58": {
+    "station": "台中古典音樂台",
+    "url": "https://onair.family977.com.tw:8977/live.mp3",
+    "name": "台中古典音樂台 FM 97.7",
+    "city": "Taichung",
+    "tags": [
+      "classical"
+    ],
+    "source": "https://www.family977.com.tw/ (Classical FM 97.7, Taichung)"
+  },
+  "961a98e2-0601-11e8-ae97-52543be04c81": {
+    "station": "Gull Bylgjan 90.9 Reykjavik",
+    "url": "https://live.visir.is/hls-radio/gullbylgjan/playlist.m3u8",
+    "name": "Gull Bylgjan",
+    "city": "Reykjavík",
+    "hls": true,
+    "source": "https://vefutvarp.visir.is/ (Gull Bylgjan player)"
+  },
+  "961e9e40-0601-11e8-ae97-52543be04c81": {
+    "station": "Visir \"FM957\" 95.7 Reykjavik",
+    "url": "https://live.visir.is/hls-radio/fm957/playlist.m3u8",
+    "name": "FM957",
+    "city": "Reykjavík",
+    "hls": true,
+    "source": "https://vefutvarp.visir.is/ (FM957 player); directory places the station in Reykjavík"
+  },
+  "22b8cc20-107c-478f-9684-ad19266635f9": {
+    "station": "Radio Clasica",
+    "url": "https://streaming.mundoclasicaupa.com/radioclasica",
+    "name": "Radio Clásica 103.3 FM",
+    "tags": [
+      "classical"
+    ],
+    "source": "Radio Browser listing and stream identification: Radio Clasica - 103.3 FM - El Salvador Classical"
+  },
+  "963501d6-0601-11e8-ae97-52543be04c81": {
+    "station": "Exa FM 91.3 El Salvador",
+    "url": "https://exa.watahosting.com/radio/8028/radio.mp3;",
+    "source": "Radio Browser listing and stream identification: EXA FM 91.3 Various"
+  },
+  "963543e3-0601-11e8-ae97-52543be04c81": {
+    "station": "FM Globo 93.3",
+    "url": "https://globo.watahosting.com/radio/8026/radio.mp3;",
+    "source": "Radio Browser listing and stream identification: FM Globo 93.3 Con Tus Recuerdos En Español"
+  },
+  "9635458f-0601-11e8-ae97-52543be04c81": {
+    "station": "YXY 105.7",
+    "url": "https://yxy.watahosting.com/radio/8020/radio.mp3;",
+    "source": "Radio Browser listing and stream identification: YXY 105.7 FM Misc"
+  },
+  "96354704-0601-11e8-ae97-52543be04c81": {
+    "station": "92.5 Club",
+    "url": "https://club.watahosting.com/radio/8030/radio.mp3;",
+    "source": "Radio Browser listing and stream identification: 925 Club Various"
+  },
+  "9635484e-0601-11e8-ae97-52543be04c81": {
+    "station": "Scan 96.1",
+    "url": "https://scan.watahosting.com/radio/8022/radio.mp3;",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: SCAN 96.1 Misc"
+  },
+  "07450589-fad3-485d-8a49-294ff3038bef": {
+    "station": "Hit Radio Center (Ljubljana - 102.4MHz)",
+    "url": "https://stream.nextmedia.si/proxy/center4?mp=/center?oid=hrcweb",
+    "name": "Hitradio Center",
+    "tags": [
+      "top 40"
+    ],
+    "source": "Radio Browser listing and stream identification: HITRADIO CENTER - Prvi v Sloveniji za hite AAC TOP 40"
+  },
+  "1c2591b7-7f69-4144-a366-8e4c87f947a1": {
+    "station": "Radio Helax",
+    "url": "https://ice.abradio.cz/helax128.mp3?type=.mp3/;stream.mp3",
+    "city": "Ostrava",
+    "tags": [
+      "dance"
+    ],
+    "source": "https://www.apsv.cz/ (Ostrava)"
+  },
+  "e45ddf1d-963b-4e32-94d9-a3f1ed9cbc00": {
+    "station": "Hit FM Plus",
+    "url": "https://ice.abradio.cz/fmplus64.aac",
+    "city": "Plzeň",
+    "source": "https://hitradiofmplus.cz/kontakty (Plzeň)"
+  },
+  "9618db81-0601-11e8-ae97-52543be04c81": {
+    "station": "TDI Radio",
+    "url": "https://streaming.tdiradio.com/tdiradio",
+    "source": "Radio Browser listing and stream identification: TDI Radio Hot AC"
+  },
+  "f2bbf247-35d2-4ae1-86ad-62093720af45": {
+    "station": "Hit FM Radio",
+    "url": "https://streaming.hitfm.rs/hit",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: HIT Radio pop domestic"
+  },
+  "2067334b-59e7-11e8-b0ce-52543be04c81": {
+    "station": "Radio BollyFm",
+    "url": "https://stream.zeno.fm/zu59ykebs2zuv",
+    "tags": [
+      "bollywood"
+    ],
+    "source": "Radio Browser listing and stream identification: radioBollyFM"
+  },
+  "80a0aae5-c299-4b1a-be6c-6c1d21ffe596": {
+    "station": "Lustīgs Radio",
+    "url": "https://stream.lustigsradio.lv/live",
+    "source": "Radio Browser listing and stream identification: LustīgsRadio Country"
+  },
+  "2b33fcdc-8eba-4a2d-9e93-59050bd80bb2": {
+    "station": "Ceol FM",
+    "url": "https://ceol.fm/live",
+    "tags": [
+      "folk"
+    ],
+    "source": "Radio Browser listing and stream identification: Back to Back Irish traditional and folk music Folk"
+  },
+  "3d3d6806-34c0-48e0-bb3f-d29f30392e55": {
+    "station": "Love Radio Laoag",
+    "url": "https://loveradiolaoag.radioca.st/stream",
+    "city": "Laoag",
+    "tags": [
+      "top 40"
+    ],
+    "source": "Radio Browser listing and stream identification: LOVE RADIO LAOAG Emo"
+  },
+  "e979d691-d79d-4be7-812d-43f0eab6d883": {
+    "station": "Radio Ppeople FM – House Music",
+    "url": "https://ppeople.fm/main",
+    "source": "Radio Browser listing and stream identification: LibreTime! various"
+  },
+  "f3c9f763-791c-4b1e-b4a2-30dc53e46f29": {
+    "station": "Радіоточка",
+    "url": "https://radio.ukr.radio/ur5-mp3",
+    "tags": [
+      "oldies"
+    ],
+    "source": "Radio Browser listing and stream identification: Радіоточка"
+  },
+  "468594ff-048f-46c9-9069-824a31fc1600": {
+    "station": "Radio Viva - Ruse (MP3 192)",
+    "url": "https://stream.radioextra-bg.net/viva",
+    "source": "Radio Browser listing and stream identification: Viva Various"
+  },
+  "c26c7bbd-65fc-4142-930c-14d2aa3c7b6d": {
+    "station": "Radio 1 (Bulgaria)",
+    "url": "https://play.global.audio:80/radio164",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: RADIO 1 Pop Music"
+  },
+  "49b44126-7099-40b6-bd47-cf87b912e42e": {
+    "station": "NWOBHM Radio",
+    "url": "https://stream.zeno.fm/admqxb7de2zuv",
+    "coords": [
+      39.3999,
+      -8.2245
+    ],
+    "tags": [
+      "metal"
+    ],
+    "source": "Radio Browser listing and stream identification: NWOBHM Radio"
+  },
+  "96105626-0601-11e8-ae97-52543be04c81": {
+    "station": "Rádio Marginal",
+    "url": "https://centova.radios.pt/proxy/499?mp=/stream",
+    "source": "Radio Browser listing and stream identification: Radio Marginal Misc"
+  },
+  "9618739f-0601-11e8-ae97-52543be04c81": {
+    "station": "Rádio Nova Era",
+    "url": "https://centova.radio.com.pt/proxy/478?mp=/stream",
+    "source": "Radio Browser listing and stream identification: Rádio Nova Era Rock"
+  },
+  "9618a87b-0601-11e8-ae97-52543be04c81": {
+    "station": "ORBITAL",
+    "url": "https://ec2.yesstreaming.net:3025/stream",
+    "source": "Radio Browser listing and stream identification: Orbital"
+  },
+  "96c533d3-aa63-4de7-bef1-aa3d2b82468b": {
+    "station": "Corazón",
+    "url": "https://24503.live.streamtheworld.com/CORAZON_SC",
+    "coords": [
+      -33.589455335587246,
+      -70.58715820312501
+    ],
+    "tags": [
+      "cumbia"
+    ],
+    "source": "Radio Browser listing and stream identification: CORAZON Cumbia"
+  },
+  "283ff0b4-6fcf-4178-be8c-bded51c0a374": {
+    "station": "Noordzee Gold",
+    "url": "https://stream.noordzee105.be/gold",
+    "city": "Oostende",
+    "source": "Flemish Regulator for Media, private local radio studio register (Oostende)"
+  },
+  "353c442c-dde5-43ab-883b-99b86e29f478": {
+    "station": "KOMILFOO FM",
+    "url": "https://komilfoo.radioca.st/stream",
+    "city": "Aarschot",
+    "tags": [
+      "hits"
+    ],
+    "source": "https://www.komilfoo.be/index.php/contact (Aarschot)"
+  },
+  "49499424-92f5-42f1-97a0-ea0e778c5759": {
+    "station": "Kerstradio Noordzee",
+    "url": "https://stream.noordzee105.be/krn",
+    "city": "Oostende",
+    "source": "Flemish Regulator for Media, private local radio studio register (Oostende)"
+  },
+  "81cb1090-6eca-11ea-b1cf-52543be04c81": {
+    "station": "Goldies Radio",
+    "url": "https://goldiesradio.radioca.st/stream",
+    "source": "Radio Browser listing and stream identification: Goldies Radio Oldies"
+  },
+  "21ba9188-59a9-11ea-be63-52543be04c81": {
+    "station": "RMF Dance",
+    "url": "https://rs201-krk.rmfstream.pl/rmf_dance",
+    "source": "Radio Browser listing and stream identification: RMF DANCE RMF DANCE"
+  },
+  "960f8a9f-0601-11e8-ae97-52543be04c81": {
+    "station": "RMF Smooth Jazz",
+    "url": "https://rs101-krk-cyfronet.rmfstream.pl/rmf_smooth_jazz",
+    "source": "Radio Browser listing and stream identification: RMF SMOOTH JAZZ RMF SMOOTH JAZZ"
+  },
+  "964d43f7-0601-11e8-ae97-52543be04c81": {
+    "station": "RMF 90s Dance",
+    "url": "https://rs203-krk-cyfronet.rmfstream.pl/rmf_90s_dance",
+    "source": "Radio Browser listing and stream identification: RMF 90S DANCE RMF 90S DANCE"
+  },
+  "ac63fe4f-0352-4a86-91af-d0a7fb1fe7f6": {
+    "station": "moje Radio 24",
+    "url": "https://stream.mojeradio24.pl/stream",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: Moje Radio 24"
+  },
+  "042998d4-f329-11e9-a96c-52543be04c81": {
+    "station": "Traxx FM - Lounge",
+    "url": "https://traxx004.ice.infomaniak.ch/traxx004-low.mp3",
+    "source": "Radio Browser listing and channel name and genre tags"
+  },
+  "db900073-0783-11e8-ae97-52543be04c81": {
+    "station": "Nacional Clásica fm 96.7",
+    "url": "https://sa.mp3.icecast.magma.edge-access.net/sc_rad37",
+    "tags": [
+      "classical"
+    ],
+    "source": "Radio Browser listing and stream identification: CLASICA genre"
+  },
+  "6db877fc-2305-4463-aa08-124b6c0b3704": {
+    "station": "Радио Красная Армия Тюмень 104.6 FM",
+    "url": "https://live.rzs.ru/ka.128.mp3",
+    "city": "Tyumen",
+    "tags": [
+      "rock"
+    ],
+    "source": "Radio Browser listing and stream identification: RedArmy live Rock"
+  },
+  "964333c0-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Hit Orsk 103.7 FM",
+    "url": "https://hit.trkeurasia.ru/hit128",
+    "tags": [
+      "hits"
+    ],
+    "source": "Radio Browser listing and stream identification: Hit"
+  },
+  "72a4d2ef-54f5-47b4-9403-881be4731513": {
+    "station": "The Positive Alternative - Gympie (AAC+)",
+    "url": "https://s2.stationplaylist.com:7050/listen.aac",
+    "tags": [
+      "contemporary christian music"
+    ],
+    "source": "Radio Browser listing and stream identification: The Positive Alternative ccm"
+  },
+  "c569c427-f163-11e9-a96c-52543be04c81": {
+    "station": "Pure Hits RETRO",
+    "url": "https://listen10.as.amplifystreaming.com/listen/pure_hits_retro/retro_128.aac",
+    "tags": [
+      "oldies"
+    ],
+    "source": "Radio Browser listing and stream identification: no name"
+  },
+  "4a22989e-debe-45cf-9b2e-bce6659b2c41": {
+    "station": "LOCAFM REMEMBER",
+    "url": "https://s2.we4stream.com/listen/loca_remember/live",
+    "coords": [
+      40.2,
+      -3.7
+    ],
+    "source": "Radio Browser listing and stream identification: Loca REMEMBER Remember"
+  },
+  "7cc630a3-660b-4b79-8380-c2f4d7b6de15": {
+    "station": "La Mega Radio",
+    "url": "https://streaming2.elitecomunicacion.es:8220/stream",
+    "tags": [
+      "dance"
+    ],
+    "source": "Radio Browser listing and stream identification: La Mega Malaga Dance"
+  },
+  "960e4940-0601-11e8-ae97-52543be04c81": {
+    "station": "Ibiza Global Radio",
+    "url": "https://listenssl.ibizaglobalradio.com:8024/ibizaglobalradio.mp3",
+    "source": "Radio Browser listing and stream identification: Ibiza Global Radio MP3 Electronic"
+  },
+  "caaa4c5a-16c8-11e9-a80b-52543be04c81": {
+    "station": "Chocolate FM",
+    "url": "https://streaming2.elitecomunicacion.es:8082/live.mp3",
+    "source": "Radio Browser listing and stream identification: Chocolate FM (192kbps mp3) Pop"
+  },
+  "53e8aac3-d926-4ff7-bcc2-5e3f845ad12d": {
+    "station": "Dancegroove Radio",
+    "url": "https://s13.streamingcloud.online/stream/dancegrooveradio",
+    "source": "Radio Browser listing and stream identification: D A N C E G R O O V E . R A D I O - W E . P L A Y . Y O U R . I M A G I N A T I O N . . . !"
+  },
+  "977a16b8-750a-4587-9cb9-f93ff8f88add": {
+    "station": "Grooveline Radio",
+    "url": "https://radio.grooveline.org/auto",
+    "source": "Radio Browser listing and stream identification: Grooveline — Automix"
+  },
+  "961bb8ba-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Holiday",
+    "url": "https://stream.radioholiday.it/",
+    "source": "Radio Browser listing and stream identification: Radio Holiday - Suedtirol Pop"
+  },
+  "961f659a-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio 80",
+    "url": "https://sphera.fluidstream.eu/radio80.aac?FLID=1&aw_0_req.gdpr=true",
+    "source": "Radio Browser listing and stream identification: Radio 80 80"
+  },
+  "9629351f-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Latina",
+    "url": "https://media.velcom.it:8014/radiolatina",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: RADIO LATINA Pop"
+  },
+  "9629fe4d-0601-11e8-ae97-52543be04c81": {
+    "station": "Lolli Radio Oldies",
+    "url": "https://oldies.lolliradio.net/listen.pls",
+    "source": "Radio Browser listing and stream identification: Lolli Radio Oldies"
+  },
+  "962c7032-0601-11e8-ae97-52543be04c81": {
+    "station": "Italia Dance Music",
+    "url": "https://sr2.inmystream.it:18032/stream2",
+    "source": "Radio Browser listing and stream identification: IDM X dance"
+  },
+  "aa9adeb2-00af-4232-af96-89aeeb0805f5": {
+    "station": "Papoz56",
+    "url": "https://iw3qtf.sytes.net:8043/papofly",
+    "tags": [
+      "electronic"
+    ],
+    "source": "Radio Browser listing and stream identification: Papoz56 web radio Various"
+  },
+  "a1fee2a4-cad2-4d56-9135-2509845519ce": {
+    "station": "InDemand Decades (256Kbps MP3)",
+    "url": "https://icecast.indemandradio.com/1A",
+    "source": "Radio Browser listing and channel name and genre tags"
+  },
+  "5d7ed374-5198-11ea-b877-52543be04c81": {
+    "station": "efr 12 radio",
+    "url": "https://listen.radioking.com/radio/151768/stream/192217",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: EFR12 Radio Eurovision Hits Hits90s Frenchhits Pop Europe"
+  },
+  "961bce7a-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Cagnac",
+    "url": "https://go.2stream.net/cagnac_sd.mp3",
+    "source": "Radio Browser listing and stream identification: Radio Cagnac variete et chansons francaise, accordeon"
+  },
+  "975e0a32-aee2-4aa4-9474-93867cb80f09": {
+    "station": "Métis FM",
+    "url": "https://str0.creacast.com/metisfm.mp3",
+    "city": "Cayenne",
+    "tags": [
+      "music"
+    ],
+    "source": "https://www.metis.fm/ (track history); https://metis.fm/contact (Cayenne)"
+  },
+  "cffba3c2-ad5b-42de-9f7e-b25fead272f7": {
+    "station": "Bula FM",
+    "url": "https://icecast1.sere.plus/Bula",
+    "city": "Suva",
+    "tags": [
+      "music"
+    ],
+    "source": "FBC Annual Report 2023, Commercial Radio (mainly music-based); https://www.fbcnews.com.fj/contact-us/ (Suva)"
+  },
+  "9645e0c7-0601-11e8-ae97-52543be04c81": {
+    "station": "Mousiko Kanali",
+    "url": "https://stream1.mousikokanali.gr/mc?.mp3",
+    "source": "Radio Browser listing and stream identification: Mousiko Kanali 105.1 Various"
+  },
+  "2b7608eb-665e-11e9-af37-52543be04c81": {
+    "station": "CIOK 100.5 \"K-100\" Saint John, NB",
+    "url": "https://mbsradio.leanstream.co/CIOKFM-MP3",
+    "city": "Saint John",
+    "source": "Radio Browser listing and stream identification: various"
+  },
+  "6e0f7a31-ab5b-4622-8156-8f5cc0a76069": {
+    "station": "CJED-FM \"105.1 The River\" Niagara Falls, ON",
+    "url": "https://cjed.streamon.fm/CJED-48k.aac",
+    "city": "Niagara Falls",
+    "tags": [
+      "adult contemporary"
+    ],
+    "source": "https://bci.fm/stations/ (Niagara Falls)"
+  },
+  "9621dda4-0601-11e8-ae97-52543be04c81": {
+    "station": "CIHR 104.7 \"Heart FM\" Woodstock, ON",
+    "url": "https://cihrfm.streamon.fm/CIHRFM-48k.aac",
+    "city": "Woodstock",
+    "source": "https://www.heartfm.ca/advertise/coverage-map/ (Woodstock)"
+  },
+  "96247e47-0601-11e8-ae97-52543be04c81": {
+    "station": "DJFM.ca Toronto, ON",
+    "url": "https://mux.mtl.djfmradio.com/djfm",
+    "city": "Toronto",
+    "source": "Radio Browser listing and stream identification: DJFM Toronto - The Dance Music Powerhouse Dance"
+  },
+  "e906b683-06cf-42bd-b765-55d950af29c0": {
+    "station": "Techno.FM (CA) 192k MP3",
+    "url": "https://stream.techno.fm/radio1-320k.mp3",
+    "coords": [
+      45.504373853603205,
+      -73.56793593245911
+    ],
+    "source": "Radio Browser listing and stream identification: Techno.FM techno"
+  },
+  "c6cbbbdf-6a9c-43fc-8400-c875db67d60c": {
+    "station": "Antena 1 Rio",
+    "url": "https://a1rj.streams.com.br/stream",
+    "tags": [
+      "pop"
+    ],
+    "source": "Radio Browser listing and stream identification: ANTENA 1 POP"
+  },
+  "6ae06700-1446-4ead-867d-524e3f7bdcbe": {
+    "station": "Radio Autómata",
+    "url": "https://giss.tv:667/radio_automata.ogg",
+    "source": "Radio Browser listing and stream identification: radio_automata.ogg"
+  },
+  "3dd70a2c-781a-42e8-a3f5-c1d33da12792": {
+    "station": "Klassikradio - Klassik zum Kochen",
+    "url": "https://stream.klassikradio.de/klassikzumkochen/mp3-192/stream.klassikradio.de/",
+    "tags": [
+      "classical"
+    ],
+    "source": "Radio Browser listing and channel name and genre tags"
+  },
+  "43e6ed80-e22f-4c5a-9a8e-67c6e339c97e": {
+    "station": "Klassikradio Dinner Jazz",
+    "url": "https://stream.klassikradio.de/dinnerjazz/mp3-192/stream.klassikradio.de/",
+    "tags": [
+      "jazz"
+    ],
+    "source": "Radio Browser listing and channel name and genre tags"
+  },
+  "83068b20-0681-46ad-ade4-a810990e7694": {
+    "station": "Radio Regentrude",
+    "url": "https://server36206.streamplus.de/stream.mp3",
+    "source": "Radio Browser listing and stream identification: Radio Regentrude"
+  },
+  "960dc8d6-0601-11e8-ae97-52543be04c81": {
+    "station": "Klassik Radio - Lounge",
+    "url": "https://stream.klassikradio.de/lounge/mp3-128/www.klassikradio.de/",
+    "source": "Radio Browser listing and channel name and genre tags"
+  },
+  "19263bbb-87b5-4812-a302-55aff1b59a8b": {
+    "station": "Radio Sloven'c",
+    "url": "https://stream.zeno.fm/aeqnak2sf5zuv",
+    "tags": [
+      "music"
+    ],
+    "source": "https://radioslovenc.si/ (on-air music format, listener chart and direct player)"
+  },
+  "d2bb4bfe-386e-4797-920c-f25307cc5c63": {
+    "station": "Leipzig Beatzz",
+    "url": "https://play.radioking.io/leipzig-beatz/407257",
+    "tags": [
+      "electronic"
+    ],
+    "source": "Radio Browser listing and stream identification: Leipzig Beatzz"
+  },
+  "26ae5761-26fb-4506-a52f-ee5972778328": {
+    "station": "100 Hip Hop and RNB FM",
+    "url": "https://ice64.securenetsystems.net/LFTM",
+    "tags": [
+      "hip-hop"
+    ],
+    "source": "Radio Browser listing and stream identification: LFTM R&B, Hip Hop, Soul, RNB"
+  },
+  "4c8f9003-39bb-4c49-9759-180ff8169a3a": {
+    "station": "Philly Gold Radio",
+    "url": "https://sp0.wlservices.org/9974/stream",
+    "source": "Radio Browser listing and stream identification: Philly Gold Radio Oldies"
+  },
+  "96465ea1-0601-11e8-ae97-52543be04c81": {
+    "station": "WHUR 96.3 \"Howard University Radio\" Washington, DC",
+    "url": "https://whur.streamon.fm/WHUR-48k.aac",
+    "tags": [
+      "rnb"
+    ],
+    "source": "https://whur.com/hdradio/ (separate WHUR and WHUR World formats); station-specific stream mount"
+  },
+  "96465f79-0601-11e8-ae97-52543be04c81": {
+    "station": "WHUR-HD2 96.3 \"WHUR World\" Washington, DC",
+    "url": "https://whurhd2.streamon.fm/WHURHD2-48k.aac",
+    "tags": [
+      "rnb"
+    ],
+    "source": "https://whur.com/hdradio/ (separate WHUR and WHUR World formats); station-specific stream mount"
+  },
+  "9646d2d6-0601-11e8-ae97-52543be04c81": {
+    "station": "WNWN \"WIN 98.5\" Coldwater, MI",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WNWNFMAAC_SC",
+    "source": "Radio Browser listing and stream identification: WNWNFM Hot Country Hits"
+  },
+  "d244b234-439a-4e2c-a038-98b24c41073c": {
+    "station": "Lavarox Lite",
+    "url": "https://stream.lava-rox.net/Lavarox-lite.mp3",
+    "source": "Radio Browser listing and stream identification: Lavarox Lite - The Best Light Rock Rock"
+  },
+  "9609965b-0601-11e8-ae97-52543be04c81": {
+    "station": "CFMK \"Big 96.3\" Kingston, ON",
+    "url": "https://live.leanstream.co/CFMKFM-MP3",
+    "city": "Kingston",
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "961364d9-0601-11e8-ae97-52543be04c81": {
+    "station": "CJKR 97.5 \"Power 97\" Winnipeg, MB",
+    "url": "https://live.leanstream.co/CJKRFM-MP3",
+    "city": "Winnipeg",
+    "tags": [
+      "rock"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9613ed33-0601-11e8-ae97-52543be04c81": {
+    "station": "CILQ 107.1 \"Q107\" Toronto",
+    "url": "https://live.leanstream.co/CILQFM",
+    "city": "Toronto",
+    "tags": [
+      "rock"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "96162afe-0601-11e8-ae97-52543be04c81": {
+    "station": "CKWF 101.5 \"The Wolf\" Peterborough",
+    "url": "https://live.leanstream.co/CKWFFM-MP3",
+    "city": "Peterborough",
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9616961c-0601-11e8-ae97-52543be04c81": {
+    "station": "CFHK 103.1 \"Fresh Radio\" St. Thomas, ON",
+    "url": "https://live.leanstream.co/CFHKFM-MP3?args=web_02",
+    "city": "St. Thomas",
+    "tags": [
+      "pop"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "961c0217-0601-11e8-ae97-52543be04c81": {
+    "station": "CFLG 104.5 \"Fresh Radio\" Cornwall, ON",
+    "url": "https://live.leanstream.co/CFLGFM-MP3",
+    "city": "Cornwall",
+    "tags": [
+      "pop"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "961e2b56-0601-11e8-ae97-52543be04c81": {
+    "station": "CKRU 100.5 \"Fresh Radio\" Peterborough, ON",
+    "url": "https://live.leanstream.co/CKRUFM-MP3",
+    "city": "Peterborough",
+    "tags": [
+      "hits"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9620f1c0-0601-11e8-ae97-52543be04c81": {
+    "station": "CFPL-FM 95.9 \"FM96\" London, ON",
+    "url": "https://live.leanstream.co/CFPLFM-MP3",
+    "city": "London",
+    "tags": [
+      "rock"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "96213ce2-0601-11e8-ae97-52543be04c81": {
+    "station": "CFNY 102.1 \"The Edge\" Toronto, ON (MP3)",
+    "url": "https://live.leanstream.co/CFNYFM-MP3",
+    "city": "Toronto",
+    "tags": [
+      "alternative"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "96215869-0601-11e8-ae97-52543be04c81": {
+    "station": "CJOT \"Boom 99.7\" Ottawa, ON",
+    "url": "https://live.leanstream.co/CJOTFM-MP3",
+    "city": "Ottawa",
+    "tags": [
+      "oldies"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "96217384-0601-11e8-ae97-52543be04c81": {
+    "station": "CKDK 103.9 \"Country 104\" Woodstock, ON",
+    "url": "https://live.leanstream.co/CKDKFM-MP3",
+    "city": "Woodstock",
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9621bbde-0601-11e8-ae97-52543be04c81": {
+    "station": "CKBT 91.5 \"The Beat\" Kitchener, ON",
+    "url": "https://live.leanstream.co/CKBTFM-MP3",
+    "city": "Kitchener",
+    "tags": [
+      "pop"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9621effa-0601-11e8-ae97-52543be04c81": {
+    "station": "CIMJ 106.1 \"Magic 106\" Guelph, ON",
+    "url": "https://live.leanstream.co/CIMJFM-MP3",
+    "city": "Guelph",
+    "tags": [
+      "pop"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9621ff29-0601-11e8-ae97-52543be04c81": {
+    "station": "CJXY 107.9 \"Y108\" Burlington, ON",
+    "url": "https://live.leanstream.co/CJXYFM-MP3",
+    "city": "Hamilton",
+    "tags": [
+      "rock"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9622018a-0601-11e8-ae97-52543be04c81": {
+    "station": "CKQB \"JUMP! 106.9\" Ottawa, ON",
+    "url": "https://live.leanstream.co/CKQBFM",
+    "city": "Ottawa",
+    "tags": [
+      "pop"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "96220a11-0601-11e8-ae97-52543be04c81": {
+    "station": "CKWS 104.3 \"Fresh Radio\" Kingston, ON",
+    "url": "https://live.leanstream.co/CKWSFM?args=web_01",
+    "city": "Kingston",
+    "tags": [
+      "pop"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9622ab26-0601-11e8-ae97-52543be04c81": {
+    "station": "CISN \"Country 103.9\" Edmonton, AB",
+    "url": "https://live.leanstream.co/CISNFM-MP3",
+    "city": "Edmonton",
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9622b1eb-0601-11e8-ae97-52543be04c81": {
+    "station": "CKRY 105.1 \"Country 105\" Calgary, AB",
+    "url": "https://live.leanstream.co/CKRYFM-MP3",
+    "city": "Calgary",
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "cdf0a0b3-7ea9-4bda-9e72-489ff3765e15": {
+    "station": "107.5 Dave FM",
+    "url": "https://live.leanstream.co/CJDVFM",
+    "name": "107.5 Dave Rocks",
+    "city": "Kitchener",
+    "tags": [
+      "rock"
+    ],
+    "source": "Corus Entertainment Annual Report 2025, radio station roster (city, callsign and format); station-specific HTTPS stream mount"
+  },
+  "9618cee3-0601-11e8-ae97-52543be04c81": {
+    "station": "WILL 90.9 Urbana, IL",
+    "url": "https://icecast.will.illinois.edu/WILLFM-48",
+    "tags": [
+      "classical"
+    ],
+    "source": "https://will.illinois.edu/ (WILL Classical 90.9 FM, classical and jazz schedule)"
   }
 }
