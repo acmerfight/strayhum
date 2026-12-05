@@ -20,14 +20,15 @@ class HomepageTest(unittest.TestCase):
     def test_release_and_auto_injection(self):
         self.assertTrue(matches_release(self.page, self.page, ""))
         self.assertTrue(self.matches(self.tag))
-        self.assertTrue(self.matches(self.tag.replace(b" defer ", b' type="module" ') + b"\n"))
+        module = self.tag.replace(b" defer ", b' type="module" ').replace(b'"r":1', b'"r":1,"spa":2')
+        self.assertTrue(self.matches(module + b"\n"))
 
     def test_reject_other_differences(self):
         for changed in [self.tag * 2, self.tag + b"<p></p>", self.tag.replace(b"></script>", b">text</script>"),
                         self.tag.replace(b" defer ", b' title="extra" '), self.tag.replace(b" defer ", b" defer defer "),
                         self.tag.replace(b".com/", b".net/"), self.tag.replace(b"sha512-", b"sha256-"),
                         self.tag.replace(self.token.encode(), b"cd" * 16),
-                        self.tag.replace(b'"r":1', b'"extra":1')]:
+                        self.tag.replace(b'"r":1', b'"extra":1'), self.tag.replace(b'"r":1', b'"spa":3')]:
             with self.subTest(changed=changed):
                 self.assertFalse(self.matches(changed))
         live = self.page.replace(b"</body>", self.tag + b"</body>")

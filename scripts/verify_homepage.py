@@ -56,11 +56,13 @@ def is_beacon(insertion, site_token):
         return False
     if not isinstance(config, dict) or config.get("token") != site_token:
         return False
-    if config.keys() - {"token", "version", "r", "server_timing"}:
+    if config.keys() - {"token", "version", "r", "spa", "server_timing"}:
         return False
     if "version" in config and not re.fullmatch(r"\d+\.\d+\.\d+", str(config["version"])):
         return False
     if "r" in config and (type(config["r"]) is not int or config["r"] != 1):
+        return False
+    if "spa" in config and (type(config["spa"]) is not int or config["spa"] != 2):
         return False
     timing = config.get("server_timing", {})
     if not isinstance(timing, dict) or timing.keys() - {"name", "location_startswith"}:
