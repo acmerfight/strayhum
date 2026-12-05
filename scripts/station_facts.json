@@ -686,14 +686,6 @@
     "url": "https://sr2.inmystream.it:18032/stream2",
     "source": "Radio Browser listing and stream identification: IDM X dance"
   },
-  "aa9adeb2-00af-4232-af96-89aeeb0805f5": {
-    "station": "Papoz56",
-    "url": "https://iw3qtf.sytes.net:8043/papofly",
-    "tags": [
-      "electronic"
-    ],
-    "source": "Radio Browser listing and stream identification: Papoz56 web radio Various"
-  },
   "a1fee2a4-cad2-4d56-9135-2509845519ce": {
     "station": "InDemand Decades (256Kbps MP3)",
     "url": "https://icecast.indemandradio.com/1A",
