@@ -9,7 +9,7 @@ const { fields, rows, picks, cnPlayback } = JSON.parse(buildCatalog());
 const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
 const stations = rows.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
 const streams = new Map(stations.map(s => [s.url, s]));
-const mainlandPicks = stations.filter((_, i) => Number(cnPlayback[i]) >= 3).map(s => s.id);
+const verifiedIds = new Set(stations.filter((_, i) => Number(cnPlayback[i]) >= 3).map(s => s.id));
 const fip = stations.find(s => s.name === 'Fip');
 // A generated 20-second, 200 Hz tone lets Chromium decode, pause and resume
 // the same stream in both modes, even when a broadcaster is offline.
@@ -125,7 +125,7 @@ try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
   for (const [region, openingPool, preferred] of [
     ['global', openers, picks],
-    ['cn', mainlandPicks, mainlandPicks],
+    ['cn', openers.filter(id => verifiedIds.has(id)), picks.filter(id => verifiedIds.has(id))],
   ]) {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     await verify(page, region, openingPool, preferred);

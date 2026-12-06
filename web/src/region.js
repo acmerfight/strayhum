@@ -4,14 +4,12 @@ export function stationSelection({ override, edgeRegion, ranks, count, picks = n
   const region = ['cn', 'global'].includes(override) ? override : edgeRegion;
   const validRanks = typeof ranks === 'string' && ranks.length === count && !/[^0-6]/.test(ranks) && /[1-6]/.test(ranks);
   if (region === 'cn' && validRanks) {
-    const verifiedOpeners = [];
     const candidates = [];
     for (let index = 0; index < count; index++) {
-      const rank = Number(ranks[index]);
-      if (rank > 0) candidates.push(index);
-      if (rank >= 3) verifiedOpeners.push(index); // at least one clean minute
+      if (Number(ranks[index]) > 0) candidates.push(index);
     }
-    return { ranks, candidates, openers: verifiedOpeners, picks: new Set(verifiedOpeners) };
+    const cleanMinute = index => Number(ranks[index]) >= 3;
+    return { ranks, candidates, openers: openers.filter(cleanMinute), picks: new Set([...picks].filter(cleanMinute)) };
   }
   return { ranks: null, candidates: Array.from({ length: count }, (_, i) => i), openers, picks };
 }

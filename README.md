@@ -107,9 +107,10 @@ Change controls, retries and playback in the shared code. The release workflow
 exercises the same browser interactions with both station selections.
 
 Both modes draw uniformly from their available openers and retry from the
-remaining openers after a failed start. The mainland list contains the 24
-streams that played at least one clean minute in the Beijing trials. The
-global list contains the 20 editorial openers in `scripts/picks.json`.
+remaining openers after a failed start. The global lists come from `scripts/picks.json`.
+For mainland listeners, each list is filtered separately to streams that
+played at least one clean minute in the Beijing trials. This gives 12 of the
+20 global openers and 24 of the 62 global editorial picks in the current catalog.
 If no eligible opener remains, both modes draw from their wider pool. Anywhere and
 the groove draw from the wider tested set. Night only, recently played
 stations and failed streams narrow the available choices. The full directory
