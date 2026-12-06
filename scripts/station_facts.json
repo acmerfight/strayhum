@@ -1878,5 +1878,512 @@
     "source": "https://www.bbc.co.uk/6music • International 128 kbps AAC HLS feed. Salford is one of the station’s production centres.",
     "hls": true,
     "genre": "alternative"
+  },
+  "41831e94-254f-4c92-882d-4f8527029c40": {
+    "station": "City Park Radio",
+    "countrycode": "AU",
+    "geonames_id": 2160517,
+    "location_source": "台方演播室地址 https://cityparkradio.com/radio-museum/"
+  },
+  "00a8642f-98b2-4cd7-86f9-53f6dfaba63c": {
+    "station": "Virgin Radio",
+    "countrycode": "GB",
+    "geonames_id": 2643743,
+    "location_source": "本条音源为 Virgin Radio UK；台方地址 https://virginradio.co.uk/contact-us"
+  },
+  "0af72e12-050b-477e-bec9-ed7b5bcb56c6": {
+    "station": "Alouette",
+    "countrycode": "FR",
+    "geonames_id": 3000648,
+    "location_source": "台方公布的机构所在地 https://www.alouette.fr/mentions-legales"
+  },
+  "8c58327c-b6cc-458a-a857-3bd93a56e4df": {
+    "station": "Power FM Dublin",
+    "countrycode": "IE",
+    "geonames_id": 2964574,
+    "location_source": "台方明确说明从都柏林播出 https://www.powerfm.org/"
+  },
+  "ed474c70-7541-4ecc-ab73-db79926cddd0": {
+    "station": "esRADIO",
+    "countrycode": "ES",
+    "geonames_id": 3117735,
+    "location_source": "频道听众联系地址 https://esradio.libertaddigital.com/como-participar-en-los-programas-de-esradio-1276369722/"
+  },
+  "b35470e5-75b7-4836-a559-c01d2d2a11a9": {
+    "station": "Nova Classics",
+    "countrycode": "FR",
+    "geonames_id": 2988507,
+    "location_source": "Radio Nova 编辑部地址；目录同源记录也标法国 https://www.nova.fr/contact/"
+  },
+  "586842fc-dc76-11e9-a8ba-52543be04c81": {
+    "station": "ByteFM",
+    "countrycode": "DE",
+    "geonames_id": 2911298,
+    "location_source": "汉堡主址；柏林另设办公室。现有汉堡标签有据 https://www.byte.fm/impressum/"
+  },
+  "27610533-a485-4f56-b1ee-8386fd5795f9": {
+    "station": "九江交通广播",
+    "countrycode": "CN",
+    "geonames_id": 1805179,
+    "location_source": "当前流编号 5021918 对应的频道页；源记录列九江广电网站 https://m.qtfm.cn/channels/5021918/"
+  },
+  "dac67c65-92a1-4974-a338-64cf8a2c3583": {
+    "station": "长春少儿与老年生活广播",
+    "countrycode": "CN",
+    "geonames_id": 2038180,
+    "name": "长春城市生活广播 FM106.3",
+    "location_source": "频道 4984 的官方托管页明确为长春城市生活广播 FM106.3。 https://m.qtfm.cn/channels/4984/"
+  },
+  "5a7b01dc-23b1-4d9d-9a04-9476682e3b4f": {
+    "station": "Big B Radio - Asian pop",
+    "countrycode": "US",
+    "geonames_id": 4930956,
+    "location_source": "频道目录列美国波士顿，电台官网确认频道与音源；地点依据为频道目录。 https://radoxo.com/usa/big-b-radio-asian-pop-channel https://bigbradio.net/"
+  },
+  "aa97c836-038e-4070-9683-99c75806b843": {
+    "station": "Big B Radio - KPOP",
+    "countrycode": "US",
+    "geonames_id": 4930956,
+    "location_source": "频道目录列美国波士顿，电台官网确认频道与音源；地点依据为频道目录。 https://streema.com/radios/Big_B_Radio_KPOP https://bigbradio.net/"
+  },
+  "12cd39c2-a45a-48a9-a74b-1d387a55341e": {
+    "station": "Big B Radio - Cpop",
+    "countrycode": "US",
+    "geonames_id": 4930956,
+    "location_source": "频道目录列美国波士顿，电台官网确认频道与音源；地点依据为频道目录。 https://streema.com/radios/Big_B_Radio_CPOP https://bigbradio.net/"
+  },
+  "d9463f80-ff7b-49cd-a3a2-fae1484d0009": {
+    "station": "Club Sabroso Radio",
+    "countrycode": "DO",
+    "geonames_id": 3494242,
+    "location_source": "台方明确标注从 Punta Cana 播出，另在纽约开展活动。 https://www.clubsabrosoradioshow.com/about-3"
+  },
+  "f2f74c1a-40e1-4587-b72e-91f67d6fd3b8": {
+    "station": "90s FM",
+    "countrycode": "EG",
+    "geonames_id": 360630,
+    "location_source": "官网总部地址在开罗 Nasr City，当前流自报 90sFM。 https://news.ninetiesfm.com/%D8%A7%D9%84%D8%A7%D8%AA%D8%B5%D8%A7%D9%84-%D8%A8%D8%A7%D9%84%D8%B1%D8%A7%D8%AF%D9%8A%D9%88-90s-fm/"
+  },
+  "c792bbb8-997a-40a3-8c0b-b62bff51de56": {
+    "station": "(عشق) تمام چیزی که شما نیاز دارید عشق است",
+    "countrycode": "MX",
+    "geonames_id": 3514783,
+    "name": "Love 103.7 FM Veracruz",
+    "location_source": "流标识为 Grupo Radiosa LOVE 103.7 FM，与 Veracruz 频道频率吻合。 https://emisoras.com.mx/love-1037/"
+  },
+  "5b91b622-c5d1-45ca-9d88-e28d67a394ee": {
+    "station": "R S J",
+    "countrycode": "CH",
+    "geonames_id": 2661604,
+    "location_source": "SRG 的 Radio Swiss Jazz 演播室在巴塞尔。 https://www.radioswissjazz.ch/de/kontakt"
+  },
+  "f4aa9f00-7e57-47cc-91a4-db3405fcd7d2": {
+    "station": "Christian music channel",
+    "countrycode": "US",
+    "geonames_id": 4171563,
+    "name": "DOC Radio – Christian Hits",
+    "location_source": "音源自报 DOC Radio，台方列出佛罗里达州 St. Petersburg 的创建机构及当地联系。 https://docradio.org/aboutus.html"
+  },
+  "28891f72-7035-4dc7-a869-de89f81ee807": {
+    "station": "Zone Mix",
+    "countrycode": "DE",
+    "geonames_id": 2814667,
+    "location_source": "运营者在频道托管页填写了 74731 Walldürn。 https://laut.fm/zone-mix"
+  },
+  "962a64b4-0601-11e8-ae97-52543be04c81": {
+    "station": "1.FM - Absolute 70's Pop Radio",
+    "countrycode": "CH",
+    "geonames_id": 2661653,
+    "location_source": "1.FM 瑞士运营总部位于楚格州 Baar。 https://ch.linkedin.com/company/1-fm"
+  },
+  "225274db-2da4-4973-a42e-0ca891aa4e86": {
+    "station": "CBN Christmas Radio",
+    "countrycode": "US",
+    "geonames_id": 4791259,
+    "location_source": "CBN 总部在弗吉尼亚海滩；音源自报该机构的 Christmas Radio。 https://cbn.com/contact"
+  },
+  "a0e09e89-48de-45a6-ba37-0519a5e232cf": {
+    "station": "Jeepney Pinoy Radio",
+    "countrycode": "CA",
+    "geonames_id": 6173577,
+    "location_source": "MCBN 将 Jeepney 列为旗下频道；频道联系地址在安大略省 Vaughan。 https://www.mcbngroup.com/about https://radio-ca.net/jeepney-pinoy-radio-r2781/"
+  },
+  "962a7d59-0601-11e8-ae97-52543be04c81": {
+    "station": "1.FM - Movie Soundtrack",
+    "countrycode": "CH",
+    "geonames_id": 2661653,
+    "location_source": "实际流自报 1.FM Movie Soundtracks，使用运营机构所在地。 https://ch.linkedin.com/company/1-fm"
+  },
+  "962a8e55-0601-11e8-ae97-52543be04c81": {
+    "station": "1.FM - Top Fiesta Radio",
+    "countrycode": "CH",
+    "geonames_id": 2661653,
+    "name": "1.FM – Bops and Vibes",
+    "location_source": "同一地址现自报 1.FM Bops and Vibes；使用瑞士运营总部。 https://ch.linkedin.com/company/1-fm"
+  },
+  "9239cf0b-60a3-4c8d-9daf-cd5ebd3b8c63": {
+    "station": "FUNK and CO Radio",
+    "countrycode": "FR",
+    "geonames_id": 3006787,
+    "location_source": "频道资料列法国 La Rochelle，TorontoCast 为托管服务。 https://radoxo.com/france/funk-and-co-radio https://radiospinner.com/stations/funk-and-co-radio-46959/"
+  },
+  "39bc0870-3017-452d-b5bd-6d5bd6a84ce0": {
+    "station": "100 Rock",
+    "countrycode": "DE",
+    "geonames_id": 2832841,
+    "location_source": "频道运营者在 laut.fm 列出德国 79350 Sexau。 https://laut.fm/100rock"
+  },
+  "6aaff603-19f0-4840-9288-422b9d600989": {
+    "station": "BEAUTIFUL INSTRUMENTALS",
+    "countrycode": "US",
+    "geonames_id": 4887398,
+    "location_source": "频道资料将同一条 1822_128 流列在芝加哥；流自报 Beautiful Instrumentals。 https://netplayer.net/radio/beautiful-instrumentals-channel-10945/listen"
+  },
+  "97dba420-d217-488e-b31a-10bf38f7fed1": {
+    "station": "Focus",
+    "countrycode": "GR",
+    "geonames_id": 734077,
+    "location_source": "Focus FM 103.6 公布的机构地址在塞萨洛尼基。 https://www.focusfm.gr/%CF%84%CE%B1%CF%85%CF%84%CF%8C%CF%84%CE%B7%CF%84%CE%B1-www-focusfm-gr/"
+  },
+  "963e6f29-0601-11e8-ae97-52543be04c81": {
+    "station": "Laut.fm ifm",
+    "countrycode": "AT",
+    "geonames_id": 2762372,
+    "location_source": "运营者列 Villach 和 Udine 两地；频道自报坐标落在 Villach。 https://api.laut.fm/station/ifm"
+  },
+  "c07d41ed-3746-4ff5-a6b8-cb0581c3b117": {
+    "station": "Dark Asylum",
+    "countrycode": "DE",
+    "geonames_id": 2911298,
+    "name": "Darkclub-Radio",
+    "location_source": "实际流自报 Darkclub-Radio，其频道资料标明 Hamburg。 https://api.laut.fm/station/darkclubradio"
+  },
+  "eacbe68c-6c72-4882-910d-789616f21733": {
+    "station": "GEMS TOP 40",
+    "countrycode": "US",
+    "geonames_id": 5105809,
+    "location_source": "GEMS Radio 的联系地址在新泽西州 Verona。 https://gemsradio.net/company/contact.html"
+  },
+  "3bba7ce6-b2b7-450a-88d1-ddf4da026bda": {
+    "station": "90s 90s Millennium",
+    "countrycode": "DE",
+    "geonames_id": 2950159,
+    "location_source": "本条数字频道采用台方公布的数字节目编辑负责人所在地柏林；母公司登记于基尔。 https://www.90s90s.de/impressum"
+  },
+  "1ed64e91-ce3c-4f11-9090-d16b2d3fc32e": {
+    "station": "97 Country FM",
+    "countrycode": "CA",
+    "geonames_id": 6113365,
+    "location_source": "Vista 旗下当地频道在不列颠哥伦比亚省 Prince George。 https://www.myprincegeorgenow.com/contact-us/ https://radiomap.fm/station/7ea5eeed-30df-4d1a-9a53-345bc0b3ae79/cjci-97-3-country-97-prince-george-bc/"
+  },
+  "cf0140f1-6299-4841-8e2d-3acd95a93eb0": {
+    "station": "ABC Lounge",
+    "countrycode": "FR",
+    "geonames_id": 2990440,
+    "location_source": "频道资料将 ABC Lounge 列于法国尼斯。 https://www.radioplayeruk.com/radio/abclounge.php https://radios-en-direct.com/radio/abc-lounge-radio"
+  },
+  "4b8f078e-ea1e-11e9-a96c-52543be04c81": {
+    "station": "Funk2Disco",
+    "countrycode": "FR",
+    "geonames_id": 2990440,
+    "location_source": "频道运营者自行标注 NICE / FRANCE。 https://api.laut.fm/station/funk2disco"
+  },
+  "c46ef0f0-17e5-4af4-acf0-d031ae770f55": {
+    "station": "Cupid Radio",
+    "countrycode": "BG",
+    "geonames_id": 727011,
+    "name": "Feelings Radio",
+    "location_source": "现有流指向 Feelings Radio，台方公布的邮寄地址在索非亚。 https://www.feelingsradio.com/privacy-policy"
+  },
+  "4d98129f-3ab0-45cb-bd8f-5067d82b8eb7": {
+    "station": "Veronika",
+    "countrycode": "BG",
+    "geonames_id": 727011,
+    "location_source": "台方列出服务提供方在索非亚的地址。 https://www.radioveronika.bg/page/contact-veronika"
+  },
+  "17e85b1e-1eaf-465e-8753-4178e605f7b9": {
+    "station": "Arab Mix 256",
+    "countrycode": "EG",
+    "geonames_id": 360630,
+    "location_source": "流自报 Arab Mix FM，原始地区和频道目录均列开罗。 https://allradiolist.com/station/arab-mix-256/"
+  },
+  "960678ee-0601-11e8-ae97-52543be04c81": {
+    "station": "M Radio",
+    "countrycode": "FR",
+    "geonames_id": 2988507,
+    "location_source": "M Radio 公布巴黎的电台地址。 https://mradio.fr/radio/contact"
+  },
+  "72452584-4350-442f-b617-8169c694c73b": {
+    "station": "Arrow Bluesrock",
+    "countrycode": "CH",
+    "geonames_id": 2660292,
+    "name": "JAMES FM",
+    "location_source": "流自报 JAMES FM；台方公布运营机构在瑞士 Hünenberg 的地址。 https://www.jamesfm.ch/impressum/"
+  },
+  "fde3a0c2-35b0-4aba-9fe9-aa1161aaec09": {
+    "station": "laut.fm Freakout",
+    "countrycode": "DE",
+    "geonames_id": 2895044,
+    "location_source": "laut.fm 上的运营者资料列 Jena，现有流自报 Freakout。 https://laut.fm/freakout"
+  },
+  "4fde7228-f97d-4dc5-be88-39875cf99074": {
+    "station": "Bollywood Radio",
+    "countrycode": "PK",
+    "geonames_id": 1169116,
+    "name": "Sachal FM 105",
+    "location_source": "实际流自报 Sachal FM 105；Zeno 的频道说明指明巴基斯坦 Nawabshah。 https://zeno.fm/radio/sachal-fm-105/"
+  },
+  "a30c0dd5-0e2a-4b67-b5e9-9b74fc0d050f": {
+    "station": "Capital FM UK",
+    "countrycode": "GB",
+    "geonames_id": 2644210,
+    "name": "Capital Liverpool",
+    "location_source": "英国 Capital 发布 Liverpool 频道，播放地址和流标识都指向 Liverpool。 https://www.capitalfm.com/liverpool/"
+  },
+  "27f9f23e-7868-4d02-96c1-d9ef8ec705e2": {
+    "station": "CityFM城市音乐台",
+    "countrycode": "CN",
+    "geonames_id": 1799869,
+    "region_label": "Guangxi",
+    "location_source": "原始地区为广西，频道编号一致。仅按省区精度定位，南宁用作广西代表点。 https://www.worldsradio.com/stations/27f9f23e-7868-4d02-96c1-d9ef8ec705e2 https://m.qtfm.cn/channels/20500153/"
+  },
+  "d407c4b5-2131-464f-bcc4-c0dad44813d8": {
+    "station": "Country 108",
+    "countrycode": "DE",
+    "geonames_id": 2950159,
+    "location_source": "台方服务提供者地址位于柏林；流自报 COUNTRY 108。 https://www.country108.com/kontakt-impressum.php"
+  },
+  "b21ba778-8e88-4d72-b191-c0d9b7b3fe9a": {
+    "station": "Cudi",
+    "countrycode": "TR",
+    "geonames_id": 300640,
+    "region_label": "Şırnak Province",
+    "location_source": "频道自报 Ciyaye Cudi，并提供位于土耳其 Şırnak 省的山地坐标；只展示省级范围。 https://api.laut.fm/station/denge-cudi"
+  },
+  "8a9768fa-c4f6-4be3-b449-b87dd9856606": {
+    "station": "Eurodance 90's",
+    "countrycode": "KZ",
+    "geonames_id": 1519422,
+    "location_source": "原始地点 Semey 与独立频道资料相符；实际流链接同名节目社交主页。 https://www.radiobells.com/retro/diskoteka90/ https://radoxo.com/kazakhstan/90s-eurodance"
+  },
+  "8cdd871a-24c3-4902-8708-071580f9763b": {
+    "station": "Exclusively Frank Sinatra",
+    "countrycode": "AE",
+    "geonames_id": 292223,
+    "location_source": "阿联酋频道资料将该 Exclusive Radio 频道列于迪拜。 https://www.ondacast.com/station/exclusively-frank-sinatra https://radio-ae.com/exclusive-radio-frank-sinatra/"
+  },
+  "e29d243f-986b-4e8f-b4f7-f701b24d4cae": {
+    "station": "flac",
+    "countrycode": "US",
+    "geonames_id": 5563397,
+    "name": "Radio Paradise – Mellow Mix",
+    "location_source": "当前流自报 Radio Paradise Mellow Mix；广播机构迁入加州 Eureka。 https://kymkemp.com/2022/09/21/radio-paradise-relocates-to-eureka/"
+  },
+  "4a76321b-05a7-4d25-b412-2c7312d91f1c": {
+    "station": "Gamesboro Radio - Video Game Music 24/7",
+    "countrycode": "US",
+    "geonames_id": 4167499,
+    "location_source": "美国频道资料列佛罗里达州 Palm Bay，原始坐标也在当地。 https://emisoraenvivo.com/us/gamesboro-radio-palm-bay https://gamesboro.net/gamesboro-radio-station/"
+  },
+  "c3776781-8b87-414c-9f03-a751fc447fc6": {
+    "station": "GAY FM - Pure Dance!",
+    "countrycode": "DE",
+    "geonames_id": 2950159,
+    "location_source": "GAY FM 自有域名和频道资料指向德国柏林。 https://www.gayfm.de/kontakt-impressum.php https://radiolisten.de/gay-fm/"
+  },
+  "52c9b3a3-c296-4664-a9d7-d23b57938598": {
+    "station": "Ibiza Radiorecord",
+    "countrycode": "RU",
+    "geonames_id": 498817,
+    "location_source": "实际流自报 Radio Record Ibiza；按母台圣彼得堡办公室定位。 https://devnext.radiorecord.ru/contacts"
+  },
+  "7aacd38f-fb3e-4e6d-a229-b6d6a09b6543": {
+    "station": "Jazz Radio by Maestro - Relaxin'",
+    "countrycode": "NL",
+    "geonames_id": 2759794,
+    "location_source": "频道应用发布方列出阿姆斯特丹联系地址。 https://apps.apple.com/nl/app/jazz-radio-by-maestro/id6802584425"
+  },
+  "963d0e5f-0601-11e8-ae97-52543be04c81": {
+    "station": "Laluna [AAC]",
+    "countrycode": "LT",
+    "geonames_id": 598098,
+    "location_source": "立陶宛监管机构公布持牌 Laluna 电台在克莱佩达的地址。 https://www.rtk.lt/en/providers/uab-radijo-stotis-laluna"
+  },
+  "bee55fe5-930a-4914-a8c8-573625112522": {
+    "station": "Long Tracks Radio",
+    "countrycode": "FR",
+    "geonames_id": 2988758,
+    "location_source": "电台应用发布方的公开地址在法国 Palaiseau，与来源地区法兰西岛相符。 https://apps.apple.com/fr/app/long-tracks-radio/id6820872821"
+  },
+  "727cebaf-48c5-4c35-8988-d7fedce8055c": {
+    "station": "Lux FM",
+    "countrycode": "UA",
+    "geonames_id": 703448,
+    "location_source": "台方明确列出基辅演播室地址，本条流也标识 Kyiv。 https://lux.fm/contacts"
+  },
+  "780a4580-4bd5-458e-855e-2a4cdf1f6aae": {
+    "station": "Nostalgie Génération 90",
+    "countrycode": "FR",
+    "geonames_id": 2988507,
+    "location_source": "流自报 NOSTALGIE GENERATION 90；法国频道资料列巴黎。 https://allradiolist.com/station/nostalgie-generation-90/"
+  },
+  "a39a5e69-81c7-4823-aabd-202472fc644b": {
+    "station": "RÁDIO EXPRES",
+    "countrycode": "SK",
+    "geonames_id": 3060972,
+    "location_source": "Rádio Expres 的机构联系资料指向斯洛伐克布拉迪斯拉发。 https://www.expres.sk/kontakt/ https://www.expres.sk/wp-content/uploads/2025/04/statut-sutaze_pocuvam-radio-expres-od-30.4.2025.pdf#page=1"
+  },
+  "26ae7032-1659-4cea-ae09-0a30606a276e": {
+    "station": "Rádio caiçara",
+    "countrycode": "BR",
+    "geonames_id": 3452925,
+    "location_source": "目录明确给出相同的音频挂载点，频道资料定位南里奥格兰德州阿雷格里港。 https://radiosstream.com/station/9lPIVFnv https://radiosgeral.com.br/radio/caicara/"
+  },
+  "0da229a3-c783-4f3f-ba8c-9bb9af6411fe": {
+    "station": "Radio Santa Claus",
+    "countrycode": "FI",
+    "geonames_id": 658225,
+    "location_source": "官网列 Helsinki 和 Rovaniemi；此来源记录标 Uusimaa，原点位于 Helsinki，选择官网两地中与该记录相符的一处。 https://www.radiosantaclaus.com/"
+  },
+  "6f576e6c-7cc3-4c5e-a831-4587a2f8efc8": {
+    "station": "RÁDIO EU SOU GOIÁS",
+    "countrycode": "BR",
+    "geonames_id": 3462377,
+    "location_source": "流自报 Rádio Eu Sou Goiás；巴西频道资料列戈亚尼亚。 https://livemus.com.br/sitelm/27374 https://mytuner-radio.com/pt/radio/radio-eu-sou-goias-521094/"
+  },
+  "5b45edfd-577e-4bcc-9800-34b7bb02ddbd": {
+    "station": "Radio IN",
+    "countrycode": "DE",
+    "geonames_id": 2895992,
+    "location_source": "德国巴伐利亚州媒体监管机构列 Radio IN，实际流也自报 Ingolstadt 地区。 https://www.blm.de/de/wir-fuer-sie/sendersuche/hf/radio_in.cfm"
+  },
+  "dd90d5dd-2ab8-461f-a03d-fac11006bd3c": {
+    "station": "Radio QUÂNTICA",
+    "countrycode": "PT",
+    "geonames_id": 2267057,
+    "location_source": "台方将自己描述为里斯本社区电台。 https://radio-quantica.vercel.app/about"
+  },
+  "68a0a353-833f-49ff-82da-11687f7a0076": {
+    "station": "RÁDIO TERERE",
+    "countrycode": "BR",
+    "geonames_id": 3448257,
+    "location_source": "频道资料列巴西圣保罗州 São Sebastião，与记录的原坐标吻合。 https://ouviradios.com.br/sao-paulo/radio-terere https://www.radios.com.br/aovivo/radio-terere/208889"
+  },
+  "c87df85c-7a00-49a9-84f1-ed93a6a34bbb": {
+    "station": "RADIO UNIQUE FM /HI-RES",
+    "countrycode": "SC",
+    "geonames_id": 241131,
+    "location_source": "官网明确说明当前从塞舌尔播出，办公室在 Victoria；阿姆斯特丹是历史来源。 https://radiouniquefm.nl/"
+  },
+  "e7074582-4a53-4a32-8a79-f261415d8179": {
+    "station": "RADIO UNIQUE FM /mobile",
+    "countrycode": "SC",
+    "geonames_id": 241131,
+    "location_source": "同一运营方及节目的移动码率版本；采用官网塞舌尔办公室。 https://radiouniquefm.nl/"
+  },
+  "854c6952-f9bc-48e8-a791-985d95138a0e": {
+    "station": "REGENBOGEN 2 - 80ER ROCK",
+    "countrycode": "DE",
+    "geonames_id": 2873891,
+    "name": "ROCK FM – 80er Rock",
+    "location_source": "实际流自报 ROCK FM 80er Rock；台方发布更名公告，机构所在地为曼海姆。 https://www.regenbogen.de/rechtliches/impressum https://www.rockfm.de/service/empfang/regenbogen2wirdzurockfm"
+  },
+  "82e7a00e-54ec-45ea-8ae7-8a2b459084c2": {
+    "station": "sensuelle radio",
+    "countrycode": "RE",
+    "geonames_id": 935582,
+    "location_source": "台方公布留尼汪 Le Tampon 地址及邮编 97430；原国别代码 TF 错。 https://www.sensuelleradio.com/fr/"
+  },
+  "66246400-4d4f-43da-aa52-ef66ae0cad4d": {
+    "station": "Soundstorm",
+    "countrycode": "CA",
+    "geonames_id": 6173331,
+    "location_source": "电台自有 Mixcloud 账号注明 Vancouver, Canada，并链接与实际流一致的台方域名。 https://www.mixcloud.com/SoundStormRadio/"
+  },
+  "a2624589-8279-4be3-9ea0-514dcd29cef8": {
+    "station": "Võmba FM",
+    "countrycode": "FI",
+    "geonames_id": 658225,
+    "location_source": "台方列出 Lauttasaari 演播室完整地址，位于赫尔辛基。 https://xn--vmbafm-pxa.fi/"
+  },
+  "ac374cbd-6ea3-417e-b8d1-967c77bec430": {
+    "station": "ДИСКОТЕКА 90-Х",
+    "countrycode": "RU",
+    "geonames_id": 498817,
+    "location_source": "Radio Record 发布 SuperDiskoteka90 频道，台方办公室在圣彼得堡。 https://devnext.radiorecord.ru/contacts https://top-radio.ru/web/rekord-superdiskoteka-90-x"
+  },
+  "e2f8a671-835a-4223-ad0f-33ac7aa9ed05": {
+    "station": "DnB&EDM",
+    "countrycode": "US",
+    "geonames_id": 5128581,
+    "location_source": "按现有来源的 New York 与同流频道资料定位；站方 About 可核实节目身份。 https://worldstations.com/station/dnbedm-us https://edmdnb.com/about"
+  },
+  "16e056ce-44f0-457d-b183-5b48500de896": {
+    "station": "labynet",
+    "countrycode": "FR",
+    "geonames_id": 2989317,
+    "region_label": "Centre-Val de Loire",
+    "location_source": "原始地区 Loir-et-Cher 与台方所述 Berry 同在法国中央-卢瓦尔河谷大区；仅标大区。 https://labynet.fr/labynet.html"
+  },
+  "eb1a2182-1277-45ea-9823-f0db9d3455be": {
+    "station": "Majestic Juikebox Radio",
+    "countrycode": "GB",
+    "geonames_id": 2643743,
+    "region_label": "England",
+    "location_source": "英国频道资料、来源的 London, England 和原坐标均支持英格兰；只标地区。 https://www.radioguide.fm/internet-radio-england/majestic-jukebox-radio https://radioko.com/uk/majestic-jukebox-radio/"
+  },
+  "953b845d-2313-4463-b9ab-9fba530080e0": {
+    "station": "Muziekknallers",
+    "countrycode": "NL",
+    "geonames_id": 2756136,
+    "location_source": "实际流自报 muziekknallers.com；原始地区 Emmen 与荷兰频道列表相符。 https://radiomarble.com/radio/muziekknallers https://muziekknallers.com/"
+  },
+  "b29999a4-e837-4c61-b35d-2e20ad4f18ca": {
+    "station": "One World Radio - Daybreak Session",
+    "countrycode": "BE",
+    "geonames_id": 2803138,
+    "location_source": "One World Radio 官方同一网络，频道资料和机构总部均指向安特卫普。 https://www.skipfm.com/station/one-world-radio https://be.linkedin.com/company/tomorrowland"
+  },
+  "ab4ed866-15b3-4136-b561-9cd10dee1eab": {
+    "station": "Radio City",
+    "countrycode": "BE",
+    "geonames_id": 2800866,
+    "location_source": "同一域名和流的比利时频道目录列布鲁塞尔；采用城市级标注。 https://www.radio-belgie.be/smart-radio-city https://mytuner-radio.com/fr/radio/smart-radio-city-477924/"
+  },
+  "44eb1d4e-3a57-4f16-8213-1dd487d176cd": {
+    "station": "Wagenbergtotaal",
+    "countrycode": "NL",
+    "geonames_id": 2756253,
+    "region_label": "North Brabant",
+    "location_source": "运营站点确认频道身份；原始地区及荷兰频道资料均写北布拉班特省，仅标省级。 https://radio-nederland.github.io/stations/wagenbergtotaal-noord-brabant/ https://www.wagenbergtotaal.nl/"
+  },
+  "b09f14f7-291b-4845-980a-3b44a8926138": {
+    "station": "Danceland",
+    "countrycode": "GB",
+    "geonames_id": 2643743,
+    "region_label": "England",
+    "location_source": "英国监管申请列出本频道，同一英国音源的运营记录标英格兰。按地区展示，多地播出，具体演播室未定。 https://www.ofcom.org.uk/siteassets/resources/documents/manage-your-licence/digital-radio/small-scale-dab/applications/multiplex/round-6/swansea-digital-broadcasting-limited.pdf?v=373776#page=25 https://danceland.radio/about"
+  },
+  "1afbaf0c-c5d7-4944-833b-aab9ac97d250": {
+    "station": "DanceLand Anthems",
+    "countrycode": "GB",
+    "geonames_id": 2643743,
+    "region_label": "England",
+    "location_source": "英国监管申请和 Like Radio 的频道页均确认 Anthems；同源记录标英格兰，仅使用地区精度。 https://www.ofcom.org.uk/siteassets/resources/documents/manage-your-licence/digital-radio/small-scale-dab/applications/multiplex/round-6/swansea-digital-broadcasting-limited.pdf?v=373776#page=25 https://like.radio/stations/danceland-anthems"
+  },
+  "248a7684-7e28-4912-9812-efefc2bba2e1": {
+    "station": "Gensokyo Radio",
+    "countrycode": "US",
+    "geonames_id": 5261457,
+    "region_label": "Wisconsin",
+    "location_source": "运营方两处公开资料均列威斯康星州 Somerset 邮政信箱；仅按州展示，未把信箱当作演播室。 https://gensokyoradio.net/privacy/ https://station.moe/terms/"
+  },
+  "0951a561-786c-4aff-b0ac-696bf240f1d2": {
+    "station": "Great Hits Manchester",
+    "countrycode": "GB",
+    "geonames_id": 2645425,
+    "region_label": "Hull and East Yorkshire",
+    "name": "Nation Radio – East Yorkshire",
+    "location_source": "地址明确对应 Nation Radio East Yorkshire；地点按地区节目服务范围标注，总公司在威尔士。 https://www.webradiostreams.nl/streaming2.html https://www.nationplayer.com/nation-radio-yorkshire/contact-us/"
   }
 }

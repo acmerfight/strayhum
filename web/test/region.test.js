@@ -360,3 +360,16 @@ test('local evidence filters each global tier without promoting an ordinary stat
     assert.deepEqual(actual, expected, edgeRegion);
   }
 });
+
+test('Big B Radio keeps its reviewed city, map point and clock in both directories', () => {
+  const catalog = JSON.parse(buildCatalog());
+  const id = '5a7b01dc-23b1-4d9d-9a04-9476682e3b4f';
+  for (const edgeRegion of ['global', 'cn']) {
+    const { stations, byId } = listeningCatalog(catalog, [], { edgeRegion });
+    const station = stations[byId.get(id)];
+    assert.deepEqual(
+      [station.city, station.cc, station.lat, station.lon, station.tz, station.prec],
+      ['Boston', 'US', 42.358, -71.06, 'America/New_York', 'c'],
+    );
+  }
+});

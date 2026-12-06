@@ -129,7 +129,9 @@ def thin_clusters(rows, per_host=3, centroid_min=8, centroid_hosts=3):
             seen[h] += 1
             if seen[h] > per_host:
                 continue
-            if centroid:
+            # A shared point can discredit a raw pin, but a gazetteer city
+            # or region deliberately shares its representative coordinates.
+            if centroid and r[10] == "p":
                 r[2] = None
             kept.append(r[:11])
     return kept
@@ -347,12 +349,29 @@ def apply_facts(stations, path=FACTS_PATH):
                 "lastcheckoktime_iso8601": check["at"], "lastcheckok": True,
                 "ssl_error": False, "hls": False, "country": "", "tags": "",
             })
+    # Gazetteer IDs disambiguate namesakes and preserve city-level precision,
+    # including small towns outside the placer's default population cutoff.
+    place_ids = {str(f["geonames_id"]) for f in facts.values()
+                 if isinstance(f, dict) and "geonames_id" in f}
+    places = {}
+    if place_ids:
+        gazetteer = geonamescache.GeonamesCache(min_city_population=500).get_cities()
+        places = {key: gazetteer[key] for key in place_ids}
+        del gazetteer
     for s in stations:
         f = facts.get(s["stationuuid"])
         if not f:
             continue
         if f.get("countrycode"):
             s["countrycode"] = f["countrycode"]
+        if "geonames_id" in f:
+            city = places[str(f["geonames_id"])]
+            if city["countrycode"] != s["countrycode"]:
+                raise ValueError(f"GeoNames country mismatch for {s['stationuuid']}")
+            place = Placer.city_place(city)
+            if f.get("region_label"):
+                place.update(kind="region", label=f["region_label"])
+            s["_verified_place"] = place
         if f.get("tags"):
             s["tags"] = ",".join([t for t in s["tags"].split(",") if t] + f["tags"])
         if f.get("genre"):
@@ -468,8 +487,10 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
         evidence = music_evidence(names, sel.bucket(tags), headers, sel.music_tags)
         if not evidence and not (issue and sel.bucket(tags) != "talk"):
             continue
-        coords = coords_of(s)
-        placed = None if coords else placer.place(s)
+        placed = s.get("_verified_place")
+        coords = None if placed else coords_of(s)
+        if not placed and not coords:
+            placed = placer.place(s)
         if not coords and not placed:
             coords, placed = pooled_place(i)
         if coords:

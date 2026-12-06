@@ -253,7 +253,11 @@ $B
    placed from their stated city or region (`places.py`, GeoNames), shown at
    that level and no finer; the rest stay off the record. Where the directory
    lacks a fact (tags, a city, a working address), `station_facts.json`
-   supplies it by hand, with its source. For a feed missing from Radio Browser,
+   supplies it by hand, with its source. For a reviewed location, record the
+   country code, the city's `geonames_id` and its `location_source`. The build
+   checks the country and takes the city, coordinates and time zone together.
+   Use `region_label` if the city is only a reference point within a verified
+   region. For a feed missing from Radio Browser,
    the facts also record its territory and a `direct_check` with the decoded
    codec and UTC verification time. These feeds use the same seven-day
    freshness window; renew the timestamp after checking HTTPS audio and
