@@ -1832,5 +1832,10 @@
     "city": "Beijing",
     "genre": "pop",
     "hls": true
+  },
+  "99aba139-1f99-4cd2-9cad-1dc419652d66": {
+    "station": "NTS Channel 1",
+    "url": "https://audio-edge-3mayu.fra.h.radiomast.io/nts1",
+    "source": "Radio Mast Frankfurt stream, identified by its ICY name NTS 1. Three Beijing direct browser trials on 2026-12-06 played 60, 60 and 120 seconds without an observed stall."
   }
 }

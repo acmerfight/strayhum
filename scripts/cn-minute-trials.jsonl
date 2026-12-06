@@ -222,3 +222,6 @@
 {"at":"2026-12-06T08:50:49.573Z","url":"https://satellitepull.cnr.cn/live/wxyyzs/playlist.m3u8","source":"recheck","start":7.03,"media":60.1,"gap":0,"loud":264,"finished":true,"wall":60.11,"samples":264}
 {"at":"2026-12-06T09:11:14.208Z","url":"https://lhttp.qtfm.cn/live/1260/64k.mp3","source":"editorial","start":4.54,"media":60.2,"gap":0,"loud":282,"finished":true,"wall":60.21,"samples":294}
 {"at":"2026-12-06T09:12:49.304Z","url":"https://lhttp.qtfm.cn/live/1260/64k.mp3","source":"editorial","start":7.4,"media":60.08,"gap":0.84,"loud":295,"finished":true,"wall":60.94,"samples":299}
+{"at":"2026-12-06T09:29:30.773Z","url":"https://audio-edge-3mayu.fra.h.radiomast.io/nts1","start":1.48,"media":60.009,"gap":0,"loud":296,"wall":60.002,"source":"recheck","finished":true,"samples":296}
+{"at":"2026-12-06T09:30:37.926Z","url":"https://audio-edge-3mayu.fra.h.radiomast.io/nts1","start":2.634,"media":60.081,"gap":0,"loud":295,"wall":60.069,"source":"recheck","finished":true,"samples":295}
+{"at":"2026-12-06T09:31:45.834Z","url":"https://audio-edge-3mayu.fra.h.radiomast.io/nts1","start":2.782,"media":120.094,"gap":0,"loud":593,"wall":120.082,"source":"recheck","finished":true,"samples":593}
