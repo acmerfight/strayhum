@@ -5,7 +5,9 @@ import { buildCatalog, openingCatalog, playbackRanks } from '../cn-catalog.js';
 import { listeningCatalog, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
-import { fip, relayFip } from '../../worker/fip.js';
+import { fip, editorialSources, regionalSources } from '../../worker/relay-sources.js';
+import { relayRadio } from '../../worker/relay.js';
+import { createHash } from 'node:crypto';
 
 function fixture(ranks, edgeRegion, override) {
   const rows = ['a', 'b', 'c', 'd'].map(id => [id]);
@@ -225,7 +227,7 @@ test('FIP keeps its ID and global source, and only the measured mainland URL ear
   for (const catalog of [full, openingCatalog(full, [id])]) {
     for (const [edgeRegion, override, expected] of [
       ['cn', undefined, url], ['global', undefined, direct],
-      ['cn', 'global', direct], ['global', 'cn', direct],
+      ['cn', 'global', direct], ['global', 'cn', direct], [undefined, 'cn', direct],
     ]) {
       const view = listeningCatalog(catalog, [id], { edgeRegion, override });
       assert.equal(view.stations[view.byId.get(id)].url, expected);
@@ -244,11 +246,11 @@ test('the mainland relay accepts only its fixed AAC origin and handles failure w
   }), { cf: { country } });
   const unreachable = () => assert.fail('unexpected upstream request');
   for (const country of ['US', 'HK', undefined]) {
-    assert.equal((await relayFip(req(country), unreachable)).status, 403);
+    assert.equal((await relayRadio(req(country), unreachable)).status, 403);
   }
-  assert.equal((await relayFip(req('CN', 'POST'), unreachable)).status, 405);
-  assert.equal((await relayFip(req('CN', 'GET', '?url=other'), unreachable)).status, 400);
-  const good = await relayFip(req('CN'), async (url, init) => {
+  assert.equal((await relayRadio(req('CN', 'POST'), unreachable)).status, 405);
+  assert.equal((await relayRadio(req('CN', 'GET', '?url=other'), unreachable)).status, 400);
+  const good = await relayRadio(req('CN'), async (url, init) => {
     assert.equal(url, fip.upstream);
     assert.equal(init.headers, undefined);
     assert.equal(init.redirect, 'manual');
@@ -257,5 +259,63 @@ test('the mainland relay accepts only its fixed AAC origin and handles failure w
   assert.equal(await good.text(), 'audio');
   assert.equal(good.headers.get('Cache-Control'), 'private, no-store');
   for (const fail of [() => Response.redirect('https://example.org/'), () => new Response('html'),
-    () => { throw Error('timeout'); }]) assert.equal((await relayFip(req('CN'), fail)).status, 502);
+    () => { throw Error('timeout'); }]) assert.equal((await relayRadio(req('CN'), fail)).status, 502);
+});
+
+test('a repeatedly clean direct source takes precedence and a short relay trial cannot promote a station', () => {
+  const clean = 'https://www.ethioldies.com/listen/ethioldies/radio.mp3';
+  const catalog = direct => ({ fields: ['id', 'url'], rows: [['station', direct]], picks: ['station'] });
+  const build = (direct, url) => JSON.parse(buildCatalog(catalog(direct), [{ id: 'station', direct, url }]));
+  assert.equal(build(clean, fip.url).cnSources, undefined);
+  const short = readFileSync(new URL('../../scripts/cn-playback.tsv', import.meta.url), 'utf8')
+    .split('\n').find(line => line.startsWith('1\t')).split('\t')[1];
+  assert.equal(build('https://radio.example/unchecked', short).cnSources, undefined);
+});
+
+test('each regional alternate matches its global row and has two clean mainland trials', () => {
+  const catalog = JSON.parse(buildCatalog());
+  const cn = listeningCatalog(catalog, [], { edgeRegion: 'cn' });
+  const global = listeningCatalog(catalog, [], { edgeRegion: 'global' });
+  const preview = listeningCatalog(catalog, [], { edgeRegion: 'global', override: 'cn' });
+  for (const source of regionalSources) {
+    // A new global address or two clean direct trials can retire an alternate.
+    if (!catalog.cnSources?.[source.id]) continue;
+    assert.equal(global.stations[global.byId.get(source.id)].url, source.direct);
+    const i = cn.byId.get(source.id);
+    assert.ok(cn.selection.ranks[i] >= 4);
+    assert.equal(cn.stations[i].url, source.url);
+    assert.equal(preview.stations[preview.byId.get(source.id)].url, source.direct);
+  }
+});
+
+test('each editorial relay is bound to its tested upstream and accepts only its own requests', async () => {
+  const paths = new Set();
+  const noFetch = () => { throw new Error('unexpected origin request'); };
+  for (const source of editorialSources) {
+    const upstream = source.upstream ?? source.direct;
+    const fingerprint = createHash('sha256').update(upstream).digest('hex').slice(0, 10);
+    const url = new URL(source.url);
+    assert.equal(url.origin, 'https://strayhum.com');
+    assert.equal(new URL('.', url).pathname, '/live/radio/' + source.id + '-' + fingerprint + '/');
+    assert.ok(!paths.has(source.id));
+    paths.add(source.id);
+    const req = (address, country, method = 'GET') => Object.assign(new Request(address, {
+      method, headers: { Cookie: 'test', 'CF-IPCountry': 'CN', Authorization: 'test' },
+    }), { cf: { country } });
+    assert.equal((await relayRadio(req(url, 'HK'), noFetch)).status, 403);
+    assert.equal((await relayRadio(req(url, 'CN', 'POST'), noFetch)).status, 405);
+    assert.equal((await relayRadio(req(url + '?url=other', 'CN'), noFetch)).status, 400);
+    assert.equal((await relayRadio(req(new URL('unknown', url), 'CN'), noFetch)).status, 404);
+    const good = await relayRadio(req(url, 'CN'), async (target, init) => {
+      assert.equal(target, upstream);
+      assert.equal(init.headers, undefined);
+      assert.equal(init.method, 'GET');
+      assert.equal(init.cf.cacheTtl, 0);
+      return new Response('verified', { headers: { 'Content-Type': url.pathname.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'audio/mpeg', 'Set-Cookie': 'test' } });
+    });
+    assert.equal(await good.text(), 'verified');
+    assert.equal(good.headers.get('Set-Cookie'), null);
+    assert.equal(good.headers.get('Cross-Origin-Resource-Policy'), 'same-origin');
+    assert.equal((await relayRadio(req(url, 'CN'), () => new Response('login'))).status, 502);
+  }
 });

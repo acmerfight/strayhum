@@ -113,25 +113,29 @@ when a proxy routes the website and the streams differently.
 
 ### Directory and editorial membership
 
-中国大陆的每一份名单，都是对应全球名单中通过北京直连测试的电台子集。这条规则覆盖完整目录、精选和首播，按电台当前的音源 URL 核验。
+中国大陆的每一份名单，都是对应全球名单中通过北京直连测试的电台子集。这条规则覆盖完整目录、精选和首播，按大陆用户实际播放的完整 URL 核验，包括电台直连和获准的本站转发。
 
 The global catalog is the source of every station. For each mainland list,
 take the **corresponding global list** and keep exactly the stations whose
-current stream URL meets that list's Beijing direct-playback threshold.
+selected stream URL meets that list's playback threshold on a Beijing connection.
 
 | List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
 | --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,555 |
-| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 29 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 17 |
+| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,557 |
+| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 57 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 21 |
 
-FIP keeps one global station ID. On a mainland exit in mainland mode, the
-player uses the same-origin `/live/fip.aac` route to the official AAC stream.
-Global playback uses the original direct address. Only the exact relay URL's
-Beijing evidence counts for this alternate. If its upstream is replaced, use a
-new relay URL and collect new Beijing evidence. Both the full catalog and the
-early opening list apply the same membership rules. An overseas visitor who
-previews the mainland list still connects to FIP directly.
+Two clean trials on the original stream take priority. With fewer, the build
+can match an approved alternate by station ID, exact global URL and Beijing
+two clean trials for the alternate URL. A single clean trial still qualifies the original stream for editorial membership. A mainland visitor in mainland mode gets
+that source on both the homepage and in the full directory. Overseas
+visitors and global mode use the broadcaster's global address.
+
+The Worker serves only the fixed relay routes in `worker/relay-sources.js`
+to a Cloudflare mainland exit. FIP retains its original relay path.
+New paths include an upstream URL fingerprint. A changed upstream needs a
+new path and fresh playback measurements. The [December editorial audit](reports/mainland-editorial-relays-2026-12-06.md)
+records direct and relayed outcomes, including failed attempts.
 
 Membership follows IDs and the exact tested stream URL. The counts are a dated
 snapshot. A new or changed stream needs evidence for its current URL. Removing

@@ -1,4 +1,4 @@
-import { fip } from '../worker/fip.js';
+import { regionalSources as measuredSources } from '../worker/relay-sources.js';
 import { readFileSync } from 'node:fs';
 import { brotliCompressSync, constants } from 'node:zlib';
 
@@ -60,7 +60,7 @@ export function buildCatalog(catalog, regionalSources) {
   return JSON.stringify(rankedCatalog(catalog, regionalSources));
 }
 
-function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = [fip]) {
+function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = measuredSources) {
   const trials = readFileSync(trialsUrl, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   const ranks = playbackRanks(readFileSync(evidenceUrl, 'utf8'), trials);
   const urlColumn = catalog.fields.indexOf('url');
@@ -70,11 +70,12 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   const cnSources = {};
   const cnPlayback = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
-    if (source && source.direct === direct && ranks.has(source.url)) {
+    const directRank = ranks.get(direct) ?? 0;
+    if (directRank < 4 && source?.direct === direct && (ranks.get(source.url) ?? 0) >= 4) {
       cnSources[id] = source.url;
       return ranks.get(source.url);
     }
-    return ranks.get(direct) ?? '0';
+    return directRank;
   }).join('');
   return { ...catalog, cnPlayback, cnSources: Object.keys(cnSources).length ? cnSources : undefined };
 }

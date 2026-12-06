@@ -13,7 +13,7 @@ export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSourc
       ranks.push(Number(cnPlayback[sourceIndex]));
     }
     const station = Object.fromEntries(fields.map((field, i) => [field, row[i]]));
-    if (mainland && edgeRegion !== 'global' && cnSources?.[station.id]) station.url = cnSources[station.id];
+    if (mainland && edgeRegion === 'cn' && cnSources?.[station.id]) station.url = cnSources[station.id];
     byId.set(station.id, stations.length);
     stations.push(station);
   });

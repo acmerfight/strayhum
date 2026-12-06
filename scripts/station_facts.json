@@ -178,12 +178,13 @@
   },
   "f6f1bdc4-a825-44c6-b361-e6b1ae5f0858": {
     "station": "Vividh Bharati",
+    "url": "https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8",
     "tags": [
       "bollywood",
       "film songs"
     ],
     "hls": true,
-    "source": "hand-picked 2026-12-05: Vividh Bharati is All India Radio's national music service (film songs), from Mumbai; HLS only, no tags"
+    "source": "hand-picked 2026-12-05: Vividh Bharati is All India Radio's national music service (film songs), from Mumbai; WAVES live stream verified in Beijing and Japan on 2026-12-06 (https://prasarbharati.gov.in/en/waves/); HLS only, no tags"
   },
   "356a337d-4552-4b2d-bfdb-d381a6d85a9d": {
     "station": "Cashmere Radio",
