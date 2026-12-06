@@ -225,3 +225,5 @@
 {"at":"2026-12-06T09:29:30.773Z","url":"https://audio-edge-3mayu.fra.h.radiomast.io/nts1","start":1.48,"media":60.009,"gap":0,"loud":296,"wall":60.002,"source":"recheck","finished":true,"samples":296}
 {"at":"2026-12-06T09:30:37.926Z","url":"https://audio-edge-3mayu.fra.h.radiomast.io/nts1","start":2.634,"media":60.081,"gap":0,"loud":295,"wall":60.069,"source":"recheck","finished":true,"samples":295}
 {"at":"2026-12-06T09:31:45.834Z","url":"https://audio-edge-3mayu.fra.h.radiomast.io/nts1","start":2.782,"media":120.094,"gap":0,"loud":593,"wall":120.082,"source":"recheck","finished":true,"samples":593}
+{"at":"2026-12-06T10:16:26.876Z","url":"https://strayhum.com/live/fip.aac","source":"recheck","start":2.078,"media":60.197,"wall":60.186,"gap":0,"loud":296,"finished":true,"samples":297}
+{"at":"2026-12-06T10:17:34.546Z","url":"https://strayhum.com/live/fip.aac","source":"recheck","start":1.5,"media":60.112,"wall":60.097,"gap":0,"loud":297,"finished":true,"samples":297}

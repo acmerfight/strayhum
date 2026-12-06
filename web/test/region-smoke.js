@@ -5,10 +5,13 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { buildCatalog } from '../cn-catalog.js';
 
-const { fields, rows, picks, cnPlayback } = JSON.parse(buildCatalog());
+const { fields, rows, picks, cnPlayback, cnSources = {} } = JSON.parse(buildCatalog());
 const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
 const stations = rows.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
 const streams = new Map(stations.map(s => [s.url, s]));
+for (const station of stations) {
+  if (cnSources[station.id]) streams.set(cnSources[station.id], station);
+}
 const verifiedIds = new Set(stations.filter((_, i) => Number(cnPlayback[i]) >= 3).map(s => s.id));
 const unavailable = stations.filter((_, i) => cnPlayback[i] === '0');
 const hidden = unavailable.find(s => s.name.length > 20 &&

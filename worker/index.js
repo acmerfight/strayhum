@@ -1,3 +1,5 @@
+import { fip, relayFip } from './fip.js';
+
 // stations.json carries a private hint about this visitor's edge, so no shared
 // cache may keep it; the browser keeps it and revalidates by ETag. Clients that
 // accept brotli get the copy the build compressed at the highest quality.
@@ -16,6 +18,7 @@ function conditional(request) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === new URL(fip.url).pathname) return relayFip(request);
     if (url.pathname !== CATALOG) return env.ASSETS.fetch(request);
     const brotli = BROTLI.test(request.cf?.clientAcceptEncoding ?? request.headers.get('Accept-Encoding') ?? '');
     const asset = brotli

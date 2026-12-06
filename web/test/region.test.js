@@ -5,6 +5,7 @@ import { buildCatalog, openingCatalog, playbackRanks } from '../cn-catalog.js';
 import { listeningCatalog, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
+import { fip, relayFip } from '../../worker/fip.js';
 
 function fixture(ranks, edgeRegion, override) {
   const rows = ['a', 'b', 'c', 'd'].map(id => [id]);
@@ -164,6 +165,7 @@ test('every mainland directory row, pick and opener equals its global list inter
   assert.deepEqual(stationIds(global, global.selection.openers), openers);
   for (const [list, urls] of [['candidates', directory], ['picks', clean], ['openers', clean]]) {
     const expected = Array.from(global.selection[list], i => global.stations[i])
+      .map(s => catalog.cnSources?.[s.id] ? { ...s, url: catalog.cnSources[s.id] } : s)
       .filter(s => urls.has(s.url));
     assert.deepEqual(stationIds(cn, cn.selection[list]), expected.map(s => s.id), list);
     if (list === 'candidates') assert.deepEqual(cn.stations, expected);
@@ -213,4 +215,47 @@ test('indices held before the directory arrives are carried over by station ID',
   assert.deepEqual(carryOver(held, from, to), {
     current: 1, target: -1, retriedFor: -1, history: [3, 1], heard: new Set([3, 1]), dead: new Set([3]),
   });
+});
+
+
+test('FIP keeps its ID and global source, and only the measured mainland URL earns its place', () => {
+  const { id, direct, url } = fip;
+  const seed = { fields: ['id', 'url'], rows: [[id, direct]], picks: [id] };
+  const full = JSON.parse(buildCatalog(seed));
+  for (const catalog of [full, openingCatalog(full, [id])]) {
+    for (const [edgeRegion, override, expected] of [
+      ['cn', undefined, url], ['global', undefined, direct],
+      ['cn', 'global', direct], ['global', 'cn', direct],
+    ]) {
+      const view = listeningCatalog(catalog, [id], { edgeRegion, override });
+      assert.equal(view.stations[view.byId.get(id)].url, expected);
+      assert.deepEqual(view.selection.openers, [0]);
+      assert.deepEqual([...view.selection.picks], [0]);
+    }
+  }
+  for (const changed of [{ ...fip, direct: 'changed' }, { ...fip, url: 'https://example.org/unverified' }]) {
+    assert.equal(JSON.parse(buildCatalog(seed, [changed])).cnSources, undefined);
+  }
+});
+
+test('the mainland relay accepts only its fixed AAC origin and handles failure without forwarding credentials', async () => {
+  const req = (country, method = 'GET', suffix = '') => Object.assign(new Request(fip.url + suffix, {
+    method, headers: { Cookie: 'test', Authorization: 'test', 'CF-IPCountry': 'CN' },
+  }), { cf: { country } });
+  const unreachable = () => assert.fail('unexpected upstream request');
+  for (const country of ['US', 'HK', undefined]) {
+    assert.equal((await relayFip(req(country), unreachable)).status, 403);
+  }
+  assert.equal((await relayFip(req('CN', 'POST'), unreachable)).status, 405);
+  assert.equal((await relayFip(req('CN', 'GET', '?url=other'), unreachable)).status, 400);
+  const good = await relayFip(req('CN'), async (url, init) => {
+    assert.equal(url, fip.upstream);
+    assert.equal(init.headers, undefined);
+    assert.equal(init.redirect, 'manual');
+    return new Response('audio', { headers: { 'Content-Type': 'audio/aac' } });
+  });
+  assert.equal(await good.text(), 'audio');
+  assert.equal(good.headers.get('Cache-Control'), 'private, no-store');
+  for (const fail of [() => Response.redirect('https://example.org/'), () => new Response('html'),
+    () => { throw Error('timeout'); }]) assert.equal((await relayFip(req('CN'), fail)).status, 502);
 });

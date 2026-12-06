@@ -121,9 +121,17 @@ current stream URL meets that list's Beijing direct-playback threshold.
 
 | List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
 | --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,554 |
-| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 28 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 16 |
+| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,555 |
+| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 29 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 17 |
+
+FIP keeps one global station ID. On a mainland exit in mainland mode, the
+player uses the same-origin `/live/fip.aac` route to the official AAC stream.
+Global playback uses the original direct address. Only the exact relay URL's
+Beijing evidence counts for this alternate. If its upstream is replaced, use a
+new relay URL and collect new Beijing evidence. Both the full catalog and the
+early opening list apply the same membership rules. An overseas visitor who
+previews the mainland list still connects to FIP directly.
 
 Membership follows IDs and the exact tested stream URL. The counts are a dated
 snapshot. A new or changed stream needs evidence for its current URL. Removing
