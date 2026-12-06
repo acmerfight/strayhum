@@ -87,12 +87,15 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   if (urlColumn < 0) throw new Error('Catalog is missing stream URLs');
   const idColumn = catalog.fields.indexOf('id');
   const overrides = new Map(regionalSources.map(source => [source.id, source]));
+  // An unmeasured original is still the default. A tested alternate alone
+  // cannot establish that listeners need a different route.
+  const failedUrls = new Set(trials.filter(trial => !cleanMinute(trial)).map(trial => trial.url));
   const rechecked = recheckedAlternates(regionalSources, trials);
   const cnSources = {};
   const cnPlayback = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
     const directRank = ranks.get(direct) ?? 0;
-    if (source?.direct === direct && (ranks.get(source.url) ?? 0) >= 4 &&
+    if (source?.direct === direct && failedUrls.has(direct) && (ranks.get(source.url) ?? 0) >= 4 &&
         (directRank < 4 || rechecked.has(source.url))) {
       cnSources[id] = source.url;
       return ranks.get(source.url);

@@ -1,5 +1,7 @@
 // Build the listener's entire directory before assigning indices. Every map
 // point, search result, saved ID and automatic choice resolves into this array.
+// In both regions: openers ⊆ picks ⊆ candidates. Region changes the data
+// passed to the shared chooser; only global editorial IDs can enter these pools.
 export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSources }, openingIds, { override, edgeRegion } = {}) {
   const region = ['cn', 'global'].includes(override) ? override : edgeRegion;
   const mainland = region === 'cn';

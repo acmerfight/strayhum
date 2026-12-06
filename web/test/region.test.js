@@ -269,7 +269,7 @@ test('a repeatedly clean direct source takes precedence and a short relay trial 
   assert.equal(build(clean, fip.url).cnSources, undefined);
   const short = readFileSync(new URL('../../scripts/cn-playback.tsv', import.meta.url), 'utf8')
     .split('\n').find(line => line.startsWith('1\t')).split('\t')[1];
-  assert.equal(build('https://radio.example/unchecked', short).cnSources, undefined);
+  assert.equal(build(fip.direct, short).cnSources, undefined);
 });
 
 test('each regional alternate matches its global row and has two clean mainland trials', () => {
@@ -332,4 +332,31 @@ test('two consecutive direct failures need two subsequent clean alternate trials
   assert.equal(useAlternate([bad1, bad2, good2]), false);
   assert.equal(useAlternate([bad1, bad2, good1, trial(source.url, 0, 0)]), false);
   assert.equal(useAlternate([bad1, bad2, good1, good2, trial(source.direct, 5, 0)]), false);
+});
+
+test('a verified relay cannot admit an untested global URL to the mainland directory', () => {
+  const direct = 'https://radio.example/never-probed';
+  const data = { fields: ['id', 'url'], rows: [[fip.id, direct]], picks: [fip.id] };
+  const catalog = JSON.parse(buildCatalog(data, [{ ...fip, direct }]));
+  assert.equal(catalog.cnSources, undefined);
+  assert.equal(catalog.cnPlayback, '0');
+  assert.deepEqual(listeningCatalog(catalog, [fip.id], { edgeRegion: 'cn' }).stations, []);
+  assert.equal(listeningCatalog(catalog, [fip.id], { edgeRegion: 'global' }).stations[0].url, direct);
+});
+
+test('local evidence filters each global tier without promoting an ordinary station or a pick', () => {
+  const data = {
+    fields: ['id'], rows: [['opening'], ['pick'], ['ordinary'], ['short'], ['unheard']],
+    picks: ['opening', 'pick', 'short', 'unheard'], cnPlayback: '33620',
+  };
+  const openers = ['opening', 'short', 'unheard'];
+  for (const [edgeRegion, expected] of [
+    ['global', [openers, data.picks, data.rows.flat()]],
+    ['cn', [['opening'], ['opening', 'pick'], ['opening', 'pick', 'ordinary', 'short']]],
+  ]) {
+    const { stations, selection } = listeningCatalog(data, openers, { edgeRegion });
+    const actual = [selection.openers, selection.picks, selection.candidates]
+      .map(indices => Array.from(indices, i => stations[i].id));
+    assert.deepEqual(actual, expected, edgeRegion);
+  }
 });

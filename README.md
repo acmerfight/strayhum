@@ -47,7 +47,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   media element play only after a tap has played it, so every station uses
   the one element the first tap unlocked; otherwise each station the record
   moves on to by itself (after a miss, a lost stream or a drift) is refused.
-- In the global selection, when the record chooses for you, it leans on the hand-picked stations
+- In either region, when the record chooses for you, it leans on the hand-picked stations
   (`scripts/picks.json`: a sound of their place, a steady stream, someone
   choosing the music). The intro’s “Drop the needle” button draws uniformly
   from the stations listed in `openers`. Night only narrows that list to
@@ -106,6 +106,8 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
 ## Mainland listening
 
+新增电台、调整精选或首播、配置大陆音源及验收步骤，统一见[电台收录、推荐与大陆播放策略](docs/station-policy.md)。
+
 The catalog response carries a private `X-Strayhum-Region` header based on the
 website request's Cloudflare country code. A mainland exit gets the regional
 selection. Use `/?region=cn` or `/?region=global` to override it, including
@@ -125,14 +127,12 @@ selected stream URL meets that list's playback threshold on a Beijing connection
 | Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 57 |
 | Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 21 |
 
-Two clean trials on the original stream take priority. With fewer, the build
-can match an approved alternate by station ID, exact global URL and Beijing
-two clean trials for the alternate URL. If a previously reliable direct URL fails its two latest trials, two subsequent
-clean alternate trials can move playback to that alternate. This compares
-dated observations and preserves historical membership evidence. A single
-clean trial still qualifies the original stream for editorial membership. A mainland visitor in mainland mode gets
-that source on both the homepage and in the full directory. Overseas
-visitors and global mode use the broadcaster's global address.
+The mainland defaults to the global stream. An approved alternate needs two
+clean Beijing trials and a recorded unsuccessful minute on the exact global
+URL. If the global URL has already passed twice, switching requires its two
+latest trials to fail and two later clean alternate trials. Global mode and
+overseas previews keep the global URL. See the [station policy](docs/station-policy.md)
+for the selection rules and the steps to add or change a station.
 
 The Worker serves only the fixed relay routes in `worker/relay-sources.js`
 to a Cloudflare mainland exit. FIP retains its original relay path.
@@ -289,4 +289,4 @@ segments have a music probability below 0.3.
 
 Station directory: Radio Browser. Places and time zones: GeoNames (CC BY 4.0).
 Coastlines: Natural Earth via world-atlas. Fonts: Cormorant Garamond and IBM Plex Mono
-(SIL OFL). Audio streams directly from each broadcaster.
+(SIL OFL). Audio comes from the broadcasters, directly or through approved mainland relays.
