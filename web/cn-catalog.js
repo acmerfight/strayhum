@@ -5,8 +5,7 @@ const evidenceUrl = new URL('../scripts/cn-playback.tsv', import.meta.url);
 
 // Keep ranks and rows in the same response, even across a rolling release.
 // Match the verified URL so a changed stream must earn its own rank.
-export function buildCatalog() {
-  const catalog = JSON.parse(readFileSync(catalogUrl, 'utf8'));
+export function buildCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8'))) {
   const ranks = new Map();
   for (const line of readFileSync(evidenceUrl, 'utf8').split('\n')) {
     if (!line || line.startsWith('#')) continue;

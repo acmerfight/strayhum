@@ -1,15 +1,32 @@
-// Resolve the network once when loading the catalog. Both profiles supply the
-// same inputs to the shared selection, playback and search paths.
-export function stationSelection({ override, edgeRegion, ranks, count, picks = new Set(), openers = [] }) {
+// Build the listener's entire directory before assigning indices. Every map
+// point, search result, saved ID and automatic choice resolves into this array.
+export function listeningCatalog({ fields, rows, picks = [], cnPlayback }, openingIds, { override, edgeRegion } = {}) {
   const region = ['cn', 'global'].includes(override) ? override : edgeRegion;
-  const validRanks = typeof ranks === 'string' && ranks.length === count && !/[^0-6]/.test(ranks) && /[1-6]/.test(ranks);
-  if (region === 'cn' && validRanks) {
-    const candidates = [];
-    for (let index = 0; index < count; index++) {
-      if (Number(ranks[index]) > 0) candidates.push(index);
+  const mainland = region === 'cn';
+  const validRanks = typeof cnPlayback === 'string' && cnPlayback.length === rows.length && !/[^0-6]/.test(cnPlayback);
+  const stations = [];
+  const byId = new Map();
+  const ranks = [];
+  rows.forEach((row, sourceIndex) => {
+    if (mainland) {
+      if (!validRanks || cnPlayback[sourceIndex] === '0') return;
+      ranks.push(Number(cnPlayback[sourceIndex]));
     }
-    const cleanMinute = index => Number(ranks[index]) >= 3;
-    return { ranks, candidates, openers: openers.filter(cleanMinute), picks: new Set([...picks].filter(cleanMinute)) };
-  }
-  return { ranks: null, candidates: Array.from({ length: count }, (_, i) => i), openers, picks };
+    const station = Object.fromEntries(fields.map((field, i) => [field, row[i]]));
+    byId.set(station.id, stations.length);
+    stations.push(station);
+  });
+
+  const selectedPicks = new Set(picks.map(id => byId.get(id))
+    .filter(i => i !== undefined && (!mainland || ranks[i] >= 3)));
+  return {
+    stations,
+    byId,
+    selection: {
+      candidates: stations.map((_, i) => i),
+      picks: selectedPicks,
+      openers: openingIds.map(id => byId.get(id)).filter(i => selectedPicks.has(i)),
+      ranks: mainland ? ranks : null,
+    },
+  };
 }

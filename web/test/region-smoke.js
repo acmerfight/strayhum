@@ -10,7 +10,10 @@ const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', 
 const stations = rows.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
 const streams = new Map(stations.map(s => [s.url, s]));
 const verifiedIds = new Set(stations.filter((_, i) => Number(cnPlayback[i]) >= 3).map(s => s.id));
-const fip = stations.find(s => s.name === 'Fip');
+const unavailable = stations.filter((_, i) => cnPlayback[i] === '0');
+const hidden = unavailable.find(s => s.name.length > 20 &&
+  stations.filter(other => other.name.toLowerCase().includes(s.name.toLowerCase())).length === 1);
+const saved = stations.find(s => s.name === 'EthiOldies');
 // A generated 20-second, 200 Hz tone lets Chromium decode, pause and resume
 // the same stream in both modes, even when a broadcaster is offline.
 const tone = readFileSync(new URL('./fixtures/tone.wav', import.meta.url));
@@ -86,23 +89,38 @@ async function verify(page, region, openingPool, preferred) {
   });
   assert.deepEqual(draws, [preferred[1], preferred[0]]);
 
-  // Cold navigation cancels pending draws. A shared saved station is always playable.
+  // A stored global favorite survives a region change. Only locally available
+  // IDs appear in Find and Kept, including IDs arriving through a shared link.
+  const oldFavorite = unavailable.find(s => s.id !== hidden.id);
+  await page.evaluate(id => localStorage.setItem('strayhum.kept', JSON.stringify([id])), oldFavorite.id);
   await page.goto('about:blank');
-  url.hash = 'kept=' + fip.id;
+  url.hash = 'kept=' + [hidden.id, saved.id].join(',');
   await page.addInitScript(() => {
     window.Audio = class extends Audio {
       constructor(...args) { super(...args); window.stationAudio = this; }
     };
   });
-  await page.route(fip.url, route => route.fulfill({ contentType: 'audio/wav',
+  await page.route(saved.url, route => route.fulfill({ contentType: 'audio/wav',
     headers: { 'Access-Control-Allow-Origin': '*' }, body: tone }));
   await page.goto(url.href);
   await page.locator('body.ready').waitFor();
-  await page.locator('#kept-list button.pick').click();
-  await page.locator('#now-station').getByText(fip.name, { exact: true }).waitFor();
+  const visibleCount = region === 'cn' ? 1 : 3;
+  assert.equal(await page.locator('#kept-list button.pick').count(), visibleCount);
+  assert.equal(await page.locator('#kept-count').textContent(), String(visibleCount));
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('strayhum.kept')));
+  assert.ok(stored.includes(oldFavorite.id));
+  assert.equal(stored.includes(hidden.id), region === 'global');
+  const expectedCount = region === 'cn' ? stations.length - unavailable.length : stations.length;
+  assert.equal(await page.locator('#find-hint').textContent(), expectedCount.toLocaleString('en') + ' stations');
+  const find = page.getByRole('searchbox');
+  await find.fill(hidden.name);
+  assert.equal(await page.locator('#find-list button').count(), region === 'cn' ? 0 : 1);
+  await find.fill('');
+  await page.locator('#kept-list button.pick').filter({ hasText: saved.name }).click();
+  await page.locator('#now-station').getByText(saved.name, { exact: true }).waitFor();
   await page.locator('#toggle').click();
   assert.equal(await page.locator('#toggle').getAttribute('aria-label'), 'Play');
-  const resume = page.waitForRequest(req => req.url() === fip.url);
+  const resume = page.waitForRequest(req => req.url() === saved.url);
   await page.locator('#toggle').click();
   await resume;
   await page.locator('#now:not(.arriving) #now-station').waitFor();
@@ -111,9 +129,9 @@ async function verify(page, region, openingPool, preferred) {
   assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'false');
   // Once a playing stream ends, try the same URL once. If that connection
   // fails, the groove must advance without any user input.
-  await page.unroute(fip.url);
-  const reconnect = page.waitForRequest(req => req.url() === fip.url);
-  const advance = page.waitForRequest(req => streams.has(req.url()) && req.url() !== fip.url);
+  await page.unroute(saved.url);
+  const reconnect = page.waitForRequest(req => req.url() === saved.url);
+  const advance = page.waitForRequest(req => streams.has(req.url()) && req.url() !== saved.url);
   await page.evaluate(() => window.stationAudio.dispatchEvent(new Event('ended')));
   await reconnect;
   await advance;

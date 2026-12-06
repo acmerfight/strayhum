@@ -2,34 +2,39 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildCatalog } from '../cn-catalog.js';
-import { stationSelection } from '../src/region.js';
+import { listeningCatalog } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
 
-function profile(override, edgeRegion, ranks, count) {
-  return stationSelection({ override, edgeRegion, ranks, count, openers: [0], picks: new Set([0]) });
+function fixture(ranks, edgeRegion, override) {
+  const rows = ['a', 'b', 'c', 'd'].map(id => [id]);
+  return listeningCatalog({ fields: ['id'], rows, picks: ['b', 'a', 'c'], cnPlayback: ranks },
+    ['b', 'a'], { edgeRegion, override });
 }
 
-test('a mainland exit is automatic, overrides win, invalid or old data falls back', () => {
-  const select = (override, edge) => profile(override, edge, '106453', 6);
-  assert.deepEqual(select(null, 'cn').openers, []);
-  assert.deepEqual(select('cn', 'global').candidates, [0, 2, 3, 4, 5]);
-  const global = select(null, 'global');
-  assert.deepEqual(global, { openers: [0], picks: new Set([0]), candidates: [0, 1, 2, 3, 4, 5], ranks: null });
-  assert.deepEqual(select('global', 'cn'), global);
-  assert.deepEqual(select('unknown', 'cn'), select(null, 'cn'));
-  for (const ranks of [undefined, '', '00', '7x', ' 6', '6\n']) {
-    assert.deepEqual(profile('cn', null, ranks, 2), profile('global', null, ranks, 2));
+test('a mainland exit is automatic, explicit modes win, invalid overrides use the edge', () => {
+  const ids = (...args) => fixture('1306', ...args).stations.map(s => s.id);
+  assert.deepEqual(ids('cn'), ['a', 'b', 'd']);
+  assert.deepEqual(ids('global', 'cn'), ids('cn'));
+  assert.deepEqual(ids('cn', 'global'), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(ids('cn', 'unknown'), ids('cn'));
+});
+
+test('absent, malformed or all-zero evidence leaves the mainland directory empty', () => {
+  for (const ranks of [undefined, '', '0000', '660', '6607', '0 03', '600\n']) {
+    const { stations, selection } = fixture(ranks, 'cn');
+    assert.deepEqual(stations, []);
+    assert.deepEqual(selection, { candidates: [], picks: new Set(), openers: [], ranks: [] });
+    assert.equal(fixture(ranks, 'global').stations.length, 4);
   }
 });
 
-test('a clean minute qualifies a station only for the editorial lists it belongs to', () => {
-  // 0 is an unverified opener, 1 a verified opener, 2 a pick only, 3 neither.
-  const selection = stationSelection({ edgeRegion: 'cn', count: 4, ranks: '2366',
-    openers: [0, 1], picks: new Set([0, 1, 2]) });
-  assert.deepEqual(selection.openers, [1]);
-  assert.deepEqual([...selection.picks], [1, 2]);
-  assert.deepEqual(selection.candidates, [0, 1, 2, 3]);
+test('local indices preserve ID, evidence and editorial membership after removing a row', () => {
+  const { stations, selection, byId } = fixture('0366', 'cn');
+  assert.deepEqual(stations.map(s => s.id), ['b', 'c', 'd']);
+  assert.equal(byId.has('a'), false);
+  assert.deepEqual(selection, { ranks: [3, 6, 6], candidates: [0, 1, 2], openers: [0], picks: new Set([0, 1]) });
+  assert.equal(pickSearchChannel([0, 1], selection.ranks, () => 0), 1);
 });
 
 test('the edge returns a private country hint on the same catalog response', async () => {
@@ -47,7 +52,8 @@ test('the edge returns a private country hint on the same catalog response', asy
 });
 
 test('CN opening, retries, Anywhere and groove draw from verified streams', () => {
-  const region = profile('cn', null, '6654310', 7);
+  const ids = Array.from({ length: 7 }, (_, i) => String(i));
+  const { selection: region } = listeningCatalog({ fields: ['id'], rows: ids.map(id => [id]), picks: ids, cnPlayback: '6654310' }, ids, { edgeRegion: 'cn' });
   const ctx = { ...region, history: [], heard: new Set(), dead: new Set(), random: () => 0,
     stations: Array.from({length:7}, (_, i) => ({id:String(i),r:.5,a:i/7})), eligible: () => true };
   for (const expected of [0,1,2,3,4,5]) {
@@ -68,7 +74,7 @@ test('CN opening, retries, Anywhere and groove draw from verified streams', () =
 // the same choice, including under restrictive settings and after failures.
 for (const edgeRegion of ['cn', 'global']) {
   test(`${edgeRegion}: opening, discovery and groove respect night, failures and recent history`, () => {
-    const selection = stationSelection({ edgeRegion, count: 3, ranks: '611', openers: [0], picks: new Set([0]) });
+    const { selection } = listeningCatalog({ fields: ['id'], rows: [['a'], ['b'], ['c']], picks: ['a'], cnPlayback: '611' }, ['a'], { edgeRegion });
     const ctx = { ...selection, stations: ['day', 'failed', 'night'].map((id, i) => ({ id, r: .5, a: i })),
       history: [], heard: new Set(), dead: new Set([1]), eligible: s => s.id !== 'day', random: () => 0 };
     assert.equal(pickOpening(ctx), 2);
@@ -83,31 +89,47 @@ for (const edgeRegion of ['cn', 'global']) {
   });
 }
 
-test('build joins exact stream evidence to current catalog order', () => {
-  const {rows, fields, cnPlayback, picks} = JSON.parse(buildCatalog());
-  const editorial = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
-  const byId = new Map(rows.map((row, i) => [row[fields.indexOf('id')], i]));
-  const indices = ids => ids.map(id => byId.get(id));
-  const selection = stationSelection({ edgeRegion: 'cn', count: rows.length, ranks: cnPlayback,
-    openers: indices(editorial.openers), picks: new Set(indices(picks)) });
-  const verified = ids => indices(ids).filter(i => Number(cnPlayback[i]) >= 3);
-  const openers = verified(editorial.openers);
-  assert.deepEqual(selection.openers, openers);
-  assert.deepEqual([...selection.picks], verified(picks));
-  assert.ok(openers.length > 0 && openers.every(i => selection.picks.has(i)));
-  const ctx = { ...selection, stations: rows, history: [], dead: new Set(), eligible: () => true };
-  for (const [i, expected] of openers.entries()) {
+test('every mainland directory row, pick and opener equals its global list intersected with URL evidence', () => {
+  const catalog = JSON.parse(buildCatalog());
+  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  const evidence = new Map(readFileSync(new URL('../../scripts/cn-playback.tsv', import.meta.url), 'utf8')
+    .split('\n').filter(line => line && !line.startsWith('#')).map(line => {
+      const [rank, url] = line.split('\t');
+      return [url, Number(rank)];
+    }));
+  const global = listeningCatalog(catalog, openers, { edgeRegion: 'global' });
+  const cn = listeningCatalog(catalog, openers, { edgeRegion: 'cn' });
+  const stationIds = (view, indices) => Array.from(indices, i => view.stations[i].id);
+  assert.deepEqual(stationIds(global, global.selection.candidates), catalog.rows.map(row => row[catalog.fields.indexOf('id')]));
+  assert.deepEqual(stationIds(global, global.selection.picks), catalog.picks);
+  assert.deepEqual(stationIds(global, global.selection.openers), openers);
+  for (const [list, required] of [['candidates', 1], ['picks', 3], ['openers', 3]]) {
+    const expected = Array.from(global.selection[list], i => global.stations[i])
+      .filter(s => evidence.get(s.url) >= required);
+    assert.deepEqual(stationIds(cn, cn.selection[list]), expected.map(s => s.id), list);
+    if (list === 'candidates') assert.deepEqual(cn.stations, expected);
+  }
+  assert.ok(cn.selection.openers.every(i => cn.selection.picks.has(i)));
+  assert.ok(cn.stations.every(s => !['stream.zeno.fm','listen.radioking.com'].includes(new URL(s.url).hostname)));
+  const ctx = { ...cn.selection, stations: cn.stations, history: [], dead: new Set(), eligible: () => true };
+  for (const [i, expected] of ctx.openers.entries()) {
     for (const fraction of [0, 0.5, 0.999]) {
-      assert.equal(pickOpening({ ...ctx, random: () => (i + fraction) / openers.length }), expected);
+      assert.equal(pickOpening({ ...ctx, random: () => (i + fraction) / ctx.openers.length }), expected);
     }
   }
-  assert.ok(selection.candidates.length > rows.length/2);
-  assert.ok(rows.every((r, i) => !['stream.zeno.fm','listen.radioking.com'].includes(new URL(r[fields.indexOf('url')]).hostname) || cnPlayback[i]==='0'));
 });
 
-test('a grouped result prefers proven channels and a direct choice always works', () => {
-  const selection = profile('cn', null, '0133', 4);
-  assert.equal(pickSearchChannel([0, 1, 2, 3], selection.ranks, () => 0.9), 3);
-  assert.equal(pickSearchChannel([0], selection.ranks, () => 0), 0);
-  assert.equal(pickSearchChannel([0, 1], null, () => 0), 0);
+test('catalog edits rejoin evidence by exact URL and inherit the latest global lists', () => {
+  const verified = 'https://www.ethioldies.com/listen/ethioldies/radio.mp3';
+  const view = (rows, picks, openers) => listeningCatalog(
+    JSON.parse(buildCatalog({ fields: ['id', 'url'], rows, picks })), openers, { edgeRegion: 'cn' });
+  const old = ['existing', verified];
+  assert.deepEqual(view([old], ['existing'], ['existing']).selection.openers, [0]);
+  const changed = view([['existing', verified + '?changed'], ['new', verified + '?new']], ['existing','new'], ['new']);
+  assert.deepEqual(changed.stations, []);
+  const demoted = view([['new', verified + '?new'], old], [], []);
+  assert.deepEqual(demoted.stations.map(s => s.id), ['existing']);
+  assert.deepEqual(demoted.selection.openers, []);
+  assert.equal(demoted.selection.picks.size, 0);
+  assert.deepEqual(view([], ['existing'], ['existing']).stations, []);
 });

@@ -48,7 +48,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   from the 20 stations listed in `openers`. Night only narrows that list to
   stations where it is night. If the stream fails to start, the next attempt
   draws from the remaining eligible openers. Touching the resting needle
-  uses the full set of picks. Each of the first three Anywhere presses per visit
+  uses the same opening list. Each of the first three Anywhere presses per visit
   has an 80% chance to try the picks first. From the fourth press the chance
   is 50%. Otherwise Anywhere draws from the whole catalog. Both pools skip
   stations selected by the previous 50 Anywhere presses in this tab, even
@@ -100,28 +100,40 @@ website request's Cloudflare country code. A mainland exit gets the regional
 selection. Use `/?region=cn` or `/?region=global` to override it, including
 when a proxy routes the website and the streams differently.
 
-Both network modes use the same interface and player. At catalog load,
-`web/src/region.js` supplies the candidate stations, preferred stations,
-the opening list and channel ranks. Keep network-specific choices in those data.
-Change controls, retries and playback in the shared code. The release workflow
-exercises the same browser interactions with both station selections.
+### Directory and editorial membership
 
-Both modes draw uniformly from their available openers and retry from the
-remaining openers after a failed start. The global lists come from `scripts/picks.json`.
-For mainland listeners, each list is filtered separately to streams that
-played at least one clean minute in the Beijing trials. This gives 12 of the
-20 global openers and 24 of the 62 global editorial picks in the current catalog.
-If no eligible opener remains, both modes draw from their wider pool. Anywhere and
-the groove draw from the wider tested set. Night only, recently played
-stations and failed streams narrow the available choices. The full directory
-is searchable and individual stations can always be selected.
+中国大陆的每一份名单，都是对应全球名单中通过北京直连测试的电台子集。这条规则覆盖完整目录、精选和首播，按电台当前的音源 URL 核验。
 
-`scripts/cn-playback.tsv` records evidence against the exact stream URL. The
-Vite build joins those results to the current catalog and ships one rank
-character per row in the same response. To refresh a station, retest its current
-address over a verified mainland connection and update its row using the rank
-definitions in the file. A changed address starts without a rank. The
-`CN_AUTOMATIC` Worker variable can be set to `off` to keep only the explicit
+The global catalog is the source of every station. For each mainland list,
+take the **corresponding global list** and keep exactly the stations whose
+current stream URL meets that list's Beijing direct-playback threshold.
+
+| List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
+| --- | --- | --- | --- |
+| Entire directory | All rows of `web/public/stations.json` | Rank 1 (decoded audio sample) | 15,344 / 12,524 |
+| Editorial picks | Global catalog's pick IDs | Rank 3 (a clean minute in at least one trial) | 62 / 24 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank 3 | 20 / 12 |
+
+Membership follows IDs and the exact tested stream URL. The counts are a dated
+snapshot. A new or changed stream needs evidence for its current URL. Removing
+a global station drops it from every mainland list. Removing it from global
+openers or picks also removes the corresponding mainland membership.
+
+The build joins `scripts/cn-playback.tsv` to the global catalog by URL.
+`web/src/region.js` filters the rows first, then assigns indices for the map,
+Find, saved places, imports, shared links and every playback action. Missing
+or malformed evidence produces an empty mainland directory. Stored favorites
+outside the active directory remain saved for when they are available again.
+Both modes use the same player, uniform opening draw and retry logic. All
+fallbacks draw from the active directory.
+
+`web/test/region.test.js` compares every member of all three mainland lists
+against the global source and the evidence file, including URL changes and
+catalog edits. `web/test/region-smoke.js` exercises both modes in Chromium,
+including a global-only station in search and saved places. Both checks run
+in the production release workflow.
+
+The `CN_AUTOMATIC` Worker variable can be set to `off` to keep only the explicit
 regional entry point during a release.
 
 ## Layout

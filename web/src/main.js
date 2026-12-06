@@ -11,7 +11,7 @@ import { Player } from './player.js';
 import { sunVector, isNight, formatCoord } from './geo.js';
 import { ANYWHERE_RECENT, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
-import { stationSelection } from './region.js';
+import { listeningCatalog } from './region.js';
 import { openers } from '../../scripts/picks.json';
 
 const TEXT = {
@@ -62,13 +62,11 @@ const t = (key, ...args) => {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
-  stations: [],
+  ...listeningCatalog({ fields: [], rows: [] }, []),
   current: -1, // the station whose music is (or was last) playing
   target: -1, // the station the needle is heading for
   history: [], // stations that actually played, for Back
   heard: new Set(), // every station that played this visit
-  editorialPicks: new Set(), // used to order results in the full directory
-  selection: stationSelection({ count: 0 }), // populated when the directory arrives
   retrySelection: null, // how the initiating action chooses again after a failed start
   anywheres: 0, // times Anywhere was asked this visit
   anywhereHistory: store.get('anywhereHistory', [], 'sessionStorage'), // station IDs grouped by press
@@ -437,13 +435,16 @@ function stationButton(i, onPick, { lead = 'place', channels = 1, name = null } 
   return li;
 }
 
+function visibleKeptIds() {
+  return state.kept.filter(id => state.byId.has(id));
+}
+
 function renderKept() {
-  const byId = new Map(state.stations.map((s, i) => [s.id, i]));
+  const ids = visibleKeptIds();
   const list = $('kept-list');
   list.replaceChildren(
-    ...state.kept
-      .map((id) => byId.get(id))
-      .filter((i) => i !== undefined)
+    ...ids
+      .map((id) => state.byId.get(id))
       .map((i) => {
         const li = stationButton(i, (j) => {
           closeIndex();
@@ -464,7 +465,7 @@ function renderKept() {
         return li;
       }),
   );
-  const n = state.kept.length;
+  const n = ids.length;
   $('kept-count').textContent = n ? String(n) : '';
   // The way in says, faintly, that something is kept inside.
   $('index-count').hidden = n === 0;
@@ -482,8 +483,7 @@ function unkeep(id) {
 }
 
 function mergeKept(ids) {
-  const known = new Set(state.stations.map((s) => s.id));
-  const fresh = ids.filter((id) => typeof id === 'string' && known.has(id) && !state.kept.includes(id));
+  const fresh = ids.filter((id) => typeof id === 'string' && state.byId.has(id) && !state.kept.includes(id));
   state.kept = [...state.kept, ...fresh];
   store.set('kept', state.kept);
   renderKept();
@@ -497,7 +497,7 @@ function keptHint(text) {
 }
 
 function keptLink() {
-  return `${location.origin}${location.pathname}#kept=${state.kept.join(',')}`;
+  return `${location.origin}${location.pathname}#kept=${visibleKeptIds().join(',')}`;
 }
 
 // ---------- the index: one drawer for finding, keeping and preferences ----------
@@ -545,7 +545,7 @@ function renderFind() {
     s.find ||= { place: placeOf(s), folded: { place: fold(placeOf(s)), country: fold(regionName(s.cc)), name: fold(s.name) } };
     return s.find;
   };
-  const hits = findHits(state.stations.length, q, labels, state.editorialPicks);
+  const hits = findHits(state.stations.length, q, labels, state.selection.picks);
   const shown = groupByBrand(hits, (i) => state.stations[i].name).slice(0, 40);
   list.replaceChildren(
     ...shown.map((members) =>
@@ -819,8 +819,10 @@ $('kept-link').addEventListener('click', async () => {
   }
 });
 $('kept-export').addEventListener('click', () => {
-  const byId = new Map(state.stations.map((s) => [s.id, s]));
-  const places = state.kept.map((id) => byId.get(id)).filter(Boolean).map((s) => ({ id: s.id, place: placeOf(s), country: s.cc, station: s.name }));
+  const places = visibleKeptIds().map(id => {
+    const s = state.stations[state.byId.get(id)];
+    return { id, place: placeOf(s), country: s.cc, station: s.name };
+  });
   const blob = new Blob([JSON.stringify({ strayhum: 1, kept: places }, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -876,18 +878,14 @@ setInterval(() => {
 async function boot() {
   applyStill();
   const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
-  const { fields, rows, picks = [], cnPlayback } = await res.json();
-  state.stations = rows.map((row) => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
-  const byId = new Map(state.stations.map((s, i) => [s.id, i]));
-  state.editorialPicks = new Set(picks.map((id) => byId.get(id)).filter((i) => i !== undefined));
-  state.selection = stationSelection({
+  Object.assign(state, listeningCatalog(await res.json(), openers, {
     override: new URLSearchParams(location.search).get('region'),
     edgeRegion: res.headers.get('X-Strayhum-Region'),
-    ranks: cnPlayback,
-    count: rows.length,
-    picks: state.editorialPicks,
-    openers: openers.map(id => byId.get(id)).filter(i => state.editorialPicks.has(i)),
-  });
+  }));
+  if (!state.stations.length) {
+    $('drop').disabled = true;
+    $('intro').querySelector('.sub').textContent = 'No stations are available for this network right now.';
+  }
   record.setStations(state.stations);
   applyNightMask();
   // A shared list of kept places arrives in the address: #kept=id,id,…
