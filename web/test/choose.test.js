@@ -6,6 +6,7 @@ import { toDisc } from '../src/geo.js';
 import {
   pickOpening,
   pickAnywhere,
+  recentSelections,
   pickAlongGroove,
   westGap,
   SAME_PLACE,
@@ -22,7 +23,7 @@ function seeded(seed) {
 }
 
 // Stations on one ring (r), spread round the record by angle a.
-const ring = (n, r = 0.5) => Array.from({ length: n }, (_, i) => ({ a: (i / n) * Math.PI * 2, r, night: i % 2 === 0 }));
+const ring = (n, r = 0.5) => Array.from({ length: n }, (_, i) => ({ id: String(i), a: (i / n) * Math.PI * 2, r, night: i % 2 === 0 }));
 const ctxOf = (stations, more = {}) => ({
   stations,
   candidates: stations.map((_, i) => i),
@@ -64,8 +65,8 @@ test('opening retries stay among eligible openers, before falling back to other 
 });
 
 test('the resting needle lands on a pick, never one just heard or dead', () => {
-  const ctx = ctxOf(ring(200), { openers: [3, 5, 7], history: [3], dead: new Set([5]) });
-  for (let k = 0; k < 200; k++) assert.equal(pickOpening(ctx), 7);
+  const ctx = ctxOf(ring(200), { openers: [3, 5, 7], dead: new Set([5]) });
+  for (let k = 0; k < 200; k++) assert.equal(pickOpening(ctx, new Set(['3'])), 7);
 });
 
 test('the resting needle keeps Night only, and falls back to any night station', () => {
@@ -80,40 +81,55 @@ test('the resting needle keeps Night only, and falls back to any night station',
   }
 });
 
-test('the resting needle avoids the last 30 stations heard', () => {
-  const picks = new Set(Array.from({ length: 31 }, (_, i) => i));
-  const ctx = ctxOf(ring(500), { openers: [...picks], history: [...picks].slice(0, 30) });
-  assert.equal(pickOpening(ctx), 30);
+test('the homepage and Anywhere share the same rolling 50-selection exclusion', () => {
+  const ids = Array.from({ length: 51 }, (_, i) => String(i));
+  const indices = ids.map(Number);
+  const ctx = ctxOf(ring(51), { picks: new Set(indices), openers: indices });
+  const recent = ids.slice(0, 50);
+  for (const draw of [pickOpening, pickAnywhere]) {
+    assert.equal(draw(ctx, new Set(recent)), 50);
+    assert.equal(draw(ctx, new Set(recentSelections([...recent, '50']))), 0);
+  }
 });
 
-// The agreed rule, written out so a change to it is a change to this test too.
-test('Anywhere: 80% picks-first for the first 3 presses, then 50%', () => {
-  const N = 1000;
-  const picks = new Set(Array.from({ length: 50 }, (_, i) => i * 20));
-  const share = (nth) => {
-    const ctx = ctxOf(ring(N), { picks, random: seeded(nth) });
-    let hit = 0;
-    const T = 20000;
-    for (let k = 0; k < T; k++) hit += picks.has(pickAnywhere(ctx, nth));
-    return hit / T;
-  };
-  // A press that goes to the whole Earth can land on a pick by chance.
-  const expect = (s) => s + (1 - s) * (picks.size / N);
-  for (const nth of [1, 2, 3]) assert.ok(Math.abs(share(nth) - expect(0.80)) < 0.02, `press ${nth}`);
-  for (const nth of [4, 10, 100]) assert.ok(Math.abs(share(nth) - expect(0.50)) < 0.02, `press ${nth}`);
+test('Anywhere assigns 5:4:1 to disjoint tiers and equal intervals within each tier', () => {
+  const stations = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(id => ({ id }));
+  const ctx = ctxOf(stations, { openers: [0, 1], picks: new Set([0, 1, 2, 3, 4]) });
+  // Every nonempty combination of tiers, including both sides of each boundary.
+  for (let mask = 1; mask < 8; mask++) {
+    const tiers = [[0, 1], [2, 3, 4], [5, 6]];
+    const slots = [0, 0, 0, 0, 0, 1, 1, 1, 1, 2].filter(t => mask & (1 << t));
+    const excluded = new Set(tiers.flatMap((tier, t) => mask & (1 << t) ? [] : tier.map(i => stations[i].id)));
+    slots.forEach((t, slot) => {
+      for (const edge of [0.000001, 0.999999]) {
+        tiers[t].forEach((expected, member) => {
+          const draws = [(slot + edge) / slots.length, (member + 0.5) / tiers[t].length];
+          ctx.random = () => draws.shift();
+          assert.equal(pickAnywhere(ctx, excluded), expected);
+        });
+      }
+    });
+  }
 });
 
-test('Anywhere exclusions apply to both pools, including when picks are exhausted', () => {
+test('Anywhere respects the local catalog, night, failed stations and the selection window', () => {
   const stations = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => ({ id }));
   const ctx = ctxOf(stations, {
-    picks: new Set([0, 1, 2]), history: [3], dead: new Set([2]), eligible: s => s.id !== 'e',
+    candidates: [0, 1, 2, 3, 4], openers: [0], picks: new Set([0, 1, 2]),
+    dead: new Set([2]), eligible: s => s.id !== 'e',
   });
   const excluded = new Set(['a', 'b']);
-  for (const chance of [0, 0.99]) {
-    ctx.random = () => chance;
-    assert.equal(pickAnywhere(ctx, 1, excluded), 5);
-    assert.equal(pickAnywhere(ctx, 4, new Set([...excluded, 'f'])), -1);
-  }
+  assert.equal(pickAnywhere(ctx, excluded), 3);
+  excluded.add('d');
+  assert.equal(pickAnywhere(ctx, excluded), -1);
+  assert.equal(pickOpening(ctx, excluded), -1);
+});
+
+test('existing per-press history migrates to the latest 50 individual selections in order', () => {
+  const ids = Array.from({ length: 52 }, (_, i) => String(i));
+  assert.deepEqual(recentSelections([[ids[0], ids[1], ids[2]], ...ids.slice(3).map(id => [id])]), ids.slice(2));
+  assert.deepEqual(recentSelections(ids), ids.slice(2));
+  assert.deepEqual(recentSelections({}), []);
 });
 
 test('groove: the next station west, in the Earth\'s order', () => {

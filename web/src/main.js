@@ -9,7 +9,7 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
-import { ANYWHERE_RECENT, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
 import { listeningCatalog, carryOver } from './region.js';
 import { openers } from '../../scripts/picks.json';
@@ -65,14 +65,13 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
   loaded: false, // the whole directory has arrived (before it, only the openers)
-  queued: false, // a drop asked for before there was anything to drop on
+  queued: null, // selection requested before its catalog is ready
   current: -1, // the station whose music is (or was last) playing
   target: -1, // the station the needle is heading for
   history: [], // stations that actually played, for Back
   heard: new Set(), // every station that played this visit
   retrySelection: null, // how the initiating action chooses again after a failed start
-  anywheres: 0, // times Anywhere was asked this visit
-  anywhereHistory: store.get('anywhereHistory', [], 'sessionStorage'), // station IDs grouped by press
+  recentIds: recentSelections(store.get('anywhereHistory', [], 'sessionStorage')),
   dead: new Set(), // stations that gave no music this visit
   paused: false,
   failures: 0,
@@ -165,24 +164,20 @@ const chooseRandom = () => pickRandom(choice());
 const chooseAlong = (from) => pickAlongGroove(choice(), from);
 
 function playAnywhere() {
-  if (!state.stations.length) return;
-  const nth = ++state.anywheres;
-  const previous = Array.isArray(state.anywhereHistory) ? state.anywhereHistory.slice(-ANYWHERE_RECENT) : [];
-  const excluded = new Set(previous.flat());
-  const attempts = [];
+  if (!state.loaded) {
+    state.queued = 'anywhere';
+    player.unlock();
+    return;
+  }
+  let attempted = false;
   function draw() {
-    const index = pickAnywhere(choice(), nth, excluded);
+    const index = pickAnywhere(choice(), new Set(state.recentIds));
     if (index < 0) {
-      if (attempts.length) stopAfterMisses();
+      if (attempted) stopAfterMisses();
       else setStatus('No other station matches these settings right now.');
       return;
     }
-    const id = state.stations[index].id;
-    excluded.add(id);
-    attempts.push(id);
-    // Reserve before connecting so rapid presses cannot choose the same stream.
-    state.anywhereHistory = [...previous, attempts].slice(-ANYWHERE_RECENT);
-    store.set('anywhereHistory', state.anywhereHistory, 'sessionStorage');
+    attempted = true;
     go(index, { retrySelection: draw });
   }
   draw();
@@ -272,6 +267,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
     }
     return;
   }
+  state.queued = null;
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
   setPaused(false);
@@ -283,6 +279,12 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following') : t('turning'));
   record.setLevel(0);
   const station = state.stations[index];
+  // Reserve each selection before connecting, including failed and superseded attempts.
+  if (!resume) {
+    state.recentIds.push(station.id);
+    state.recentIds = state.recentIds.slice(-SELECTION_WINDOW);
+    store.set('anywhereHistory', state.recentIds, 'sessionStorage');
+  }
   let settled = false;
   const connecting = player.connect(station).then(
     (c) => ((settled = true), !!c),
@@ -330,10 +332,10 @@ function stopAfterMisses() {
 // drop on. A tap before even those (or with none fitting) is kept, not lost:
 // the needle drops when there is somewhere to go.
 function dropOpening() {
-  state.queued = false;
-  const index = state.stations.length ? pickOpening(choice()) : -1;
+  state.queued = null;
+  const index = state.stations.length ? pickOpening(choice(), new Set(state.recentIds)) : -1;
   if (index < 0 && !state.loaded) {
-    state.queued = true;
+    state.queued = 'opening';
     player.unlock();
     return;
   }
@@ -907,7 +909,7 @@ async function boot() {
   // opener while the directory itself downloads.
   Object.assign(state, listeningCatalog(opening, openers, where));
   state.stations.forEach(placeOnDisc);
-  if (state.queued) dropOpening();
+  if (state.queued === 'opening') dropOpening();
   const body = await res.arrayBuffer();
   // A turn under way lands, and names its place if the music is there, before
   // the directory is set up: that work would stall both.
@@ -934,7 +936,8 @@ async function boot() {
   renderStatic();
   if (indexOpen()) renderFind();
   document.body.classList.add('ready');
-  if (state.queued) dropOpening();
+  if (state.queued === 'opening') dropOpening();
+  else if (state.queued === 'anywhere') playAnywhere();
 }
 
 boot();

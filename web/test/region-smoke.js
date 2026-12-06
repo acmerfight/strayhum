@@ -55,42 +55,48 @@ async function verify(page, region, openingPool, preferred) {
   await page.locator('#drop').click();
   await thirdRequest;
   assert.equal(seen[0], openingPool.at(-1));
+  const openingAttempts = await page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')));
+  assert.deepEqual(openingAttempts.slice(0, seen.length), seen);
   const failed = new Set();
   for (const id of seen) {
     assert.ok(openingPool.includes(id) && !failed.has(id), 'retry a remaining opener');
     failed.add(id);
   }
 
-  // Both the keyboard and the button honor the last 50 presses, including
-  // the oldest entry becoming eligible again on the second draw.
-  const otherIds = stations.map(s => s.id).filter(id => !preferred.includes(id)).slice(0, 49);
+  // Seed an older tab's grouped history. The first opener drops out only
+  // after the shortcut selects a different opener and advances the window.
+  const firstOpener = stations.find(s => openingPool.includes(s.id)).id;
+  const otherIds = stations.filter(s => !preferred.includes(s.id)).slice(0, 49).map(s => s.id);
   await page.evaluate(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids.map(id => [id]))),
-    [preferred[0], ...otherIds]);
+    [firstOpener, ...otherIds]);
   await page.reload();
   await page.locator('body.ready').waitFor();
-  const keyboardStart = page.waitForRequest(req => streams.has(req.url()));
-  await page.evaluate(draw => {
+  const historyAfter = (action, tierDraw = 0) => page.evaluate(({ action, tierDraw }) => {
     const original = Math.random;
-    Math.random = () => draw;
-    try { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })); }
-    finally { Math.random = original; }
-  }, 1 - 0.5 / openingPool.length);
-  assert.equal(streams.get((await keyboardStart).url()).id, openingPool.at(-1));
+    const draws = [tierDraw, 0];
+    Math.random = () => draws.shift() ?? 0;
+    try {
+      if (action === 'click') document.querySelector('#anywhere').click();
+      else document.body.dispatchEvent(new KeyboardEvent('keydown', { key: action, bubbles: true }));
+    } finally { Math.random = original; }
+    return JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory'));
+  }, { action, tierDraw });
+  const afterDrop = await historyAfter('n', 0.999999);
+  assert.equal(afterDrop.length, 50);
+  assert.deepEqual(afterDrop.slice(0, -1), otherIds);
+  assert.ok(openingPool.includes(afterDrop.at(-1)) && afterDrop.at(-1) !== firstOpener);
+  // The stored opener survives a reload and cannot be selected by Anywhere.
   await page.reload();
   await page.locator('body.ready').waitFor();
-  const draws = await page.evaluate(() => {
-    const draw = action => {
-      const original = Math.random;
-      Math.random = () => 0;
-      try { action(); } finally { Math.random = original; }
-      return JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')).at(-1)[0];
-    };
-    return [
-      draw(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true }))),
-      draw(() => document.querySelector('#anywhere').click()),
-    ];
-  });
-  assert.deepEqual(draws, [preferred[1], preferred[0]]);
+  const openingDraw = await historyAfter('r');
+  assert.equal(openingDraw.at(-1), firstOpener);
+  assert.deepEqual(openingDraw.slice(0, -1), afterDrop.slice(1));
+  const editorialDraw = await historyAfter('click', 0.5);
+  assert.ok(preferred.includes(editorialDraw.at(-1)) && !openingPool.includes(editorialDraw.at(-1)));
+  const directoryDraw = await historyAfter('click', 0.9);
+  assert.ok(!preferred.includes(directoryDraw.at(-1)));
+  assert.ok(!editorialDraw.includes(directoryDraw.at(-1)));
+  assert.deepEqual(directoryDraw.slice(0, -1), editorialDraw.slice(1));
 
   // A stored global favorite survives a region change. Only locally available
   // IDs appear in Find and Kept, including IDs arriving through a shared link.

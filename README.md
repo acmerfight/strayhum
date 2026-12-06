@@ -53,11 +53,13 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   from the stations listed in `openers`. Night only narrows that list to
   stations where it is night. If the stream fails to start, the next attempt
   draws from the remaining eligible openers. Touching the resting needle
-  uses the same opening list. Each of the first three Anywhere presses per visit
-  has an 80% chance to try the picks first. From the fourth press the chance
-  is 50%. Otherwise Anywhere draws from the whole catalog. Both pools skip
-  stations selected by the previous 50 Anywhere presses in this tab, even
-  after a refresh. A failed start can try another station on the same press.
+  uses the same opening list. Anywhere draws from three disjoint groups in the
+  current region: 50% openers, 40% other editorial picks, 10% other stations.
+  Each eligible station in the selected group has an equal chance. Empty
+  groups give up their share in proportion to the remaining weights.
+  Opening and Anywhere draws exclude the last 50 station selections in this
+  tab, including the first drop, failed starts and individual retries. The
+  window survives a refresh. Resuming or reconnecting adds no new selection.
   On the groove the Earth's order holds: only where several
   stations share the next longitude (a city) does an unheard pick go first.
   Among equally good search matches, picks come first. A touch on the record

@@ -96,7 +96,7 @@ test('CN opening, retries, Anywhere and groove draw from verified streams', () =
   ctx.dead.clear();
   ctx.eligible = s => Number(s.id) > 3;
   assert.equal(pickOpening(ctx), 4);
-  assert.equal(pickAnywhere(ctx, 1, new Set(['4'])), 5);
+  assert.equal(pickAnywhere(ctx, new Set(['4'])), 5);
   assert.equal(pickAlongGroove(ctx, 0), 5);
   ctx.eligible = () => false;
   assert.equal(pickRandom(ctx), -1);
@@ -110,11 +110,11 @@ for (const edgeRegion of ['cn', 'global']) {
     const ctx = { ...selection, stations: ['day', 'failed', 'night'].map((id, i) => ({ id, r: .5, a: i })),
       history: [], heard: new Set(), dead: new Set([1]), eligible: s => s.id !== 'day', random: () => 0 };
     assert.equal(pickOpening(ctx), 2);
-    assert.equal(pickAnywhere(ctx, 1), 2);
+    assert.equal(pickAnywhere(ctx), 2);
     assert.equal(pickAlongGroove(ctx, 0), 2);
     ctx.history.push(2);
     assert.equal(pickRandom(ctx), 2);
-    assert.equal(pickAnywhere(ctx, 1), -1);
+    assert.equal(pickAnywhere(ctx, new Set(['night'])), -1);
     ctx.dead.add(2);
     assert.equal(pickOpening(ctx), -1);
     assert.equal(pickAlongGroove(ctx, 0), -1);

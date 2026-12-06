@@ -9,11 +9,12 @@
 
 // Stations heard this recently are not chosen again (by count, newest last).
 export const RECENT = 30;
-// Anywhere: the share of presses that go to the picks, at first and after.
-export const EARLY_ANYWHERES = 3;
-export const PICK_SHARE_EARLY = 0.80;
-export const PICK_SHARE_LATER = 0.50;
-export const ANYWHERE_RECENT = 50;
+export const SELECTION_WINDOW = 50;
+
+// Older tabs stored an array of attempted IDs per Anywhere press.
+export function recentSelections(saved) {
+  return Array.isArray(saved) ? saved.flat().filter(id => typeof id === 'string').slice(-SELECTION_WINDOW) : [];
+}
 // The groove: how far from the station's ring (record radius) the next place
 // may lie, tried narrowest first; the least step west (radians); and how close
 // in longitude stations count as one place, where an unheard pick goes first.
@@ -42,11 +43,19 @@ export function pickRandom(ctx) {
   return fallback.length ? one(fallback, ctx.random) : -1;
 }
 
+function availableSelection(ctx, excludedIds, i) {
+  const station = ctx.stations[i];
+  return !excludedIds.has(station.id) && !ctx.dead.has(i) && ctx.eligible(station);
+}
+
 // The intro, resting needle and first keyboard step draw uniformly from one
 // opening list. Retries skip failed stations and use the same draw.
-export function pickOpening(ctx) {
-  const available = ctx.openers.filter(fresh(ctx, recentOf(ctx, RECENT)));
-  return available.length ? one(available, ctx.random) : pickRandom(ctx);
+export function pickOpening(ctx, excludedIds = new Set()) {
+  const available = i => availableSelection(ctx, excludedIds, i);
+  const opening = ctx.openers.filter(available);
+  if (opening.length) return one(opening, ctx.random);
+  const fallback = ctx.candidates.filter(available);
+  return fallback.length ? one(fallback, ctx.random) : -1;
 }
 
 // A search result can represent several channels. Ties have equal weight,
@@ -57,16 +66,24 @@ export function pickSearchChannel(members, ranks, random = Math.random) {
   return one(members.filter(i => Number(ranks[i]) === best), random);
 }
 
-// Both Anywhere pools exclude the same station IDs, including on a failed start.
-export function pickAnywhere(ctx, nth, excludedIds = new Set()) {
-  const isFresh = fresh(ctx, recentOf(ctx, RECENT));
-  const available = i => !excludedIds.has(ctx.stations[i].id) && isFresh(i);
-  if (ctx.random() < (nth <= EARLY_ANYWHERES ? PICK_SHARE_EARLY : PICK_SHARE_LATER)) {
-    const picks = [...ctx.picks].filter(available);
-    if (picks.length) return one(picks, ctx.random);
+// Give each available tier its share regardless of how many stations it has.
+export function pickAnywhere(ctx, excludedIds = new Set()) {
+  const openerIndices = new Set(ctx.openers);
+  const opening = [], editorial = [], other = [];
+  for (const i of ctx.candidates) {
+    if (!availableSelection(ctx, excludedIds, i)) continue;
+    if (openerIndices.has(i)) opening.push(i);
+    else if (ctx.picks.has(i)) editorial.push(i);
+    else other.push(i);
   }
-  const pool = ctx.candidates.filter(available);
-  return pool.length ? one(pool, ctx.random) : -1;
+  const openingWeight = opening.length ? 5 : 0;
+  const editorialWeight = editorial.length ? 4 : 0;
+  const total = openingWeight + editorialWeight + (other.length ? 1 : 0);
+  if (!total) return -1;
+  const draw = ctx.random() * total;
+  if (draw < openingWeight) return one(opening, ctx.random);
+  if (draw < openingWeight + editorialWeight) return one(editorial, ctx.random);
+  return one(other, ctx.random);
 }
 
 // The next place along the groove: roughly the same latitude, further west.

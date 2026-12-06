@@ -141,8 +141,7 @@ three, Paris and Rio several.
 - Beijing Music Radio is not a pick: its server answered too slowly in every
   real-browser test.
 
-The picks only steer what the record chooses for you, and nothing on screen
-marks them:
+The following table records the 2026-12-04 behavior. See the [current station policy](station-policy.md) for today’s opening and Anywhere rules.
 
 | Trigger | Rule |
 |---|---|
