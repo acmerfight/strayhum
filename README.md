@@ -171,6 +171,22 @@ in the production release workflow.
 The `CN_AUTOMATIC` Worker variable can be set to `off` to keep only the explicit
 regional entry point during a release.
 
+### Private FIP listening study
+
+The separate `wrangler.fip-study.json` deployment serves the password-protected
+`/fip-study/` preview. The homepage, assets, directory and live audio all pass
+through the authentication check. Set the Worker secret `STUDY_PASSWORD` for
+the `listener` account. Deploy with `wrangler deploy --config wrangler.fip-study.json`.
+The normal build and production release use the public catalog and Worker.
+
+In this preview the FIP ID has one alternate playback URL for mainland mode.
+The global mode plays its original official URL. The mainland alternate must
+match both the station ID and its current global URL, and its own HTTPS address
+must have Beijing playback evidence. The full and early opening catalogs use
+the same ranks and editorial rules. If the upstream changes, give the relay a
+new URL and test it again. The Worker streams only the fixed official AAC feed
+and keeps listener credentials out of its upstream request.
+
 ## Layout
 
 - `web/`: the site (Vite + three.js). `pnpm install && pnpm dev`, then open

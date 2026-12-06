@@ -55,17 +55,27 @@ export function playbackRanks(shortChecks, minuteTrials) {
 
 // Keep ranks and rows in the same response, even across a rolling release.
 // Match the verified URL so a changed stream must earn its own rank.
-export function buildCatalog(catalog) {
-  return JSON.stringify(rankedCatalog(catalog));
+export function buildCatalog(catalog, regionalSources) {
+  return JSON.stringify(rankedCatalog(catalog, regionalSources));
 }
 
-function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8'))) {
+function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = []) {
   const trials = readFileSync(trialsUrl, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   const ranks = playbackRanks(readFileSync(evidenceUrl, 'utf8'), trials);
   const urlColumn = catalog.fields.indexOf('url');
   if (urlColumn < 0) throw new Error('Catalog is missing stream URLs');
-  catalog.cnPlayback = catalog.rows.map(row => ranks.get(row[urlColumn]) ?? '0').join('');
-  return catalog;
+  const idColumn = catalog.fields.indexOf('id');
+  const overrides = new Map(regionalSources.map(source => [source.id, source]));
+  const cnSources = {};
+  const cnPlayback = catalog.rows.map(row => {
+    const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
+    if (source && source.direct === direct && ranks.has(source.url)) {
+      cnSources[id] = source.url;
+      return ranks.get(source.url);
+    }
+    return ranks.get(direct) ?? '0';
+  }).join('');
+  return { ...catalog, cnPlayback, cnSources: Object.keys(cnSources).length ? cnSources : undefined };
 }
 
 // The opening stations' rows, ranks and picks, in the catalog's own shape, so
@@ -78,21 +88,22 @@ export function openingCatalog(catalog = rankedCatalog(), openers = JSON.parse(r
     fields: catalog.fields,
     rows: kept.map(i => catalog.rows[i]),
     picks: (catalog.picks ?? []).filter(id => ids.has(id)),
+    ...(catalog.cnSources && { cnSources: Object.fromEntries(Object.entries(catalog.cnSources).filter(([id]) => ids.has(id))) }),
     cnPlayback: kept.map(i => catalog.cnPlayback[i]).join(''),
   };
 }
 
-export function mainlandCatalog() {
+export function mainlandCatalog(regionalSources = []) {
   return {
     name: 'mainland-catalog',
     resolveId(id) {
       return id === OPENING ? `\0${OPENING}` : null;
     },
     load(id) {
-      return id === `\0${OPENING}` ? `export default ${JSON.stringify(openingCatalog())};` : null;
+      return id === `\0${OPENING}` ? `export default ${JSON.stringify(openingCatalog(rankedCatalog(undefined, regionalSources)))};` : null;
     },
     generateBundle() {
-      const catalog = buildCatalog();
+      const catalog = buildCatalog(undefined, regionalSources);
       this.emitFile({ type: 'asset', fileName: 'stations.json', source: catalog });
       // The edge serves this to brotli clients; on-the-fly compression stops at a lower quality.
       this.emitFile({ type: 'asset', fileName: 'stations.json.br', source: brotliCompressSync(catalog, {
@@ -102,7 +113,7 @@ export function mainlandCatalog() {
     configureServer(server) {
       server.middlewares.use('/stations.json', (_request, response) => {
         response.setHeader('Content-Type', 'application/json');
-        response.end(buildCatalog());
+        response.end(buildCatalog(undefined, regionalSources));
       });
     },
   };

@@ -5,6 +5,7 @@ import { buildCatalog, openingCatalog, playbackRanks } from '../cn-catalog.js';
 import { listeningCatalog, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
+import { fipStudySource } from '../../worker/fip-study-source.js';
 
 function fixture(ranks, edgeRegion, override) {
   const rows = ['a', 'b', 'c', 'd'].map(id => [id]);
@@ -213,4 +214,27 @@ test('indices held before the directory arrives are carried over by station ID',
   assert.deepEqual(carryOver(held, from, to), {
     current: 1, target: -1, retriedFor: -1, history: [3, 1], heard: new Set([3, 1]), dead: new Set([3]),
   });
+});
+
+
+test('a regional stream uses its own evidence in both catalogs and leaves global playback intact', () => {
+  const source = { ...fipStudySource, direct: 'https://example.org/direct' };
+  const ids = [source.id];
+  const input = { fields: ['id', 'url'], rows: [[source.id, source.direct]], picks: ids };
+  const build = override => JSON.parse(buildCatalog(input, [override]));
+  const study = build(source);
+  for (const catalog of [study, openingCatalog(study, ids)]) {
+    const global = listeningCatalog(catalog, ids, { edgeRegion: 'cn', override: 'global' });
+    const cn = listeningCatalog(catalog, ids, { edgeRegion: 'global', override: 'cn' });
+    assert.equal(global.stations[0].url, source.direct);
+    assert.equal(cn.stations[0].url, source.url);
+    assert.deepEqual(cn.selection.openers, [0]);
+    assert.ok(cn.selection.picks.has(0));
+  }
+  for (const catalog of [JSON.parse(buildCatalog(input)), JSON.parse(buildCatalog(study)),
+    build({ ...source, direct: 'stale' }),
+    build({ ...source, url: 'https://example.org/untested' })]) {
+    assert.equal(catalog.cnSources, undefined);
+    assert.equal(catalog.cnPlayback, '0');
+  }
 });

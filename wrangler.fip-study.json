@@ -1,0 +1,16 @@
+{
+  "name": "strayhum-fip-private-study",
+  "main": "worker/fip-study.js",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "strayhum.com/fip-study/*", "zone_name": "strayhum.com" }],
+  "vars": { "CN_AUTOMATIC": "on" },
+  "build": { "command": "pnpm --dir web exec vite build --mode fip-study" },
+  "assets": {
+    "directory": "./web/dist-fip-study",
+    "binding": "ASSETS",
+    "not_found_handling": "none",
+    "run_worker_first": true
+  }
+}

@@ -1,6 +1,6 @@
 // Build the listener's entire directory before assigning indices. Every map
 // point, search result, saved ID and automatic choice resolves into this array.
-export function listeningCatalog({ fields, rows, picks = [], cnPlayback }, openingIds, { override, edgeRegion } = {}) {
+export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSources }, openingIds, { override, edgeRegion } = {}) {
   const region = ['cn', 'global'].includes(override) ? override : edgeRegion;
   const mainland = region === 'cn';
   const validRanks = typeof cnPlayback === 'string' && cnPlayback.length === rows.length && !/[^0-6]/.test(cnPlayback);
@@ -13,6 +13,7 @@ export function listeningCatalog({ fields, rows, picks = [], cnPlayback }, openi
       ranks.push(Number(cnPlayback[sourceIndex]));
     }
     const station = Object.fromEntries(fields.map((field, i) => [field, row[i]]));
+    if (mainland && cnSources?.[station.id]) station.url = cnSources[station.id];
     byId.set(station.id, stations.length);
     stations.push(station);
   });
