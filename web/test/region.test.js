@@ -11,10 +11,10 @@ function profile(override, edgeRegion, ranks, count) {
 
 test('a mainland exit is automatic, overrides win, invalid or old data falls back', () => {
   const select = (override, edge) => profile(override, edge, '106453', 6);
-  assert.deepEqual(select(null, 'cn').openingTiers, [[2], [4], [3], [5]]);
+  assert.deepEqual(select(null, 'cn').openers, [2, 3, 4, 5]);
   assert.deepEqual(select('cn', 'global').candidates, [0, 2, 3, 4, 5]);
   const global = select(null, 'global');
-  assert.deepEqual(global, { openingTiers: [[0]], picks: new Set([0]), candidates: [0, 1, 2, 3, 4, 5], ranks: null });
+  assert.deepEqual(global, { openers: [0], picks: new Set([0]), candidates: [0, 1, 2, 3, 4, 5], ranks: null });
   assert.deepEqual(select('global', 'cn'), global);
   assert.deepEqual(select('unknown', 'cn'), select(null, 'cn'));
   for (const ranks of [undefined, '', '00', '7x', ' 6', '6\n']) {
@@ -76,9 +76,15 @@ for (const edgeRegion of ['cn', 'global']) {
 test('build joins exact stream evidence to current catalog order', () => {
   const {rows,fields,cnPlayback} = JSON.parse(buildCatalog());
   const selection = profile('cn', null, cnPlayback, rows.length);
-  const names = tier => selection.openingTiers[tier].map(i=>rows[i][fields.indexOf('name')]).sort();
-  assert.deepEqual(names(0), ['EthiOldies','La 2x4']);
-  assert.deepEqual(names(1), ['Oroko Radio']);
+  const openers = rows.map((_, i) => i).filter(i => Number(cnPlayback[i]) >= 3);
+  assert.equal(openers.length, 24);
+  assert.deepEqual(selection.openers, openers);
+  const ctx = { ...selection, stations: rows, history: [], dead: new Set(), eligible: () => true };
+  for (const [i, expected] of openers.entries()) {
+    for (const fraction of [0, 0.5, 0.999]) {
+      assert.equal(pickOpening({ ...ctx, random: () => (i + fraction) / openers.length }), expected);
+    }
+  }
   assert.ok(selection.candidates.length > rows.length/2);
   assert.ok(rows.every((r, i) => !['stream.zeno.fm','listen.radioking.com'].includes(new URL(r[fields.indexOf('url')]).hostname) || cnPlayback[i]==='0'));
 });

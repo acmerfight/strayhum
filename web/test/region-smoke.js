@@ -9,8 +9,7 @@ const { fields, rows, picks, cnPlayback } = JSON.parse(buildCatalog());
 const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
 const stations = rows.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
 const streams = new Map(stations.map(s => [s.url, s]));
-const idsAtRank = rank => stations.filter((_, i) => Number(cnPlayback[i]) === rank).map(s => s.id);
-const mainlandPicks = [6, 5, 4, 3].flatMap(idsAtRank);
+const mainlandPicks = stations.filter((_, i) => Number(cnPlayback[i]) >= 3).map(s => s.id);
 const fip = stations.find(s => s.name === 'Fip');
 // A generated 20-second, 200 Hz tone lets Chromium decode, pause and resume
 // the same stream in both modes, even when a broadcaster is offline.
@@ -19,7 +18,7 @@ const target = process.argv[2];
 const server = target ? null : await preview({ root: fileURLToPath(new URL('../', import.meta.url)), preview: { port: 0 } });
 const base = target ?? server.resolvedUrls.local[0];
 
-async function verify(page, region, tiers, preferred) {
+async function verify(page, region, openingPool, preferred) {
   const url = new URL(base);
   if (target) {
     url.searchParams.set('region', region);
@@ -29,20 +28,19 @@ async function verify(page, region, tiers, preferred) {
       await route.fulfill({ response, headers: { ...response.headers(), 'X-Strayhum-Region': region } });
     });
   }
-  const firstTier = tiers[0];
   const seen = [];
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route(u => streams.has(u.href), route => route.abort('failed'));
   await page.goto(url.href);
   await page.locator('body.ready').waitFor();
-  // Choose interval 1 of the opening tier, then let actual retries run.
+  // Select the last opener through the homepage and let actual retries run.
   await page.locator('#drop').evaluate((button, draw) => {
     button.addEventListener('click', () => {
       const original = Math.random;
       Math.random = () => { Math.random = original; return draw; };
     }, { capture: true, once: true });
-  }, 1.5 / firstTier.length);
+  }, 1 - 0.5 / openingPool.length);
   const thirdRequest = page.waitForRequest(req => {
     const station = streams.get(req.url());
     if (station && seen.at(-1) !== station.id) seen.push(station.id);
@@ -50,11 +48,10 @@ async function verify(page, region, tiers, preferred) {
   });
   await page.locator('#drop').click();
   await thirdRequest;
-  assert.equal(seen[0], firstTier[1]);
+  assert.equal(seen[0], openingPool.at(-1));
   const failed = new Set();
   for (const id of seen) {
-    const nextTier = tiers.find(tier => tier.some(candidate => !failed.has(candidate)));
-    assert.ok(nextTier.includes(id) && !failed.has(id), 'retry the highest remaining opening tier');
+    assert.ok(openingPool.includes(id) && !failed.has(id), 'retry a remaining opener');
     failed.add(id);
   }
 
@@ -71,8 +68,8 @@ async function verify(page, region, tiers, preferred) {
     Math.random = () => draw;
     try { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'n', bubbles: true })); }
     finally { Math.random = original; }
-  }, 1.5 / firstTier.length);
-  assert.equal(streams.get((await keyboardStart).url()).id, firstTier[1]);
+  }, 1 - 0.5 / openingPool.length);
+  assert.equal(streams.get((await keyboardStart).url()).id, openingPool.at(-1));
   await page.reload();
   await page.locator('body.ready').waitFor();
   const draws = await page.evaluate(() => {
@@ -126,12 +123,12 @@ async function verify(page, region, tiers, preferred) {
 let browser;
 try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-  for (const [region, tiers, preferred] of [
-    ['global', [openers], picks],
-    ['cn', [6, 5, 4, 3].map(idsAtRank), mainlandPicks],
+  for (const [region, openingPool, preferred] of [
+    ['global', openers, picks],
+    ['cn', mainlandPicks, mainlandPicks],
   ]) {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
-    await verify(page, region, tiers, preferred);
+    await verify(page, region, openingPool, preferred);
     await page.close();
     console.log(`${region}: opening, retries, Anywhere, keyboard start, saved station, pause, resume, Keep and stream loss passed.`);
   }

@@ -28,7 +28,7 @@ const TAU = Math.PI * 2;
 export const westGap = (from, to) => (((from.a - to.a) % TAU) + TAU) % TAU;
 
 // ctx: { stations, picks: Set, heard: Set, history: [], dead: Set,
-//        candidates, openingTiers, eligible(station) -> bool, random() -> [0, 1) }
+//        candidates, openers, eligible(station) -> bool, random() -> [0, 1) }
 const one = (list, random) => list[Math.floor(random() * list.length)];
 const fresh = (ctx, recent) => (i) => ctx.eligible(ctx.stations[i]) && !recent.has(i) && !ctx.dead.has(i);
 const recentOf = (ctx, n) => new Set(ctx.history.slice(-n));
@@ -42,20 +42,11 @@ export function pickRandom(ctx) {
   return fallback.length ? one(fallback, ctx.random) : -1;
 }
 
-// A pick, or -1 when none fits (Night only, all heard lately).
-function pickFromPicks(ctx, picks) {
-  const list = [...picks].filter(fresh(ctx, recentOf(ctx, RECENT)));
-  return list.length ? one(list, ctx.random) : -1;
-}
-
-// The intro, resting needle and first keyboard step all try the opening tiers
-// in order, then the wider pool. A failed attempt follows the same route.
+// The intro, resting needle and first keyboard step draw uniformly from one
+// opening list. Retries skip failed stations and use the same draw.
 export function pickOpening(ctx) {
-  for (const tier of ctx.openingTiers) {
-    const index = pickFromPicks(ctx, tier);
-    if (index >= 0) return index;
-  }
-  return pickRandom(ctx);
+  const available = ctx.openers.filter(fresh(ctx, recentOf(ctx, RECENT)));
+  return available.length ? one(available, ctx.random) : pickRandom(ctx);
 }
 
 // A search result can represent several channels. Ties have equal weight,

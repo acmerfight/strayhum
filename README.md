@@ -102,13 +102,15 @@ when a proxy routes the website and the streams differently.
 
 Both network modes use the same interface and player. At catalog load,
 `web/src/region.js` supplies the candidate stations, preferred stations,
-opening tiers and channel ranks. Keep network-specific choices in those data.
+the opening list and channel ranks. Keep network-specific choices in those data.
 Change controls, retries and playback in the shared code. The release workflow
 exercises the same browser interactions with both station selections.
 
-The first mainland drop draws from streams that started within eight seconds
-and played a clean minute on both Beijing trials. Retries move through slower
-two-pass openers, then other picks that played a clean minute. Anywhere and
+Both modes draw uniformly from their available openers and retry from the
+remaining openers after a failed start. The mainland list contains the 24
+streams that played at least one clean minute in the Beijing trials. The
+global list contains the 20 editorial openers in `scripts/picks.json`.
+If no eligible opener remains, both modes draw from their wider pool. Anywhere and
 the groove draw from the wider tested set. Night only, recently played
 stations and failed streams narrow the available choices. The full directory
 is searchable and individual stations can always be selected.
