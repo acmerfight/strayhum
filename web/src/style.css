@@ -375,8 +375,10 @@ body.deck-snug .deck .vol input {
   align-items: center;
   gap: 12px;
   color: var(--ink);
-  border-bottom: 1px solid rgba(255, 180, 107, 0.38);
-  padding-bottom: 6px;
+  padding: 11px 20px 11px 16px;
+  border: 1px solid rgba(236, 230, 217, 0.28);
+  border-radius: 999px;
+  transition: border-color 0.3s var(--ease), background 0.3s var(--ease), color 0.3s;
 }
 
 .drop::before {
@@ -596,7 +598,10 @@ body.deck-snug .deck .vol input {
 }
 
 @media (hover: hover) {
-  .act.drop:hover { border-bottom-color: rgba(255, 180, 107, 0.75); }
+  .act.drop:hover {
+    border-color: rgba(255, 180, 107, 0.65);
+    background: rgba(236, 230, 217, 0.05);
+  }
 
   .round:hover {
     border-color: var(--ink);

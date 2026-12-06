@@ -867,8 +867,8 @@ export class Record {
         return;
       }
       if (!drag) {
-        this.setHover(hit ? this.nearest(hit.x, hit.y) : -1, e);
-        if (!hit && onNeedle(e)) this.canvas.style.cursor = 'pointer';
+        const clickable = hit ? this.mode === 'idle' && !this.anim : onNeedle(e);
+        this.setHover(hit ? this.nearest(hit.x, hit.y) : -1, e, clickable);
       }
     });
     el.addEventListener('pointerleave', () => this.setHover(-1));
@@ -942,11 +942,11 @@ export class Record {
     return { x: ((v.x + 1) / 2) * window.innerWidth, y: ((1 - v.y) / 2) * window.innerHeight };
   }
 
-  setHover(i, e) {
+  setHover(i, e, clickable = false) {
+    this.canvas.style.cursor = clickable || i >= 0 ? 'pointer' : 'default';
     if (i === this.hoverIndex && i < 0) return;
     this.hoverIndex = i;
     if (this.lightUniforms) this.lightUniforms.uHover.value = i;
-    this.canvas.style.cursor = i >= 0 ? 'pointer' : 'default';
     this.emit('hover', i, e ? { x: e.clientX, y: e.clientY } : null);
   }
 
