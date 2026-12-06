@@ -497,6 +497,12 @@ body.deck-snug .deck .vol input {
   line-height: 1.25;
 }
 
+@media (aspect-ratio > 29/20) {
+  #now-station {
+    text-wrap: balance;
+  }
+}
+
 .station .meta {
   font-family: var(--mono);
   font-weight: 400;
