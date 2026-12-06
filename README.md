@@ -123,9 +123,9 @@ selected stream URL meets that list's playback threshold on a Beijing connection
 
 | List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
 | --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,557 |
-| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 57 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 21 |
+| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,347 / 12,560 |
+| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 66 / 60 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 29 / 29 |
 
 The mainland defaults to the global stream. An approved alternate needs two
 clean Beijing trials and a recorded unsuccessful minute on the exact global

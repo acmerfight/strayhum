@@ -441,6 +441,27 @@
       "place": "Guangdong",
       "role": "everyday",
       "why": "Guangdong Radio and Television’s music channel, a local sound from southern China."
+    },
+    {
+      "id": "9529d080-19fb-42bd-8f1d-ec1a58c57723",
+      "station": "NTS Channel 2",
+      "place": "London",
+      "role": "independent",
+      "why": "The second live NTS schedule gives resident and guest DJs a separate programme from Channel 1."
+    },
+    {
+      "id": "84cf4b46-8cf8-5035-a7b8-87aa6475dddb",
+      "station": "The Lot Radio",
+      "place": "Brooklyn",
+      "role": "independent",
+      "why": "Resident and visiting DJs broadcast from the Greenpoint kiosk in Brooklyn."
+    },
+    {
+      "id": "eec6dc9b-79de-4609-8c6d-88f2bfeb8110",
+      "station": "BBC Radio 6 Music",
+      "place": "Salford",
+      "role": "standard",
+      "why": "Presenter-led alternative music brings independent releases and the BBC archives into the same programme."
     }
   ],
   "openers": [
@@ -464,6 +485,14 @@
     "6b0831ab-3ace-4529-9eb3-dd0074f9579c",
     "f821dd0f-72b5-4604-bcc7-2921e46e5dd9",
     "0df7ff35-422f-4599-be5d-b9d84599e0cb",
-    "2a196f5e-1a14-4f97-b1e3-c4b67d092cfe"
+    "2a196f5e-1a14-4f97-b1e3-c4b67d092cfe",
+    "9529d080-19fb-42bd-8f1d-ec1a58c57723",
+    "84cf4b46-8cf8-5035-a7b8-87aa6475dddb",
+    "b8634a5a-6a46-432c-bc01-f1e3a3c4b2bf",
+    "bae70c5c-9f3f-42fc-a83d-6c13920590e0",
+    "5975d184-c0dd-41a8-8da7-cb49a7c77a00",
+    "18972386-6d5e-47d0-8524-665f0b5cf90c",
+    "eec6dc9b-79de-4609-8c6d-88f2bfeb8110",
+    "e33244cc-4fa9-11e8-a4d1-52543be04c81"
   ]
 }

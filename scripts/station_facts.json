@@ -1838,5 +1838,45 @@
     "station": "NTS Channel 1",
     "url": "https://audio-edge-3mayu.fra.h.radiomast.io/nts1",
     "source": "Radio Mast Frankfurt stream, identified by its ICY name NTS 1. Three Beijing direct browser trials on 2026-12-06 played 60, 60 and 120 seconds without an observed stall."
+  },
+  "9529d080-19fb-42bd-8f1d-ec1a58c57723": {
+    "station": "NTS Channel 2",
+    "name": "NTS Channel 2",
+    "city": "London",
+    "tags": [
+      "eclectic",
+      "electronic"
+    ],
+    "url": "https://audio-edge-3mayu.fra.h.radiomast.io/nts2",
+    "source": "https://www.nts.live/ • Channel 2, Frankfurt Radio Mast edge. The stream identifies itself as NTS 2."
+  },
+  "84cf4b46-8cf8-5035-a7b8-87aa6475dddb": {
+    "station": "The Lot Radio",
+    "name": "The Lot Radio",
+    "city": "Brooklyn",
+    "tags": [
+      "electronic",
+      "house"
+    ],
+    "url": "https://live-test.thelotradio.com/live/vaudio/index.m3u8",
+    "source": "https://www.thelotradio.com/ and https://www.thelotradio.com/about • The audio rendition in the live HLS master from the Brooklyn kiosk.",
+    "hls": true,
+    "countrycode": "US",
+    "direct_check": {
+      "at": "2026-12-06T12:42:00.946Z",
+      "codec": "AAC"
+    }
+  },
+  "eec6dc9b-79de-4609-8c6d-88f2bfeb8110": {
+    "station": "BBC Radio 6 Music (128k)",
+    "name": "BBC Radio 6 Music",
+    "city": "Salford",
+    "tags": [
+      "alternative"
+    ],
+    "url": "https://as-hls-ww-live.akamaized.net/pool_81827798/live/ww/bbc_6music/bbc_6music.isml/bbc_6music-audio=128000.norewind.m3u8",
+    "source": "https://www.bbc.co.uk/6music • International 128 kbps AAC HLS feed. Salford is one of the station’s production centres.",
+    "hls": true,
+    "genre": "alternative"
   }
 }
