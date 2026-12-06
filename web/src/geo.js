@@ -11,6 +11,13 @@ export function toDisc(lat, lon) {
   return [r * Math.cos(lon * DEG), r * Math.sin(lon * DEG)];
 }
 
+// Where a station sits on the record: x, y, ring radius r and angle a (0..2π).
+export function placeOnDisc(s) {
+  const [x, y] = toDisc(s.lat, s.lon);
+  const a = Math.atan2(y, x);
+  return Object.assign(s, { x, y, r: Math.hypot(x, y), a: a < 0 ? a + 2 * Math.PI : a });
+}
+
 export function radiusOf(lat) {
   return Math.sin(((90 - lat) * DEG) / 2) * RADIUS_SCALE;
 }

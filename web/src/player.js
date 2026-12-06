@@ -28,12 +28,23 @@ const loadHls = () =>
     () => null,
   ));
 
+// A tenth of a second of silence (8 kHz, 8-bit WAV), to unlock the iOS element.
+const SILENT_WAV = `data:audio/wav;base64,${btoa(
+  String.fromCharCode(...[0x52, 0x49, 0x46, 0x46], ...le32(36 + 800), ...[0x57, 0x41, 0x56, 0x45, 0x66, 0x6d, 0x74, 0x20],
+    ...le32(16), 1, 0, 1, 0, ...le32(8000), ...le32(8000), 1, 0, 8, 0, ...[0x64, 0x61, 0x74, 0x61], ...le32(800)) +
+    String.fromCharCode(128).repeat(800),
+)}`;
+function le32(n) {
+  return [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >> 24) & 255];
+}
+
 const ATTEMPT_MS = 8000; // per connection attempt
 const STALL_MS = 10000; // playback clock frozen this long = lost
 const SILENCE_MS = 18000; // measured silence this long = dead air
 const SILENCE_RMS = 0.001; // about -60 dBFS
 const TARGET_RMS = 0.11; // loudness the leveller steers toward
 const AGC_LIMIT = 2; // at most ±6 dB of levelling
+const FADE_FROM = 0.01; // -40 dB: music fades in from just audible, not from silence
 
 export class Player {
   constructor() {
@@ -119,6 +130,63 @@ export class Player {
     return buffer;
   }
 
+  // As a turn begins, for a sound at once: the click of the start button,
+  // then the hush of the platter gathering speed until the needle lands.
+  spinUp() {
+    if (!this.needleSound || this.cue?.motor) return;
+    const ctx = this.ensureContext();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const click = ctx.createGain();
+    osc.frequency.setValueAtTime(1900, now);
+    osc.frequency.exponentialRampToValueAtTime(700, now + 0.02);
+    click.gain.setValueAtTime(0.0001, now);
+    click.gain.exponentialRampToValueAtTime(0.12, now + 0.002);
+    click.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+    osc.connect(click).connect(this.fx);
+    osc.start(now);
+    osc.stop(now + 0.05);
+    this.stopCue(0.1);
+    this.hushBuffer ||= this.hush(4);
+    const src = ctx.createBufferSource();
+    src.buffer = this.hushBuffer;
+    src.loop = true;
+    const band = ctx.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 900;
+    band.Q.value = 0.7;
+    const g = ctx.createGain();
+    // About as long as a direct-drive platter takes to reach speed.
+    g.gain.setValueAtTime(0.003, now);
+    g.gain.exponentialRampToValueAtTime(0.025, now + 0.7);
+    src.connect(band).connect(g).connect(this.fx);
+    src.start(now, Math.random() * this.hushBuffer.duration);
+    this.cue = { src, g, motor: true };
+  }
+
+  // Smooth noise without the crackle, for the turning platter.
+  hush(seconds) {
+    const ctx = this.ctx;
+    const buffer = ctx.createBuffer(1, Math.floor(seconds * ctx.sampleRate), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    let v = 0;
+    for (let i = 0; i < data.length; i++) {
+      v = v * 0.9 + (Math.random() * 2 - 1) * 0.1;
+      data[i] = v;
+    }
+    return buffer;
+  }
+
+  // For a tap whose stream starts later (the directory still arriving): audio
+  // may only start inside a tap, so wake the AudioContext now, and on iOS let
+  // the one shared element play once.
+  unlock() {
+    this.ensureContext();
+    if (!IS_IOS || this.shared) return;
+    this.shared = new Audio(SILENT_WAV);
+    this.shared.play().catch(() => {});
+  }
+
   // The needle touches the record: a soft thump, then surface noise that keeps
   // turning under the needle until the music arrives (or the needle lifts).
   needleDrop({ thump = true } = {}) {
@@ -137,7 +205,7 @@ export class Player {
       osc.start(now);
       osc.stop(now + 0.3);
     }
-    this.stopCue(0.05);
+    this.stopCue(this.cue?.motor ? 0.3 : 0.05);
     // Long enough, and entered at a random point, that the crackle never audibly repeats.
     this.noiseBuffer ||= this.surfaceNoise(17);
     const src = ctx.createBufferSource();
@@ -280,7 +348,7 @@ export class Player {
       const g = c.graph.fade.gain;
       const now = this.ctx.currentTime;
       g.cancelScheduledValues(now);
-      g.setValueAtTime(0.0001, now);
+      g.setValueAtTime(FADE_FROM, now);
       g.exponentialRampToValueAtTime(1, now + seconds);
       c.fade = 1;
     } else if (!this.canSetVolume) {
@@ -291,7 +359,8 @@ export class Player {
       const start = performance.now();
       const step = () => {
         if (this.current !== c) return;
-        c.fade = Math.min(1, (performance.now() - start) / (seconds * 1000));
+        const k = Math.min(1, (performance.now() - start) / (seconds * 1000));
+        c.fade = Math.sqrt(FADE_FROM) + (1 - Math.sqrt(FADE_FROM)) * k;
         c.el.volume = this.volume * c.fade * c.fade;
         if (c.fade < 1) requestAnimationFrame(step);
       };

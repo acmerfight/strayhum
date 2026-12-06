@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCatalog } from '../cn-catalog.js';
-import { listeningCatalog } from '../src/region.js';
+import { buildCatalog, openingCatalog } from '../cn-catalog.js';
+import { listeningCatalog, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
 
@@ -132,4 +132,26 @@ test('catalog edits rejoin evidence by exact URL and inherit the latest global l
   assert.deepEqual(demoted.selection.openers, []);
   assert.equal(demoted.selection.picks.size, 0);
   assert.deepEqual(view([], ['existing'], ['existing']).stations, []);
+});
+
+test('the openers bundled with the page give the same opening draw as the whole catalog, in both regions', () => {
+  const catalog = JSON.parse(buildCatalog());
+  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  const opening = openingCatalog(catalog, openers);
+  assert.equal(opening.rows.length, 20);
+  for (const edgeRegion of ['global', 'cn']) {
+    const early = listeningCatalog(opening, openers, { edgeRegion });
+    const full = listeningCatalog(catalog, openers, { edgeRegion });
+    const ids = view => view.selection.openers.map(i => view.stations[i]);
+    assert.deepEqual(ids(early), ids(full), edgeRegion);
+  }
+});
+
+test('indices held before the directory arrives are carried over by station ID', () => {
+  const from = [{ id: 'a' }, { id: 'b' }, { id: 'gone' }];
+  const to = listeningCatalog({ fields: ['id'], rows: [['x'], ['b'], ['y'], ['a']] }, []);
+  const held = { current: 1, target: 2, retriedFor: -1, history: [0, 2, 1], heard: new Set([0, 1]), dead: new Set([2, 0]) };
+  assert.deepEqual(carryOver(held, from, to), {
+    current: 1, target: -1, retriedFor: -1, history: [3, 1], heard: new Set([3, 1]), dead: new Set([3]),
+  });
 });

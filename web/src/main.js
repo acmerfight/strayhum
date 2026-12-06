@@ -8,11 +8,12 @@ import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
-import { sunVector, isNight, formatCoord } from './geo.js';
+import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
 import { ANYWHERE_RECENT, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
-import { listeningCatalog } from './region.js';
+import { listeningCatalog, carryOver } from './region.js';
 import { openers } from '../../scripts/picks.json';
+import opening from 'virtual:opening';
 
 const TEXT = {
   pause: 'Pause',
@@ -63,6 +64,8 @@ const t = (key, ...args) => {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
+  loaded: false, // the whole directory has arrived (before it, only the openers)
+  queued: false, // a drop asked for before there was anything to drop on
   current: -1, // the station whose music is (or was last) playing
   target: -1, // the station the needle is heading for
   history: [], // stations that actually played, for Back
@@ -257,10 +260,11 @@ function setPaused(paused) {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = paused ? 'paused' : 'playing';
 }
 
-// The ritual. The record turns while the stream connects; the needle lands and
-// the surface noise runs until the music arrives. The place is named only once
-// its music is actually playing. A station that gives nothing back is never
-// named: the needle lifts (or slides on) and the record moves on.
+// The ritual. The motor clicks on at once and the record turns while the
+// stream connects; the needle lands and the surface noise runs until the music
+// arrives. The place is named only once its music is actually playing. A
+// station that gives nothing back is never named: the needle lifts (or slides
+// on) and the record moves on.
 async function go(index, { along = false, back = false, resume = false, retrySelection = null } = {}) {
   if (index < 0 || index === undefined) {
     if (state.stations.length) {
@@ -280,19 +284,24 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following') : t('turning'));
   record.setLevel(0);
   const station = state.stations[index];
+  // Sliding along, the needle stays on the record and its crackle goes on.
+  if (travelling) player.needleDrop({ thump: false });
+  else player.spinUp();
   let settled = false;
   const connecting = player.connect(station).then(
     (c) => ((settled = true), !!c),
     () => ((settled = true), false),
   );
-  await record.drop(index, { along: travelling });
+  await record.drop(station, { along: travelling });
   if (seq !== state.seq) return;
-  // Needle down: a soft thump (not when sliding along), then surface noise.
-  player.needleDrop({ thump: !travelling });
+  // Needle down: a soft thump, then surface noise.
+  if (!travelling) player.needleDrop();
   if (!settled) setStatus(t('listening'));
   const ok = await connecting;
   if (seq !== state.seq) return;
-  if (!ok) return miss(index, seq, travelling);
+  // The directory may have arrived meanwhile, numbering the stations anew.
+  index = state.byId.get(station.id) ?? -1;
+  if (!ok || index < 0) return miss(index, seq, travelling);
 
   state.failures = 0;
   state.retrySelection = null;
@@ -321,13 +330,23 @@ function stopAfterMisses() {
   setStatus(t('quiet'));
 }
 
+// Until the directory arrives, the openers bundled with the page are enough to
+// drop on. A tap before even those (or with none fitting) is kept, not lost:
+// it sounds at once, and the needle drops when there is somewhere to go.
 function dropOpening() {
-  if (!state.stations.length) return;
-  go(pickOpening(choice()), { retrySelection: dropOpening });
+  state.queued = false;
+  const index = state.stations.length ? pickOpening(choice()) : -1;
+  if (index < 0 && !state.loaded) {
+    state.queued = true;
+    player.unlock();
+    player.spinUp();
+    return;
+  }
+  go(index, { retrySelection: dropOpening });
 }
 
 function miss(index, seq, travelling) {
-  state.dead.add(index);
+  if (index >= 0) state.dead.add(index);
   state.failures++;
   if (state.failures >= MAX_FAILURES) {
     stopAfterMisses();
@@ -439,6 +458,7 @@ function visibleKeptIds() {
 }
 
 function renderKept() {
+  if (!state.loaded) return; // kept places may lie anywhere in the directory
   const ids = visibleKeptIds();
   const list = $('kept-list');
   list.replaceChildren(
@@ -533,9 +553,9 @@ function renderFind() {
   const list = $('find-list');
   // While you type, the drawer is all results; cleared, it is the index again.
   $('browse').hidden = Boolean(q);
-  if (!q) {
+  if (!q || !state.loaded) {
     list.replaceChildren();
-    $('find-hint').textContent = `${state.stations.length.toLocaleString('en')} stations`;
+    $('find-hint').textContent = state.loaded ? `${state.stations.length.toLocaleString('en')} stations` : '';
     return;
   }
   // Each station's labels are worked out once, on the first search.
@@ -884,11 +904,24 @@ setInterval(() => {
 async function boot() {
   applyStill();
   const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
-  Object.assign(state, listeningCatalog(await res.json(), openers, {
+  const where = {
     override: new URLSearchParams(location.search).get('region'),
     edgeRegion: res.headers.get('X-Strayhum-Region'),
-  }));
+  };
+  // The region is known as soon as the headers are: from here a tap plays an
+  // opener while the directory itself downloads.
+  Object.assign(state, listeningCatalog(opening, openers, where));
+  state.stations.forEach(placeOnDisc);
+  if (state.queued) dropOpening();
+  const body = await res.arrayBuffer();
+  // A turn under way lands, and names its place if the music is there, before
+  // the directory is set up: that work would stall both.
+  await record.settled();
+  await new Promise((resolve) => setTimeout(resolve));
+  const directory = listeningCatalog(JSON.parse(new TextDecoder().decode(body)), openers, where);
+  Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
   if (!state.stations.length) {
+    player.stopCue(0.3);
     $('drop').disabled = true;
     $('intro').querySelector('.sub').textContent = 'No stations are available for this network right now.';
   }
@@ -905,7 +938,9 @@ async function boot() {
     }
   }
   renderStatic();
+  if (indexOpen()) renderFind();
   document.body.classList.add('ready');
+  if (state.queued) dropOpening();
 }
 
 boot();

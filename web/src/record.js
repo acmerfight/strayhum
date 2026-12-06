@@ -5,7 +5,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { landCanvas } from './land.js';
 import { emberProgress } from './listening.js';
-import { toDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
+import { toDisc, placeOnDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
 
 // The Earth seen from above the North Pole, drawn in light: a record whose
 // grooves are the trails of live music stations turning with the planet.
@@ -377,7 +377,7 @@ export class Record {
     this.stations = [];
     this.points = null;
     this.hoverIndex = -1;
-    this.playIndex = -1;
+    this.playing = null; // the station the needle is on or heading for
     this.rot = 0.8;
     this.spin = this.idleSpin();
     this.mode = 'idle'; // idle | seeking | playing
@@ -495,8 +495,7 @@ export class Record {
     const tEmber = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
 
     stations.forEach((s, i) => {
-      const [x, y] = toDisc(s.lat, s.lon);
-      Object.assign(s, { x, y, r: Math.hypot(x, y), a: wrap(Math.atan2(y, x)) });
+      const { x, y } = placeOnDisc(s);
       const sd = Math.random();
       pos.set([x, y, 0.01], i * 3);
       latlon.set([(s.lat * Math.PI) / 180, (s.lon * Math.PI) / 180], i * 2);
@@ -533,7 +532,8 @@ export class Record {
       uTwinkle: this.uniforms.uTwinkle,
       uSize: { value: this.pointSize() },
       uHover: { value: -1 },
-      uPlaying: { value: -1 },
+      // A turn begun before the directory arrived keeps its light.
+      uPlaying: { value: this.playing ? stations.findIndex((s) => s.id === this.playing.id) : -1 },
       uListenProgress: { value: 0 },
       uEmberNow: { value: 0 },
       uCore: { value: this.post ? 2.0 : 1 },
@@ -611,6 +611,7 @@ export class Record {
   }
 
   addListening(i, seconds) {
+    if (!this.points) return; // music heard before the directory arrived leaves no ember
     if (i !== this.listeningIndex) {
       if (this.listeningIndex >= 0) this.endListening(this.listeningIndex);
       this.listeningIndex = i;
@@ -659,13 +660,14 @@ export class Record {
   }
 
   // Turn the record until the station sits under the needle, then lower it.
-  // The first drop of a visit is a full turn; later ones go straight there.
-  drop(index, { along = false } = {}) {
-    const s = this.stations[index];
+  // The station may not be among the lights yet: the first drop can come
+  // before the directory. The first drop of a visit takes at least 1.8 s, a
+  // platter starting and turning; later ones go straight there.
+  drop(s, { along = false } = {}) {
     let delta = wrap(NEEDLE_ANGLE - s.a - this.rot);
     const travelling = along && this.mode === 'playing';
     const first = this.drops === 0;
-    if (first && delta < 1.4) delta += TAU; // the first one is a real turn, never a snap
+    if (first && delta < 0.6) delta += TAU; // the first one is a real turn, never a creep
     // A station just past the needle (let go by hand, or carried there by the
     // Earth) is nudged back into place, not reached by going all the way round.
     let dir = 1;
@@ -674,18 +676,19 @@ export class Record {
       dir = -1;
     }
     const short = this.reducedMotion || this.still;
-    const want = travelling ? Math.min(3.2, 1.2 + delta * 0.9) : first ? 3.4 : 1.4 + delta * 0.22;
+    // The stream connects meanwhile; one not ready at landing gets the crackle.
+    const want = travelling ? Math.min(3.2, 1.2 + delta * 0.9) : first ? 1.8 : 0.8 + delta * 0.07;
     // Carry on from however fast the record is already turning.
     const now = this.anim?.motor ? this.anim.motor.v * (this.anim.dir || 1) : this.mode === 'idle' ? this.spin : 0;
     const v0 = Math.min(CRUISE_MAX, Math.max(0, now * dir));
-    const settle = Math.min(1.4, Math.max(0.9, want * 0.5));
+    const settle = Math.min(1.4, Math.max(travelling ? 0.9 : 0.5, want * 0.5));
     const vc = planTurn(delta, v0, want, settle);
     const duration = motorTime(delta, v0, vc, settle) + settle;
     const motor = { x: 0, v: v0, vc, w: TAU / settle, brake: null, done: false };
     this.drops++;
     this.mode = 'seeking';
-    this.playIndex = index;
-    this.lightUniforms.uPlaying.value = index;
+    this.playing = s;
+    if (this.lightUniforms) this.lightUniforms.uPlaying.value = this.stations.indexOf(s);
     const done = new Promise((resolve) => {
       this.anim = short
         ? // Reduced motion (or Hold still): nothing turns. The record dims, is
@@ -693,9 +696,15 @@ export class Record {
           { cut: true, t: 0, duration: 0.55, rot1: this.rot + delta * dir, r1: s.r, resolve }
         : { t: 0, duration, rot0: this.rot, delta, dir, motor, r0: this.needleR, r1: s.r, travelling, resolve };
     });
+    this.turn = done;
     // A hidden tab draws nothing, so land at once.
     if (document.hidden) this.finishAnim();
     return done;
+  }
+
+  // Resolves once no turn is under way.
+  settled() {
+    return this.anim && !this.anim.parking ? this.turn : Promise.resolve();
   }
 
   // Lift the needle back to its rest beyond the rim.
@@ -703,7 +712,7 @@ export class Record {
     if (this.anim) this.anim.resolve();
     this.canvas.style.opacity = '';
     this.mode = 'idle';
-    this.playIndex = -1;
+    this.playing = null;
     if (this.lightUniforms) this.lightUniforms.uPlaying.value = -1;
     const short = this.reducedMotion || this.still;
     this.anim = { t: 0, duration: short ? 0 : quick ? 0.6 : 1.4, rot0: this.rot, delta: 0, r0: this.needleR, r1: NEEDLE_OUT, parking: true, resolve: () => {} };
@@ -825,8 +834,8 @@ export class Record {
           drag.slip = Math.max(drag.slip, Math.abs(d)); // from where the finger landed
           if (drag.slip < 0.03) return;
           this.mode = 'held';
-          this.playIndex = -1;
-          this.lightUniforms.uPlaying.value = -1;
+          this.playing = null;
+          if (this.lightUniforms) this.lightUniforms.uPlaying.value = -1;
           this.emit('grab');
         }
         this.rot += d;

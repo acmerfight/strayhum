@@ -25,6 +25,16 @@ list as the “Drop the needle” button.
 
 Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
+- A tap is answered with sound at once: the start button clicks and the
+  platter hushes as it gathers speed (sliding along a groove, the needle's
+  crackle simply goes on). The first drop of a visit takes at least 1.8 s;
+  later ones about a second for a near place, never faster than 33⅓ rpm allows.
+  Music fades in from -40 dB, not from silence.
+- The page does not wait for the catalog: the opening stations are bundled
+  with it (`virtual:opening`, built from `scripts/picks.json`), so the needle
+  can drop as soon as the catalog's headers say which region you are in, and a
+  tap before that is kept and played, not lost. The catalog is set up after
+  the turn under way has landed, so it never stalls the ritual.
 - The stream connects while the record turns. When the needle lands, surface
   noise runs until music actually plays, and only then is the place named. A
   station that gives no music is never named: the needle lifts (or slides on
