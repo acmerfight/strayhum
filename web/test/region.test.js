@@ -194,9 +194,10 @@ test('catalog edits rejoin evidence by exact URL and inherit the latest global l
 
 test('the openers bundled with the page give the same opening draw as the whole catalog, in both regions', () => {
   const catalog = JSON.parse(buildCatalog());
-  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  const { picks, openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  assert.deepEqual(catalog.picks, picks.map(pick => pick.id));
   const opening = openingCatalog(catalog, openers);
-  assert.equal(opening.rows.length, 20);
+  assert.equal(opening.rows.length, openers.length);
   for (const edgeRegion of ['global', 'cn']) {
     const early = listeningCatalog(opening, openers, { edgeRegion });
     const full = listeningCatalog(catalog, openers, { edgeRegion });

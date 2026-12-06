@@ -220,3 +220,5 @@
 {"at":"2026-12-05T16:55:51.733Z","url":"https://oroko-radio.radiocult.fm/stream","source":"fresh","start":17.35,"media":60.07,"gap":0,"loud":296,"finished":true,"wall":60.08,"samples":296}
 {"at":"2026-12-06T08:49:12.460Z","url":"https://satellitepull.cnr.cn/live/wxyyzs/playlist.m3u8","source":"recheck","start":8.65,"media":60.12,"gap":0,"loud":253,"finished":true,"wall":60.13,"samples":253}
 {"at":"2026-12-06T08:50:49.573Z","url":"https://satellitepull.cnr.cn/live/wxyyzs/playlist.m3u8","source":"recheck","start":7.03,"media":60.1,"gap":0,"loud":264,"finished":true,"wall":60.11,"samples":264}
+{"at":"2026-12-06T09:11:14.208Z","url":"https://lhttp.qtfm.cn/live/1260/64k.mp3","source":"editorial","start":4.54,"media":60.2,"gap":0,"loud":282,"finished":true,"wall":60.21,"samples":294}
+{"at":"2026-12-06T09:12:49.304Z","url":"https://lhttp.qtfm.cn/live/1260/64k.mp3","source":"editorial","start":7.4,"media":60.08,"gap":0.84,"loud":295,"finished":true,"wall":60.94,"samples":299}

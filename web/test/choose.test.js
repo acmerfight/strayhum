@@ -40,8 +40,8 @@ test('the intro offers each opening station an equal interval of the random draw
   const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
   const byId = new Map(catalog.rows.map((row, i) => [row[0], i]));
   const pool = openers.map(id => byId.get(id));
-  assert.equal(pool.length, 20);
-  assert.equal(new Set(pool).size, 20);
+  assert.ok(pool.length > 0);
+  assert.equal(new Set(pool).size, pool.length);
   assert.ok(openers.every(id => byId.has(id) && catalog.picks.includes(id)));
   const ctx = ctxOf(catalog.rows, { openers: pool });
   pool.forEach((expected, i) => {

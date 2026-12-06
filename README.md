@@ -47,10 +47,10 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   media element play only after a tap has played it, so every station uses
   the one element the first tap unlocked; otherwise each station the record
   moves on to by itself (after a miss, a lost stream or a drift) is refused.
-- In the global selection, when the record chooses for you, it leans on 62 hand-picked stations
+- In the global selection, when the record chooses for you, it leans on the hand-picked stations
   (`scripts/picks.json`: a sound of their place, a steady stream, someone
   choosing the music). The intro’s “Drop the needle” button draws uniformly
-  from the 20 stations listed in `openers`. Night only narrows that list to
+  from the stations listed in `openers`. Night only narrows that list to
   stations where it is night. If the stream fails to start, the next attempt
   draws from the remaining eligible openers. Touching the resting needle
   uses the same opening list. Each of the first three Anywhere presses per visit
@@ -122,8 +122,8 @@ current stream URL meets that list's Beijing direct-playback threshold.
 | List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
 | --- | --- | --- | --- |
 | Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,554 |
-| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 62 / 26 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 20 / 14 |
+| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 63 / 27 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 21 / 15 |
 
 Membership follows IDs and the exact tested stream URL. The counts are a dated
 snapshot. A new or changed stream needs evidence for its current URL. Removing

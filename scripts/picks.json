@@ -434,6 +434,13 @@
       "place": "Beijing",
       "role": "everyday",
       "why": "China National Radio’s national pop music station from Beijing, with a focus on Chinese-language pop."
+    },
+    {
+      "id": "2a196f5e-1a14-4f97-b1e3-c4b67d092cfe",
+      "station": "广东音乐之声",
+      "place": "Guangdong",
+      "role": "everyday",
+      "why": "Guangdong Radio and Television’s music channel, a local sound from southern China."
     }
   ],
   "openers": [
@@ -456,6 +463,7 @@
     "acbeaef9-17d7-498f-ace0-dfbb78caa430",
     "6b0831ab-3ace-4529-9eb3-dd0074f9579c",
     "f821dd0f-72b5-4604-bcc7-2921e46e5dd9",
-    "0df7ff35-422f-4599-be5d-b9d84599e0cb"
+    "0df7ff35-422f-4599-be5d-b9d84599e0cb",
+    "2a196f5e-1a14-4f97-b1e3-c4b67d092cfe"
   ]
 }
