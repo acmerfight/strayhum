@@ -53,7 +53,7 @@ const discFrag = /* glsl */ `
 #define TAU 6.283185307179586
 uniform sampler2D uLand;
 uniform vec3 uSun;
-uniform float uRot, uTime, uOpen, uGrooves, uPlayR, uPlayOn, uLevel;
+uniform float uRot, uTime, uOpen, uIntro, uGrooves, uPlayR, uPlayOn, uLevel;
 varying vec2 vP;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
@@ -88,13 +88,13 @@ void main() {
   float fw = fwidth(g);
   float d = abs(fract(g) - 0.5);
   float groove = smoothstep(0.5 - fw * 1.1, 0.5, d) * (1.0 - smoothstep(0.25, 0.6, fw));
-  col += vec3(0.78, 0.82, 0.88) * groove * (0.02 + 0.03 * land) * uOpen;
+  col += vec3(0.78, 0.82, 0.88) * groove * (0.02 + 0.03 * land + uIntro * (0.008 + 0.002 * land)) * uOpen;
 
   // Two soft sheens fixed to the room, sliding over the turning grooves:
   // the light a record catches, and the first sign that this is one.
   float s = th + uRot;
   float sheen = pow(abs(cos(s - 0.95)), 8.0) * 0.65 + pow(abs(cos(s + 0.6)), 18.0) * 0.35;
-  col += vec3(0.62, 0.68, 0.80) * sheen * (0.02 + 0.085 * groove) * uOpen * smoothstep(0.1, 0.35, r);
+  col += vec3(0.62, 0.68, 0.80) * sheen * (0.02 + 0.085 * groove + uIntro * (0.012 + 0.030 * groove)) * uOpen * smoothstep(0.1, 0.35, r);
 
   // The groove being played: a hairline of light all the way round.
   float dr = abs(r - uPlayR);
@@ -340,6 +340,7 @@ export class Record {
       uRot: { value: 0 },
       uTime: { value: 0 },
       uOpen: { value: reducedMotion ? 1 : 0 },
+      uIntro: { value: 1 },
       uGrooves: { value: 160 },
       uPlayR: { value: 0 },
       uPlayOn: { value: 0 },
@@ -704,6 +705,7 @@ export class Record {
     const vc = planTurn(delta, v0, want, settle);
     const duration = motorTime(delta, v0, vc, settle) + settle;
     const motor = { x: 0, v: v0, vc, w: TAU / settle, brake: null, done: false };
+    this.uniforms.uIntro.value = 0;
     this.drops++;
     this.mode = 'seeking';
     this.playing = s;
@@ -1061,13 +1063,13 @@ export class Record {
     const onRecord = THREE.MathUtils.smoothstep(NEEDLE_OUT - this.needleR, 0.0, 0.06);
     const nl = this.needleLine.material.uniforms;
     nl.uLen.value = len;
-    nl.uA.value = (0.32 + 0.43 * onRecord) * u.uOpen.value;
+    nl.uA.value = (0.32 + 0.43 * onRecord + 0.12 * u.uIntro.value) * u.uOpen.value;
     const tipScale = 26 * px * (1 + u.uLevel.value * 0.5);
     this.needleTip.scale.set(tipScale, tipScale, 1);
     this.needleTip.position.set(this.needleR, 0, 0.03);
     const tu = this.needleTip.material.uniforms;
     // At rest the tip is a small clear amber point (the needle you are asked to drop); playing, as before.
-    tu.uA.value = (0.36 + 0.44 * u.uPlayOn.value + u.uLevel.value * 0.35 * u.uPlayOn.value) * u.uOpen.value;
+    tu.uA.value = (0.36 + 0.16 * u.uIntro.value + 0.44 * u.uPlayOn.value + u.uLevel.value * 0.35 * u.uPlayOn.value) * u.uOpen.value;
     tu.uHot.value = this.post ? 1.4 * u.uPlayOn.value : 0;
     this.index.scale.set(0.035, 1.2 * px, 1);
     this.index.position.set(1.04, 0, 0.02);
