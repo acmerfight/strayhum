@@ -2,8 +2,55 @@ import { readFileSync } from 'node:fs';
 
 const catalogUrl = new URL('./public/stations.json', import.meta.url);
 const evidenceUrl = new URL('../scripts/cn-playback.tsv', import.meta.url);
+const trialsUrl = new URL('../scripts/cn-minute-trials.jsonl', import.meta.url);
 const picksUrl = new URL('../scripts/picks.json', import.meta.url);
 const OPENING = 'virtual:opening';
+
+// A longer trial can establish additional evidence. A failed attempt never
+// erases sound or uninterrupted playback already observed on the same URL.
+export function playbackRanks(shortChecks, minuteTrials) {
+  const ranks = new Map();
+  for (const line of shortChecks.split('\n')) {
+    if (!line || line.startsWith('#')) continue;
+    const [rank, url] = line.split('\t');
+    if (!/^[12]$/.test(rank) || !url?.startsWith('https://')) {
+      throw new Error('Invalid CN short playback evidence');
+    }
+    ranks.set(url, Math.max(ranks.get(url) ?? 0, Number(rank)));
+  }
+
+  const seen = new Set();
+  const cleanStarts = new Map();
+  const nonnegative = n => Number.isFinite(n) && n >= 0;
+  for (const { at, url, start, media, wall, gap, loud, finished } of minuteTrials) {
+    const key = JSON.stringify([url, at]);
+    if (!url?.startsWith('https://') || !Number.isFinite(Date.parse(at)) || seen.has(key) ||
+        !nonnegative(media) || !(start === null || nonnegative(start)) || !(gap === null || nonnegative(gap)) ||
+        !(loud === null || (Number.isInteger(loud) && loud >= 0)) || typeof finished !== 'boolean' ||
+        (wall !== undefined && !nonnegative(wall)) || (media > 0 && (start === null || gap === null)) ||
+        (finished && (media < 60 || wall < 60))) {
+      throw new Error('Invalid or duplicate CN minute trial: ' + key);
+    }
+    seen.add(key);
+    const heard = loud >= 2;
+    const playing = media >= 8 && (heard || loud === null);
+    const shortRank = playing ? 2 : heard ? 1 : 0;
+    ranks.set(url, Math.max(ranks.get(url) ?? 0, shortRank));
+    if (finished && playing && gap < 1) {
+      if (!cleanStarts.has(url)) cleanStarts.set(url, []);
+      cleanStarts.get(url).push(start);
+    }
+  }
+  for (const [url, starts] of cleanStarts) {
+    starts.sort((a, b) => a - b);
+    const secondFastest = starts[1] ?? Infinity;
+    let rank = starts.length === 1 ? 3 : 4;
+    if (secondFastest <= 10) rank = 5;
+    if (secondFastest <= 8) rank = 6;
+    ranks.set(url, rank);
+  }
+  return ranks;
+}
 
 // Keep ranks and rows in the same response, even across a rolling release.
 // Match the verified URL so a changed stream must earn its own rank.
@@ -12,15 +59,8 @@ export function buildCatalog(catalog) {
 }
 
 function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8'))) {
-  const ranks = new Map();
-  for (const line of readFileSync(evidenceUrl, 'utf8').split('\n')) {
-    if (!line || line.startsWith('#')) continue;
-    const [rank, url] = line.split('\t');
-    if (!/^[1-6]$/.test(rank) || !url?.startsWith('https://') || ranks.has(url)) {
-      throw new Error('Invalid or duplicate CN playback evidence');
-    }
-    ranks.set(url, rank);
-  }
+  const trials = readFileSync(trialsUrl, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+  const ranks = playbackRanks(readFileSync(evidenceUrl, 'utf8'), trials);
   const urlColumn = catalog.fields.indexOf('url');
   if (urlColumn < 0) throw new Error('Catalog is missing stream URLs');
   catalog.cnPlayback = catalog.rows.map(row => ranks.get(row[urlColumn]) ?? '0').join('');

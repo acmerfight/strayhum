@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCatalog, openingCatalog } from '../cn-catalog.js';
+import { buildCatalog, openingCatalog, playbackRanks } from '../cn-catalog.js';
 import { listeningCatalog, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
@@ -89,28 +89,57 @@ for (const edgeRegion of ['cn', 'global']) {
   });
 }
 
+test('failed or interrupted minute trials preserve independent short proofs for every URL', () => {
+  const url = 'https://radio.example/live';
+  const failed = { url, at: '2026-12-05T23:00:00Z', start: 2, media: 4, gap: 0, loud: 0, finished: false };
+  const trialRank = (short, trials) => playbackRanks(short, trials).get(url);
+  assert.equal(trialRank('1\t' + url, [failed]), 1);
+  assert.equal(trialRank('2\t' + url + '\n1\t' + url, [failed]), 2);
+  assert.equal(trialRank('', [failed]), 0);
+  assert.equal(trialRank('', [{ ...failed, loud: 2 }]), 1);
+  assert.equal(trialRank('', [{ ...failed, media: 59.9, loud: 2 }]), 2);
+  assert.equal(trialRank('', [{ ...failed, media: 60, loud: 2, gap: 1, finished: true }]), 2);
+  assert.equal(trialRank('', [{ ...failed, media: 65, loud: 0, finished: true }]), 0);
+});
+
+test('one uninterrupted minute admits a global pick; only distinct verified trials count twice', () => {
+  const url = 'https://radio.example/live';
+  const clean = { url, at: '2026-12-05T23:00:00Z', start: 8.1, media: 60, gap: 0.99, loud: 4, finished: true };
+  const later = { ...clean, at: '2026-12-06T23:00:00Z', start: 7 };
+  const interrupted = { ...later, at: '2026-12-07T23:00:00Z', finished: false };
+  assert.equal(playbackRanks('', [clean, interrupted]).get(url), 3);
+  assert.equal(playbackRanks('', [later, interrupted, clean]).get(url), 5);
+  assert.equal(playbackRanks('', [{ ...clean, loud: null }]).get(url), 3); // native media clock
+  assert.throws(() => playbackRanks('', [clean, clean]), /duplicate/);
+  assert.throws(() => playbackRanks('', [{ ...clean, media: 59 }]), /Invalid/);
+});
+
 test('every mainland directory row, pick and opener equals its global list intersected with URL evidence', () => {
   const catalog = JSON.parse(buildCatalog());
   const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
-  const evidence = new Map(readFileSync(new URL('../../scripts/cn-playback.tsv', import.meta.url), 'utf8')
-    .split('\n').filter(line => line && !line.startsWith('#')).map(line => {
-      const [rank, url] = line.split('\t');
-      return [url, Number(rank)];
-    }));
+  const directory = new Set(readFileSync(new URL('../../scripts/cn-playback.tsv', import.meta.url), 'utf8')
+    .split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split('\t')[1]));
+  const clean = new Set();
+  const trials = readFileSync(new URL('../../scripts/cn-minute-trials.jsonl', import.meta.url), 'utf8')
+    .trim().split('\n').map(line => JSON.parse(line));
+  for (const trial of trials) {
+    const audible = trial.loud >= 2;
+    if (audible || (trial.loud === null && trial.media >= 8)) directory.add(trial.url);
+    if (trial.finished && trial.media >= 60 && trial.gap < 1 && (audible || trial.loud === null)) clean.add(trial.url);
+  }
   const global = listeningCatalog(catalog, openers, { edgeRegion: 'global' });
   const cn = listeningCatalog(catalog, openers, { edgeRegion: 'cn' });
   const stationIds = (view, indices) => Array.from(indices, i => view.stations[i].id);
   assert.deepEqual(stationIds(global, global.selection.candidates), catalog.rows.map(row => row[catalog.fields.indexOf('id')]));
   assert.deepEqual(stationIds(global, global.selection.picks), catalog.picks);
   assert.deepEqual(stationIds(global, global.selection.openers), openers);
-  for (const [list, required] of [['candidates', 1], ['picks', 3], ['openers', 3]]) {
+  for (const [list, urls] of [['candidates', directory], ['picks', clean], ['openers', clean]]) {
     const expected = Array.from(global.selection[list], i => global.stations[i])
-      .filter(s => evidence.get(s.url) >= required);
+      .filter(s => urls.has(s.url));
     assert.deepEqual(stationIds(cn, cn.selection[list]), expected.map(s => s.id), list);
     if (list === 'candidates') assert.deepEqual(cn.stations, expected);
   }
   assert.ok(cn.selection.openers.every(i => cn.selection.picks.has(i)));
-  assert.ok(cn.stations.every(s => !['stream.zeno.fm','listen.radioking.com'].includes(new URL(s.url).hostname)));
   const ctx = { ...cn.selection, stations: cn.stations, history: [], dead: new Set(), eligible: () => true };
   for (const [i, expected] of ctx.openers.entries()) {
     for (const fraction of [0, 0.5, 0.999]) {

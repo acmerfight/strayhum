@@ -121,16 +121,40 @@ current stream URL meets that list's Beijing direct-playback threshold.
 
 | List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
 | --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank 1 (decoded audio sample) | 15,344 / 12,524 |
-| Editorial picks | Global catalog's pick IDs | Rank 3 (a clean minute in at least one trial) | 62 / 24 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank 3 | 20 / 12 |
+| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,344 / 12,554 |
+| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 62 / 26 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 20 / 14 |
 
 Membership follows IDs and the exact tested stream URL. The counts are a dated
 snapshot. A new or changed stream needs evidence for its current URL. Removing
 a global station drops it from every mainland list. Removing it from global
 openers or picks also removes the corresponding mainland membership.
 
-The build joins `scripts/cn-playback.tsv` to the global catalog by URL.
+The build combines two independent Beijing evidence sets by exact stream URL.
+`scripts/cn-playback.tsv` records positive short checks (1 for decoded sound,
+2 for verified browser playback). Keep each positive observation, even if a
+later browser or minute check fails. Append repeat minute measurements to
+`scripts/cn-minute-trials.jsonl` with their UTC test time and exact URL.
+Failure to finish a minute cannot erase earlier evidence for that URL.
+
+In a minute trial, `media`, `start` and `gap` are seconds. Two audible samples
+qualify the URL for the directory even if playback stops early. Eight seconds
+of advancing playback earn rank 2, with an audible signal when measurable.
+`loud: null` on advancing native playback means the browser could not read the
+waveform. `finished` records that both real and media time reached 60 seconds
+on the same uninterrupted connection. Rank 3 requires a finished trial with
+a longest observed stall below one second and sound when measurable. Two
+distinct clean trials earn rank 4, or rank 5/6 when two starts take at most
+10/8 seconds respectively. Only the rank 3 threshold determines membership
+in either editorial list.
+
+On 2026-12-06 the old snapshot was rebuilt from the short checks and retained
+minute trials. It had omitted audible samples after browser failures and reset
+short successes to zero after unsuccessful minute trials. The Beijing Telecom
+recheck of CNR MusicRadio recorded 60.12 and 60.10 seconds of playback, with
+253/253 and 264/264 audible observations. Its rows use the same URL join and
+thresholds as every other station.
+
 `web/src/region.js` filters the rows first, then assigns indices for the map,
 Find, saved places, imports, shared links and every playback action. Missing
 or malformed evidence produces an empty mainland directory. Stored favorites
