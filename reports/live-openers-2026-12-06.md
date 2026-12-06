@@ -22,8 +22,12 @@ NTS 两个频道各有独立节目表和电台 ID。第二频道的地理调度�
 
 ## 本次未提升的频道
 
-- **Worldwide FM** 已在两地精选。官网公布的 320 kbps MP3 源在日本顺畅播满一分钟，在北京三轮最长停顿分别为 3.83、7.38、3.54 秒。虽然同一地址曾有一次北京达标记录，本次保留精选身份，暂缓提升首播。[官方直播源说明](https://www.worldwidefm.net/about)
+- **Worldwide FM** 已在两地精选。官网公布的 320 kbps MP3 源在日本顺畅播满一分钟，在北京三轮最长停顿分别为 3.83、7.38、3.54 秒。取得转发授权后，在同一北京出口对本站 Cloudflare 转发地址进行了两次独立测试。两轮都有声音，最长停顿分别为 4.86、3.09 秒，均未达到转发启用门槛。保留全球与大陆原有的精选身份和直连地址。[官方直播源说明](https://www.worldwidefm.net/about)
 - **byyb.radio（表演一波）** 的直播页使用当前站点的 `/api/stream/live.m3u8`。测试了 byyb.radio 和 byyb.live 两个入口，均未能在本站播放器起播，直播清单请求返回 403。未把节目回放作为首播源。[官方直播页](https://byyb.radio/live)
 - **SomaFM** 选测 Groove Salad。不同服务器的官方 MP3 和 AAC 直播均在站内返回 403。广播机构还明确限制第三方网站嵌入。[官方直播链接](https://somafm.com/groovesalad/directstreamlinks.html) · [SomaFM 使用条款](https://somafm.com/legal/tos.html)
 
 北京逐次记录见 [cn-minute-trials.jsonl](../scripts/cn-minute-trials.jsonl)，此次记录的 `source` 为 `opening-audit`。
+
+## 正式站复验
+
+发布后，北京和日本出口自动获得对应地区目录。在两边分别点击首页落针选中 NTS 2、The Lot Radio、BBC Radio 6 Music，共六次真实播放。每次均观测到 60 秒以上媒体推进与实际播放、有声波形，最长停顿记录均为 0 秒。

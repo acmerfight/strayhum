@@ -404,3 +404,5 @@
 {"at":"2026-12-06T12:43:07.534Z","url":"https://lhttp.qtfm.cn/live/1260/64k.mp3","source":"opening-audit","start":3.761,"media":60.096,"wall":60.079,"gap":0,"loud":296,"samples":296,"finished":true}
 {"at":"2026-12-06T12:43:30.448Z","url":"https://worldwide-fm.radiocult.fm/stream","source":"opening-audit","start":1.512,"media":59.992,"wall":85.075,"gap":7.378,"loud":296,"samples":419,"finished":false}
 {"at":"2026-12-06T12:46:41.521Z","url":"https://worldwide-fm.radiocult.fm/stream","source":"opening-audit","start":1.585,"media":60.197,"wall":65.472,"gap":3.538,"loud":297,"samples":322,"finished":true}
+{"at":"2026-12-06T12:58:00.359Z","url":"https://strayhum.com/live/radio/1651c32f-55d8-4429-995d-872ea0dcf520-977b9e8d6d/stream","source":"opening-audit","start":1.999,"media":60.188,"wall":72.134,"gap":4.86,"loud":296,"samples":355,"finished":true}
+{"at":"2026-12-06T12:59:20.176Z","url":"https://strayhum.com/live/radio/1651c32f-55d8-4429-995d-872ea0dcf520-977b9e8d6d/stream","source":"opening-audit","start":1.003,"media":60.143,"wall":64.762,"gap":3.093,"loud":298,"samples":320,"finished":true}
