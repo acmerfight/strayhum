@@ -46,9 +46,38 @@ test('the edge returns a private country hint on the same catalog response', asy
       fetch: async request => { assert.equal(request, req); return Response.json({ rows: [] }); },
     } });
     assert.equal(response.headers.get('X-Strayhum-Region'), expected);
-    assert.equal(response.headers.get('Cache-Control'), 'private, no-store');
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-cache');
+    assert.equal(response.headers.get('Vary'), 'Accept-Encoding');
     assert.deepEqual(await response.json(), { rows: [] });
   }
+});
+
+test('brotli clients get the precompressed catalog, revalidated by its ETag', async () => {
+  const seen = [];
+  const env = { CN_AUTOMATIC: 'on', ASSETS: { fetch: async request => {
+    seen.push(request);
+    const fresh = request.headers.get('If-None-Match') === '"b1"';
+    return new Response(fresh ? null : 'BR', { status: fresh ? 304 : 200,
+      headers: { ETag: '"b1"', 'Content-Type': 'application/octet-stream' } });
+  } } };
+  const ask = etag => {
+    const req = new Request('https://strayhum.com/stations.json', { headers: etag ? { 'If-None-Match': etag } : {} });
+    req.cf = { country: 'CN', clientAcceptEncoding: 'gzip, deflate, br, zstd' };
+    return worker.fetch(req, env);
+  };
+  const full = await ask();
+  assert.equal(seen[0].url, 'https://strayhum.com/stations.json.br');
+  assert.equal(full.status, 200);
+  assert.equal(full.headers.get('Content-Encoding'), 'br');
+  assert.equal(full.headers.get('Content-Type'), 'application/json');
+  assert.equal(full.headers.get('ETag'), '"b1"');
+  assert.equal(full.headers.get('X-Strayhum-Region'), 'cn');
+  assert.equal(await full.text(), 'BR');
+  const again = await ask('"b1"');
+  assert.equal(again.status, 304);
+  assert.equal(again.headers.get('X-Strayhum-Region'), 'cn');
+  assert.equal(again.headers.get('Cache-Control'), 'private, no-cache');
+  assert.equal(again.headers.get('Content-Encoding'), null);
 });
 
 test('CN opening, retries, Anywhere and groove draw from verified streams', () => {

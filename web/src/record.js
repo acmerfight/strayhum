@@ -494,11 +494,23 @@ export class Record {
     const tMask = new Float32Array(n * TRAIL_SEGMENTS * 2).fill(1);
     const tEmber = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
 
-    stations.forEach((s, i) => {
+    // One pass of direct writes. Neighbouring segments share their end points,
+    // so each point along a trail is worked out once and written to both.
+    const trailX = new Float64Array(TRAIL_SEGMENTS + 1);
+    const trailY = new Float64Array(TRAIL_SEGMENTS + 1);
+    const trailF = new Float64Array(TRAIL_SEGMENTS + 1);
+    const perStation = TRAIL_SEGMENTS * 2;
+    for (let i = 0; i < n; i++) {
+      const s = stations[i];
       const { x, y } = placeOnDisc(s);
       const sd = Math.random();
-      pos.set([x, y, 0.01], i * 3);
-      latlon.set([(s.lat * Math.PI) / 180, (s.lon * Math.PI) / 180], i * 2);
+      const lat = (s.lat * Math.PI) / 180;
+      const lon = (s.lon * Math.PI) / 180;
+      pos[i * 3] = x;
+      pos[i * 3 + 1] = y;
+      pos[i * 3 + 2] = 0.01;
+      latlon[i * 2] = lat;
+      latlon[i * 2 + 1] = lon;
       seed[i] = sd;
       index[i] = i;
       // Trail behind the light, along its own groove (the record turns counter-clockwise).
@@ -506,23 +518,31 @@ export class Record {
       // along the same geometry, so landing never moves or stretches the star.
       const nativeRatio = (0.05 + 0.2 * Math.pow(Math.random(), 2)) / 0.5;
       const len = 0.5 / Math.max(0.35, s.r);
+      for (let p = 0; p <= TRAIL_SEGMENTS; p++) {
+        const f = p < NATIVE_SEGMENTS ? nativeRatio * (p / NATIVE_SEGMENTS)
+          : nativeRatio + (1 - nativeRatio) * (p - NATIVE_SEGMENTS) / (TRAIL_SEGMENTS - NATIVE_SEGMENTS);
+        const ang = s.a - len * f;
+        trailF[p] = f;
+        trailX[p] = s.r * Math.cos(ang);
+        trailY[p] = s.r * Math.sin(ang);
+      }
+      const first = i * perStation;
+      tSeed.fill(sd, first, first + perStation);
+      tWeight.fill(weight[i], first, first + perStation);
       for (let k = 0; k < TRAIL_SEGMENTS; k++) {
         for (let e = 0; e < 2; e++) {
-          const native = k < NATIVE_SEGMENTS;
-          const nativeFade = native ? (k + e) / NATIVE_SEGMENTS : -1;
-          const f = native ? nativeRatio * nativeFade
-            : nativeRatio + (1 - nativeRatio) * (k + e - NATIVE_SEGMENTS) / (TRAIL_SEGMENTS - NATIVE_SEGMENTS);
-          const ang = s.a - len * f;
-          const v = (i * TRAIL_SEGMENTS + k) * 2 + e;
-          tPos.set([s.r * Math.cos(ang), s.r * Math.sin(ang), 0.005], v * 3);
-          tLatLon.set([(s.lat * Math.PI) / 180, (s.lon * Math.PI) / 180], v * 2);
-          tSeed[v] = sd;
-          tFade[v * 2] = f;
-          tFade[v * 2 + 1] = nativeFade;
-          tWeight[v] = weight[i];
+          const p = k + e;
+          const v = first + k * 2 + e;
+          tPos[v * 3] = trailX[p];
+          tPos[v * 3 + 1] = trailY[p];
+          tPos[v * 3 + 2] = 0.005;
+          tLatLon[v * 2] = lat;
+          tLatLon[v * 2 + 1] = lon;
+          tFade[v * 2] = trailF[p];
+          tFade[v * 2 + 1] = k < NATIVE_SEGMENTS ? p / NATIVE_SEGMENTS : -1;
         }
       }
-    });
+    }
 
     this.lightUniforms = {
       uSun: this.uniforms.uSun,

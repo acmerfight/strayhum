@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 const catalogUrl = new URL('./public/stations.json', import.meta.url);
 const evidenceUrl = new URL('../scripts/cn-playback.tsv', import.meta.url);
@@ -91,7 +92,12 @@ export function mainlandCatalog() {
       return id === `\0${OPENING}` ? `export default ${JSON.stringify(openingCatalog())};` : null;
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'stations.json', source: buildCatalog() });
+      const catalog = buildCatalog();
+      this.emitFile({ type: 'asset', fileName: 'stations.json', source: catalog });
+      // The edge serves this to brotli clients; on-the-fly compression stops at a lower quality.
+      this.emitFile({ type: 'asset', fileName: 'stations.json.br', source: brotliCompressSync(catalog, {
+        params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(catalog) },
+      }) });
     },
     configureServer(server) {
       server.middlewares.use('/stations.json', (_request, response) => {
