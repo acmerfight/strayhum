@@ -119,6 +119,11 @@ export const editorialSources = [
     direct: "https://stream0.wfmu.org/freeform-extrahigh-primary.aac",
     url: "https://strayhum.com/live/radio/18972386-6d5e-47d0-8524-665f0b5cf90c-98b3fc46fb/stream",
   },
+  { // Singapore Chinese POP YES FM 933
+    id: "7122f761-9a93-48be-834c-a3c718bb54f5",
+    direct: "https://playerservices.streamtheworld.com/api/livestream-redirect/YES933AAC.aac",
+    url: "https://strayhum.com/live/radio/7122f761-9a93-48be-834c-a3c718bb54f5-891545ce0a/stream",
+  },
 ];
 
 export const relaySources = [fip, ...editorialSources];

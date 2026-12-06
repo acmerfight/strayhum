@@ -37,7 +37,7 @@
 | Radio Raheem | — | 停 4.66 / 停 5.24 | 停 3.38 / ✓ 2.06 / 停 2.65 / 停 3.09 | ✓ 2.68 | 暂未进入精选；官网 B 源直连 停 4.85 / 停 3.68，B 源转发 停 3.04 / ✓ 1.45 |
 | Radio Swiss Classic | — | 流错误 / 停 3.32 | ✓ 2.08 / ✓ 2.09 | ✓ 3.39 | Cloudflare 转发 |
 | Refuge Worldwide | — | 超时 / 超时 | 静音 / 静音 / 静音 | 静音 / 静音 | 暂未进入精选 |
-| Singapore Chinese POP YES FM 933 | — | ✓ 4.95 / ✓ 4.46 | ✓ 3.27 | ✓ 2.33 | 原源直连 |
+| Singapore Chinese POP YES FM 933 | — | ✓ 4.95 / ✓ 4.46 / 超时 / 超时 | ✓ 3.27 / ✓ 3.23 / ✓ 2.82 | ✓ 2.33 | Cloudflare 转发 |
 | Swiss Jazz HQ | — | 流错误 / 流错误 | ✓ 1.41 / ✓ 1.76 | ✓ 1.84 | Cloudflare 转发 |
 | Vividh Bharati | — | 连接失败 | 连接失败 | 连接失败 | WAVES 新源直连；北京 ✓ 7.94 / ✓ 8.17，日本 ✓ 4.99 |
 | WFMU 91.1 FM | — | 超时 / 超时 | ✓ 5.07 / ✓ 3.62 | ✓ 4.36¹ | Cloudflare 转发 |
@@ -45,6 +45,8 @@
 
 Vividh Bharati 原地址在转发回源时也返回 404。新地址保留原频道标识。Radio Paradise 的原源两轮有一轮卡顿，同一 Main Mix 的官方 64 kbps AAC 备用源两轮直连均达标。公开转发路径只对 Cloudflare 识别为中国大陆的请求开放。
 
-这次新增 28 个大陆精选，其中 22 个走 Cloudflare，6 个直连。4 个缺少的全球首播都已达标。未进入大陆精选的 6 个中，Cultura FM、Rádio MEC FM 和 Radio Raheem 在大陆普通目录仍可搜索。OM Kalthom 与台北古典廣播的转发回源返回 401，Refuge Worldwide 返回音频但连续波形采样为静音。Dakar Musique 的北京转发两轮达标，日本原源两次返回 503。
+这次新增 28 个大陆精选，其中 23 个走 Cloudflare，5 个直连。4 个缺少的全球首播都已达标。未进入大陆精选的 6 个中，Cultura FM、Rádio MEC FM 和 Radio Raheem 在大陆普通目录仍可搜索。OM Kalthom 与台北古典廣播的转发回源返回 401，Refuge Worldwide 返回音频但连续波形采样为静音。Dakar Musique 的北京转发两轮达标，日本原源两次返回 503。
 
 本表记录一次上线前的抽样。电台实时节目、运营商和跨境线路会影响下次收听。原始大陆入库观测见 [分钟测试记录](../scripts/cn-minute-trials.jsonl)。广播机构来源见 [Prasar Bharati WAVES](https://prasarbharati.gov.in/en/waves/) 和 [Radio Paradise](https://radioparadise.com/listen/stream-links)。
+
+首版发布后从正式目录逐一播放新增的 28 台，首轮 26 台达到一分钟标准。Radio Swiss Classic 首轮最长停顿 6.38 秒，单独复测达标。YES 933 的原源连续两次起播超时，随后同一节目转发两次均达标，起播分别为 3.23 和 2.82 秒，已切换大陆选源。

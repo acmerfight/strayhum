@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCatalog, openingCatalog, playbackRanks } from '../cn-catalog.js';
+import { buildCatalog, openingCatalog, playbackRanks, recheckedAlternates } from '../cn-catalog.js';
 import { listeningCatalog, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
@@ -318,4 +318,18 @@ test('each editorial relay is bound to its tested upstream and accepts only its 
     assert.equal(good.headers.get('Cross-Origin-Resource-Policy'), 'same-origin');
     assert.equal((await relayRadio(req(url, 'CN'), () => new Response('login'))).status, 502);
   }
+});
+
+
+test('two consecutive direct failures need two subsequent clean alternate trials before overriding proven direct playback', () => {
+  const source = { direct: 'https://radio.example/global', url: 'https://radio.example/alternate' };
+  const trial = (url, second, gap) => ({ url, at: new Date(second * 1000).toISOString(), media: 60, finished: true, gap, loud: 5 });
+  const bad1 = trial(source.direct, 1, 2), bad2 = trial(source.direct, 2, 1);
+  const good1 = trial(source.url, 3, 0), good2 = trial(source.url, 4, 0);
+  const useAlternate = trials => recheckedAlternates([source], trials).has(source.url);
+  assert.equal(useAlternate([good2, bad1, good1, bad2]), true);
+  assert.equal(useAlternate([good1, good2, bad1]), false);
+  assert.equal(useAlternate([bad1, bad2, good2]), false);
+  assert.equal(useAlternate([bad1, bad2, good1, trial(source.url, 0, 0)]), false);
+  assert.equal(useAlternate([bad1, bad2, good1, good2, trial(source.direct, 5, 0)]), false);
 });

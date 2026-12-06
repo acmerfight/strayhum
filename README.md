@@ -127,7 +127,10 @@ selected stream URL meets that list's playback threshold on a Beijing connection
 
 Two clean trials on the original stream take priority. With fewer, the build
 can match an approved alternate by station ID, exact global URL and Beijing
-two clean trials for the alternate URL. A single clean trial still qualifies the original stream for editorial membership. A mainland visitor in mainland mode gets
+two clean trials for the alternate URL. If a previously reliable direct URL fails its two latest trials, two subsequent
+clean alternate trials can move playback to that alternate. This compares
+dated observations and preserves historical membership evidence. A single
+clean trial still qualifies the original stream for editorial membership. A mainland visitor in mainland mode gets
 that source on both the homepage and in the full directory. Overseas
 visitors and global mode use the broadcaster's global address.
 

@@ -8,6 +8,25 @@ const trialsUrl = new URL('../scripts/cn-minute-trials.jsonl', import.meta.url);
 const picksUrl = new URL('../scripts/picks.json', import.meta.url);
 const OPENING = 'virtual:opening';
 
+function cleanMinute({ finished, media, gap, loud }) {
+  return finished && media >= 60 && gap !== null && gap < 1 && (loud === null || loud >= 2);
+}
+
+// Directory and editorial ranks retain historical evidence. For a source that
+// used to play reliably, route around a new outage only after a paired recheck.
+export function recheckedAlternates(sources, trials) {
+  const recent = new Map(sources.flatMap(({ direct, url }) => [[direct, []], [url, []]]));
+  for (const trial of trials) recent.get(trial.url)?.push(trial);
+  for (const matches of recent.values()) matches.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
+  return new Set(sources.filter(({ direct, url }) => {
+    const original = recent.get(direct).slice(0, 2);
+    const alternate = recent.get(url).slice(0, 2);
+    return original.length === 2 && original.every(t => !cleanMinute(t)) &&
+      alternate.length === 2 && alternate.every(cleanMinute) &&
+      Date.parse(alternate[1].at) > Date.parse(original[0].at);
+  }).map(source => source.url));
+}
+
 // A longer trial can establish additional evidence. A failed attempt never
 // erases sound or uninterrupted playback already observed on the same URL.
 export function playbackRanks(shortChecks, minuteTrials) {
@@ -24,7 +43,8 @@ export function playbackRanks(shortChecks, minuteTrials) {
   const seen = new Set();
   const cleanStarts = new Map();
   const nonnegative = n => Number.isFinite(n) && n >= 0;
-  for (const { at, url, start, media, wall, gap, loud, finished } of minuteTrials) {
+  for (const trial of minuteTrials) {
+    const { at, url, start, media, wall, gap, loud, finished } = trial;
     const key = JSON.stringify([url, at]);
     if (!url?.startsWith('https://') || !Number.isFinite(Date.parse(at)) || seen.has(key) ||
         !nonnegative(media) || !(start === null || nonnegative(start)) || !(gap === null || nonnegative(gap)) ||
@@ -38,7 +58,7 @@ export function playbackRanks(shortChecks, minuteTrials) {
     const playing = media >= 8 && (heard || loud === null);
     const shortRank = playing ? 2 : heard ? 1 : 0;
     ranks.set(url, Math.max(ranks.get(url) ?? 0, shortRank));
-    if (finished && playing && gap < 1) {
+    if (cleanMinute(trial)) {
       if (!cleanStarts.has(url)) cleanStarts.set(url, []);
       cleanStarts.get(url).push(start);
     }
@@ -67,11 +87,13 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   if (urlColumn < 0) throw new Error('Catalog is missing stream URLs');
   const idColumn = catalog.fields.indexOf('id');
   const overrides = new Map(regionalSources.map(source => [source.id, source]));
+  const rechecked = recheckedAlternates(regionalSources, trials);
   const cnSources = {};
   const cnPlayback = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
     const directRank = ranks.get(direct) ?? 0;
-    if (directRank < 4 && source?.direct === direct && (ranks.get(source.url) ?? 0) >= 4) {
+    if (source?.direct === direct && (ranks.get(source.url) ?? 0) >= 4 &&
+        (directRank < 4 || rechecked.has(source.url))) {
       cnSources[id] = source.url;
       return ranks.get(source.url);
     }
