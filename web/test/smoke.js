@@ -24,7 +24,11 @@ try {
     await page.locator('#find-list button').filter({ hasText: /Paris/i }).first().waitFor();
     // Check the new layout in the build. A remote target can be a restored older release.
     if (!target) {
-      await page.setViewportSize({ width: 390, height: 844 });
+      // Rotating a compact landscape deck must restore portrait control sizing.
+      await page.setViewportSize({ width: 1024, height: 700 });
+      await page.locator('body.deck-snug').waitFor();
+      await page.setViewportSize({ width: 380, height: 844 });
+      await page.locator('body:not(.deck-tight):not(.deck-snug)').waitFor();
       const layers = [page.locator('.stage'), page.locator('.foot')];
       for (const layer of layers) await layer.waitFor({ state: 'hidden' });
       await page.getByRole('button', { name: 'Index' }).click();

@@ -687,7 +687,10 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   document.body.style.setProperty('--glow-x', `${cx}px`);
   document.body.style.setProperty('--glow-y', `${cy}px`);
   document.body.style.setProperty('--record-bottom', `${bottom}px`);
-  if (portrait) return;
+  if (portrait) {
+    document.body.classList.remove('deck-tight', 'deck-snug');
+    return;
+  }
   // The words sit in the lower corners beside the record, as wide as the
   // room the record leaves there for a block of that height.
   const base = innerHeight - parseFloat(getComputedStyle(document.querySelector('.stage')).bottom || '64');
@@ -698,15 +701,16 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   const room = (h) => Math.max(240, Math.min(460, cx - half(h) - gx - 32));
   // Each row gets the room at its own height: the deck's one row by its
   // lower edge, the label's place line higher than its coordinates.
-  const deckTop = topH + 18;
-  document.body.style.setProperty('--top-h', `${topH}px`);
-  // The deck's one row may run wider than a block of words.
-  const deckW = Math.max(240, Math.min(520, cx - half(cy - (deckTop + 54)) - gx - 20));
+  const deckRoom = headerBottom => cx - half(cy - (headerBottom + 18 + 54)) - gx - 20;
+  // In a shallow corner the Index ends above the masthead's motto.
+  const headerBottom = deckRoom(topH) < 340 ? $('index-toggle').getBoundingClientRect().bottom : topH;
+  document.body.style.setProperty('--top-h', `${headerBottom}px`);
+  const deckW = Math.max(128, Math.min(520, deckRoom(headerBottom)));
   document.body.style.setProperty('--deck-w', `${deckW}px`);
   // Where the corner is narrow, the row draws a little smaller to stay one
   // row, and smaller again where it is narrower still.
-  document.body.classList.toggle('deck-tight', deckW < 480);
-  document.body.classList.toggle('deck-snug', deckW < 420);
+  document.body.classList.toggle('deck-tight', deckW < 384);
+  document.body.classList.toggle('deck-snug', deckW < 340);
   document.body.style.setProperty('--label-w', `${room(base - 200 - cy)}px`);
   document.body.style.setProperty('--where-w', `${room(base - 95 - cy)}px`);
 });

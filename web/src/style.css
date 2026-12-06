@@ -245,21 +245,21 @@ body.deck-tight .deck .round.small {
 }
 
 body.deck-tight .deck .vol input {
-  width: 44px;
+  width: 56px;
 }
 
 body.deck-snug .deck .controls,
 body.deck-snug .deck .actions {
-  gap: 12px;
+  gap: clamp(6px, calc((var(--deck-w) - 244px) / 4), 14px);
 }
 
 body.deck-snug .deck .group {
-  gap: 10px;
+  gap: 8px;
 }
 
 body.deck-snug .deck .act {
   font-size: 10px;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.15em;
 }
 
 body.deck-snug .deck .round {
@@ -272,8 +272,16 @@ body.deck-snug .deck .round.small {
   height: 32px;
 }
 
+body.deck-snug .deck .vol {
+  /* Allow the whole slider to wrap if even its usable minimum cannot fit. */
+  flex: 1 0 40px;
+  min-width: 40px;
+  max-width: 56px;
+}
+
 body.deck-snug .deck .vol input {
-  width: 32px;
+  width: 100%;
+  margin-inline: 0;
 }
 
 /* The row wraps only between whole items (play and back; the groove and
@@ -1146,6 +1154,7 @@ body.still .live {
 
   .deck .controls {
     justify-content: flex-start;
+    flex-wrap: nowrap;
   }
 
   .eyebrow {
@@ -1233,8 +1242,7 @@ body.still .live {
     display: none;
   }
 
-  /* The row stays one row on a phone, Back included: a little smaller,
-     tighter, its words a touch closer. */
+  /* Keep Back in the row. Volume uses the space left by the two labels. */
   .controls,
   .actions {
     gap: 16px;
@@ -1242,10 +1250,6 @@ body.still .live {
 
   .controls .group {
     gap: 10px;
-  }
-
-  .deck .act {
-    letter-spacing: 0.15em;
   }
 
   .round.small {
@@ -1258,8 +1262,14 @@ body.still .live {
     align-items: center;
   }
 
-  .vol input {
-    width: 64px;
+  .deck .vol {
+    flex: 0 1 72px;
+    min-width: 0;
+  }
+
+  .deck .vol input {
+    width: 100%;
+    margin-inline: 0;
   }
 
   /* panels rise from the bottom edge, clear of the record */
@@ -1329,11 +1339,15 @@ body.still .live {
   }
 }
 
-/* The smallest phones (375 px): three pixels less between, still one row. */
+/* Give the slider room as the phone narrows. */
 @media (max-aspect-ratio: 29/20) and (max-width: 380px) {
   .controls,
   .actions {
-    gap: 13px;
+    gap: clamp(8px, calc(20vw - 56px), 16px);
+  }
+
+  .deck .act::after {
+    inset-inline: 0;
   }
 }
 
