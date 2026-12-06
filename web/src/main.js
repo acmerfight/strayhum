@@ -9,7 +9,7 @@ import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
-import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
+import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickRecovery, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
 import { listeningCatalog, carryOver } from './region.js';
 import { openers } from '../../scripts/picks.json';
@@ -75,7 +75,7 @@ const state = {
   dead: new Set(), // stations that gave no music this visit
   paused: false,
   failures: 0,
-  retriedFor: -1,
+  reconnected: false,
   nightOnly: store.get('night', false),
   drift: store.get('drift', false),
   needleSound: store.get('needleSound', true),
@@ -303,6 +303,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
 
   state.failures = 0;
   state.retrySelection = null;
+  state.reconnected = false;
   state.current = index;
   state.heard.add(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
@@ -340,6 +341,16 @@ function dropOpening() {
     return;
   }
   go(index, { retrySelection: dropOpening });
+}
+
+function recoverPlayback() {
+  const index = pickRecovery(choice(), new Set(state.recentIds));
+  if (index < 0) {
+    if (state.loaded) stopAfterMisses();
+    else state.queued = 'recovery';
+    return;
+  }
+  go(index, { retrySelection: recoverPlayback });
 }
 
 function miss(index, seq, travelling) {
@@ -400,6 +411,7 @@ function togglePause() {
     return;
   }
   state.seq++;
+  state.queued = null;
   setPaused(true);
   player.stop();
   player.lift();
@@ -740,31 +752,34 @@ player.on('lost', () => {
   const index = state.current;
   const seq = ++state.seq;
   const s = state.stations[index];
-  // One quiet retry of the same station, then on along the groove.
-  if (state.retriedFor !== index) {
-    state.retriedFor = index;
+  // One reconnect per playing session. A new drop or successful replacement resets it.
+  if (!state.reconnected) {
+    state.reconnected = true;
     setStatus(t('lostRetry'));
     player.needleDrop({ thump: false });
     player.connect(s).then(
       (c) => {
         if (seq !== state.seq) return;
-        if (!c) return moveOn(index, seq);
+        if (!c) return moveOn(s.id, seq);
         setStatus('');
         player.fadeIn(1.6);
         meter();
       },
-      () => seq === state.seq && moveOn(index, seq),
+      () => seq === state.seq && moveOn(s.id, seq),
     );
     return;
   }
-  moveOn(index, seq);
+  moveOn(s.id, seq);
 });
 
-function moveOn(index, seq) {
-  state.dead.add(index);
+function moveOn(id, seq) {
+  const index = state.byId.get(id);
+  if (index !== undefined) state.dead.add(index);
   setStatus(t('lostMove'));
   setTimeout(() => {
-    if (seq === state.seq) go(chooseAlong(index), { along: true });
+    if (seq !== state.seq) return;
+    if (state.drift) go(chooseAlong(state.byId.get(id)), { along: true });
+    else recoverPlayback();
   }, 900);
 }
 
@@ -938,6 +953,7 @@ async function boot() {
   document.body.classList.add('ready');
   if (state.queued === 'opening') dropOpening();
   else if (state.queued === 'anywhere') playAnywhere();
+  else if (state.queued === 'recovery') recoverPlayback();
 }
 
 boot();

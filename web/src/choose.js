@@ -66,8 +66,7 @@ export function pickSearchChannel(members, ranks, random = Math.random) {
   return one(members.filter(i => Number(ranks[i]) === best), random);
 }
 
-// Give each available tier its share regardless of how many stations it has.
-export function pickAnywhere(ctx, excludedIds = new Set()) {
+function availableTiers(ctx, excludedIds) {
   const openerIndices = new Set(ctx.openers);
   const opening = [], editorial = [], other = [];
   for (const i of ctx.candidates) {
@@ -76,6 +75,18 @@ export function pickAnywhere(ctx, excludedIds = new Set()) {
     else if (ctx.picks.has(i)) editorial.push(i);
     else other.push(i);
   }
+  return [opening, editorial, other];
+}
+
+// A lost stream recovers from the first tier that still has a fresh station.
+export function pickRecovery(ctx, excludedIds = new Set()) {
+  const tier = availableTiers(ctx, excludedIds).find(group => group.length);
+  return tier ? one(tier, ctx.random) : -1;
+}
+
+// Give each available tier its share regardless of how many stations it has.
+export function pickAnywhere(ctx, excludedIds = new Set()) {
+  const [opening, editorial, other] = availableTiers(ctx, excludedIds);
   const openingWeight = opening.length ? 5 : 0;
   const editorialWeight = editorial.length ? 4 : 0;
   const total = openingWeight + editorialWeight + (other.length ? 1 : 0);

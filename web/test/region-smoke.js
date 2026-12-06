@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { verifyRecovery } from './recovery-smoke.js';
 import { buildCatalog } from '../cn-catalog.js';
 
 const { fields, rows, picks, cnPlayback, cnSources = {} } = JSON.parse(buildCatalog());
@@ -154,13 +155,14 @@ async function verify(page, region, openingPool, preferred) {
   await page.locator('#keep').click();
   assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'false');
   // Once a playing stream ends, try the same URL once. If that connection
-  // fails, the groove must advance without any user input.
+  // fails in default mode, the player should select a fresh opener.
   await page.unroute(saved.url);
   const reconnect = page.waitForRequest(req => req.url() === saved.url);
   const advance = page.waitForRequest(req => streams.has(req.url()) && req.url() !== saved.url);
   await page.evaluate(() => window.stationAudio.dispatchEvent(new Event('ended')));
   await reconnect;
-  await advance;
+  const replacement = streams.get((await advance).url()).id;
+  assert.ok(openingPool.includes(replacement));
   assert.deepEqual(errors, []);
 }
 
@@ -174,7 +176,10 @@ try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     await verify(page, region, openingPool, preferred);
     await page.close();
-    console.log(`${region}: opening, retries, Anywhere, keyboard start, saved station, pause, resume, Keep and stream loss passed.`);
+    for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
+      await verifyRecovery(browser, base, region, { openers, tone }, scenario);
+    }
+    console.log(`${region}: tiered recovery, six failed starts, drift recovery, opening, retries, Anywhere, keyboard start, saved station, pause, resume, Keep and stream loss passed.`);
   }
 } finally {
   await browser?.close();

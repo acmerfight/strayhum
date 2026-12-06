@@ -37,13 +37,12 @@ export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSourc
 // When the whole directory replaces the opening list, every station index the
 // page holds is carried over by station ID; a station missing from the new
 // list (a release changed it) is let go.
-export function carryOver({ current, target, retriedFor, history, heard, dead }, from, to) {
+export function carryOver({ current, target, history, heard, dead }, from, to) {
   const carry = i => to.byId.get(from[i]?.id) ?? -1;
   const carryAll = list => [...list].map(carry).filter(i => i >= 0);
   return {
     current: carry(current),
     target: carry(target),
-    retriedFor: carry(retriedFor),
     history: carryAll(history),
     heard: new Set(carryAll(heard)),
     dead: new Set(carryAll(dead)),

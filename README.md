@@ -37,7 +37,11 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   in a row it stops and says so.
 - While playing, a watchdog treats a frozen playback clock (10 s) or, for
   streams that allow analysis, measured silence below about -60 dBFS (18 s) as
-  lost. It retries the same station once, then follows the groove.
+  lost. It reconnects to the same station once. If that fails or the stream
+  drops again, it draws uniformly from the first available group: openers,
+  other editorial picks, then other stations. The record stops after six
+  consecutive replacement starts fail. With Drift west on, it continues
+  west after the reconnect instead.
 - Streams that allow cross-origin reads are levelled (a slow gain within
   ±6 dB toward a common loudness, then a gentle compressor). The needle sound
   is quieter than the music, skipped when sliding along a groove, and can be
@@ -57,7 +61,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   current region: 50% openers, 40% other editorial picks, 10% other stations.
   Each eligible station in the selected group has an equal chance. Empty
   groups give up their share in proportion to the remaining weights.
-  Opening and Anywhere draws exclude the last 50 station selections in this
+  Opening, Anywhere and default recovery draws exclude the last 50 station selections in this
   tab, including the first drop, failed starts and individual retries. The
   window survives a refresh. Resuming or reconnecting adds no new selection.
   On the groove the Earth's order holds: only where several

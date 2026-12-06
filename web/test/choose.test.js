@@ -6,6 +6,7 @@ import { toDisc } from '../src/geo.js';
 import {
   pickOpening,
   pickAnywhere,
+  pickRecovery,
   recentSelections,
   pickAlongGroove,
   westGap,
@@ -81,15 +82,34 @@ test('the resting needle keeps Night only, and falls back to any night station',
   }
 });
 
-test('the homepage and Anywhere share the same rolling 50-selection exclusion', () => {
+test('the homepage, Anywhere and recovery share the same rolling 50-selection exclusion', () => {
   const ids = Array.from({ length: 51 }, (_, i) => String(i));
   const indices = ids.map(Number);
   const ctx = ctxOf(ring(51), { picks: new Set(indices), openers: indices });
   const recent = ids.slice(0, 50);
-  for (const draw of [pickOpening, pickAnywhere]) {
+  for (const draw of [pickOpening, pickAnywhere, pickRecovery]) {
     assert.equal(draw(ctx, new Set(recent)), 50);
     assert.equal(draw(ctx, new Set(recentSelections([...recent, '50']))), 0);
   }
+});
+
+test('recovery draws uniformly from the best available tier in the regional catalog', () => {
+  const ctx = ctxOf(ring(11), {
+    candidates: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    openers: [0, 1, 2], picks: new Set([0, 1, 2, 3, 4, 5]),
+    dead: new Set([3]), eligible: s => s.id !== '9',
+  });
+  const recent = new Set(['1', '6']);
+  for (const tier of [[0, 2], [4, 5], [7, 8]]) {
+    tier.forEach((expected, i) => {
+      for (const edge of [0, 0.999]) {
+        ctx.random = () => (i + edge) / tier.length;
+        assert.equal(pickRecovery(ctx, recent), expected);
+      }
+    });
+    tier.forEach(i => ctx.dead.add(i));
+  }
+  assert.equal(pickRecovery(ctx, recent), -1);
 });
 
 test('Anywhere assigns 5:4:1 to disjoint tiers and equal intervals within each tier', () => {

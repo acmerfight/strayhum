@@ -213,9 +213,9 @@ test('the openers bundled with the page give the same opening draw as the whole 
 test('indices held before the directory arrives are carried over by station ID', () => {
   const from = [{ id: 'a' }, { id: 'b' }, { id: 'gone' }];
   const to = listeningCatalog({ fields: ['id'], rows: [['x'], ['b'], ['y'], ['a']] }, []);
-  const held = { current: 1, target: 2, retriedFor: -1, history: [0, 2, 1], heard: new Set([0, 1]), dead: new Set([2, 0]) };
+  const held = { current: 1, target: 2, history: [0, 2, 1], heard: new Set([0, 1]), dead: new Set([2, 0]) };
   assert.deepEqual(carryOver(held, from, to), {
-    current: 1, target: -1, retriedFor: -1, history: [3, 1], heard: new Set([3, 1]), dead: new Set([3]),
+    current: 1, target: -1, history: [3, 1], heard: new Set([3, 1]), dead: new Set([3]),
   });
 });
 
