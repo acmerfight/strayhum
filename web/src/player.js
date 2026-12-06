@@ -1,3 +1,5 @@
+import { ListeningClock } from './listening.js';
+
 // Live stream playback with a synthesized needle drop.
 //
 // Streams that allow cross-origin reads run through Web Audio: a level meter,
@@ -88,9 +90,12 @@ export class Player {
   }
 
   setVolume(v) {
+    const crossesMute = (this.volume === 0) !== (v === 0);
+    if (crossesMute && this.current) this.sampleListening(this.current);
     this.volume = v;
     if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
     if (this.current && !this.current.graph) this.current.el.volume = v * this.current.fade;
+    if (crossesMute && this.current) this.sampleListening(this.current);
   }
 
   setNeedleSound(on) {
@@ -204,6 +209,7 @@ export class Player {
       c = await this.attempt(station.url, Boolean(Hls), token, Hls);
       if (this.token !== token) return this.dispose(c), null;
     }
+    c.stationId = station.id;
     this.current = c;
     this.watch(c);
     return c;
@@ -291,6 +297,30 @@ export class Player {
       };
       step();
     }
+    // The element may have played muted under the landing animation. Start here.
+    c.clock = new ListeningClock(c.el.currentTime, performance.now() / 1000, this.audible(c));
+  }
+
+  audible(c, rms) {
+    const el = c.el;
+    if (!c.flowing || el.paused || el.ended || el.seeking || el.muted || !this.volume || !el.volume) return false;
+    if (!c.graph) return true;
+    if (this.ctx.state !== 'running') return false;
+    const gain = c.graph.fade.gain.value * c.graph.level.gain.value * this.master.gain.value;
+    return (rms ?? this.rms(c)) * gain >= SILENCE_RMS;
+  }
+
+  sampleListening(c, rms) {
+    if (!c.clock) return;
+    const seconds = c.clock.sample(c.el.currentTime, performance.now() / 1000, this.audible(c, rms));
+    if (seconds > 0) this.emit('heard', c.stationId, seconds);
+  }
+
+  endListening(c) {
+    if (!c.clock) return;
+    this.sampleListening(c);
+    c.clock = null;
+    this.emit('listenend', c.stationId);
   }
 
   // Watch for a stream that stops: errors, a frozen clock, or (when we can
@@ -299,9 +329,30 @@ export class Player {
     let lastTime = c.el.currentTime;
     let lastMove = performance.now();
     c.quietSince = 0;
+    c.flowing = true;
+    const flow = on => {
+      if (this.current !== c || c.flowing === on) return;
+      this.sampleListening(c);
+      c.flowing = on;
+      this.sampleListening(c);
+    };
+    const options = { signal: c.listen.signal };
+    for (const event of ['waiting', 'pause', 'seeking', 'emptied']) {
+      c.el.addEventListener(event, () => flow(false), options);
+    }
+    c.el.addEventListener('playing', () => flow(true), options);
+    c.el.addEventListener('seeked', () => flow(!c.el.paused && c.el.readyState >= 3), options);
+    let muted = c.el.muted || c.el.volume === 0;
+    c.el.addEventListener('volumechange', () => {
+      const silent = c.el.muted || c.el.volume === 0;
+      if (silent !== muted) this.sampleListening(c);
+      muted = silent;
+    }, options);
+    if (c.graph) this.ctx.addEventListener('statechange', () => this.sampleListening(c), options);
     const lost = (why) => {
       if (this.current !== c) return;
       clearInterval(c.tick);
+      this.endListening(c);
       this.emit('lost', why);
     };
     // Firefox reports a decode error on some AAC streams yet keeps playing;
@@ -317,8 +368,9 @@ export class Player {
       } else if (!c.el.paused && now - lastMove > STALL_MS) {
         return lost('stall');
       }
+      const rms = c.graph ? this.rms(c) : null;
+      this.sampleListening(c, rms);
       if (!c.graph) return;
-      const rms = this.rms(c);
       if (rms < SILENCE_RMS) {
         c.quietSince ||= now;
         if (now - c.quietSince > SILENCE_MS) return lost('silence');
@@ -366,8 +418,9 @@ export class Player {
   stop() {
     this.token = null;
     const c = this.current;
-    this.current = null;
     if (!c) return;
+    this.endListening(c);
+    this.current = null;
     clearInterval(c.tick);
     if (c.graph && this.ctx) {
       c.graph.fade.gain.cancelScheduledValues(this.ctx.currentTime);

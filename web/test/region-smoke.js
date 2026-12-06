@@ -99,6 +99,19 @@ async function verify(page, region, openingPool, preferred) {
     window.Audio = class extends Audio {
       constructor(...args) { super(...args); window.stationAudio = this; }
     };
+    // Observe the playing station's exposure where the real scene sends it to WebGL.
+    const gl = WebGL2RenderingContext.prototype;
+    const locate = gl.getUniformLocation, send = gl.uniform1f;
+    const progress = new WeakSet();
+    gl.getUniformLocation = function(program, name) {
+      const location = locate.call(this, program, name);
+      if (location && name === 'uListenProgress') progress.add(location);
+      return location;
+    };
+    gl.uniform1f = function(location, value) {
+      if (progress.has(location)) window.emberProgress = value;
+      return send.call(this, location, value);
+    };
   });
   await page.route(saved.url, route => route.fulfill({ contentType: 'audio/wav',
     headers: { 'Access-Control-Allow-Origin': '*' }, body: tone }));
@@ -118,13 +131,17 @@ async function verify(page, region, openingPool, preferred) {
   await find.fill('');
   await page.locator('#kept-list button.pick').filter({ hasText: saved.name }).click();
   await page.locator('#now-station').getByText(saved.name, { exact: true }).waitFor();
+  await page.waitForFunction(() => window.emberProgress > 0);
+  const beforePause = await page.evaluate(() => window.emberProgress);
   await page.locator('#toggle').click();
   assert.equal(await page.locator('#toggle').getAttribute('aria-label'), 'Play');
+  await page.waitForFunction(() => window.emberProgress === 0);
   const resume = page.waitForRequest(req => req.url() === saved.url);
   await page.locator('#toggle').click();
   await resume;
   await page.locator('#now:not(.arriving) #now-station').waitFor();
   assert.equal(await page.locator('#toggle').getAttribute('aria-label'), 'Pause');
+  await page.waitForFunction(before => window.emberProgress > before, beforePause);
   await page.locator('#keep').click();
   assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'false');
   // Once a playing stream ends, try the same URL once. If that connection

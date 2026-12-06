@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { landCanvas } from './land.js';
+import { emberProgress } from './listening.js';
 import { toDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
 
 // The Earth seen from above the North Pole, drawn in light: a record whose
@@ -19,6 +20,7 @@ const NEEDLE_ANGLE = -0.62; // screen angle where the needle meets the record
 const NEEDLE_OUT = 1.1; // where the needle rests, just beyond the rim
 const NEEDLE_FAR = 2.4; // the thread runs in from beyond the screen
 const TRAIL_SEGMENTS = 14;
+const NATIVE_SEGMENTS = 7;
 const CENTER_R = 0.075;
 const MOBILE = matchMedia('(pointer: coarse)').matches;
 const MAX_DPR = MOBILE ? 1.5 : 2;
@@ -131,31 +133,44 @@ float shownOf(float seed, float night) {
 
 const trailVert = /* glsl */ `
 ${lightCommon}
-attribute float aFade;
-attribute float aEmber; // time this place was heard tonight, or -1
-varying float vA;
-varying float vNight;
-varying float vEmber;
+attribute vec2 aFade; // full-arc fraction, native star fraction (-1 on the extension)
+attribute vec2 aEmber; // frozen progress, monotonic departure seconds (-1 while listening)
+uniform float uListenProgress, uEmberNow;
+varying float vA, vNight, vFade, vProgress, vWarmth;
 void main() {
+  bool listening = aEmber.y < 0.0;
+  vProgress = listening ? uListenProgress : aEmber.x;
+  vFade = aFade.x;
+  if (aFade.y < 0.0 && vProgress == 0.0) {
+    // Both endpoints of every unused extension lie outside the clip volume.
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
   vNight = nightOf(aLatLon);
-  float head = 1.0 - aFade;
-  vA = head * head * mix(0.07, 0.2, vNight) * shownOf(aSeed, vNight) * mix(0.15, 1.0, aMask) * aWeight;
-  // A place heard tonight leaves an ember along its groove: warm at first,
-  // settling to a low glow that stays for the night.
-  float since = uTime - aEmber;
-  vEmber = aEmber < 0.0 ? 0.0 : head * sqrt(head) * (0.24 + 0.16 * exp(-since / 240.0)) * min(1.0, since / 2.0) * mix(0.15, 1.0, aMask);
+  float mask = mix(0.15, 1.0, aMask);
+  float head = aFade.y < 0.0 ? 0.0 : 1.0 - aFade.y;
+  vA = head * head * mix(0.07, 0.2, vNight) * shownOf(aSeed, vNight) * mask * aWeight;
+  vWarmth = 0.0;
+  if (vProgress > 0.0) {
+    float heat = listening ? 1.0 : exp(-max(0.0, uEmberNow - aEmber.y) / 240.0);
+    vWarmth = (0.24 + 0.16 * heat) * mask;
+  }
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
 const trailFrag = /* glsl */ `
-varying float vA;
-varying float vNight;
-varying float vEmber;
+varying float vA, vNight, vFade, vProgress, vWarmth;
 void main() {
+  float glow = 0.0;
+  if (vProgress > 0.0 && vFade < vProgress) {
+    float edge = 1.0 - smoothstep(max(0.0, vProgress - 0.06), vProgress, vFade);
+    float head = 1.0 - vFade;
+    glow = vWarmth * head * sqrt(head) * edge * smoothstep(0.0, 0.006, vProgress);
+  }
   vec3 col = mix(vec3(0.86, 0.88, 0.92), vec3(1.0, 0.78, 0.52), vNight);
   vec3 ember = vec3(1.0, 0.44, 0.24);
-  float a = vA + vEmber;
-  gl_FragColor = vec4((col * vA + ember * vEmber) / max(a, 1e-4), a);
+  float a = vA + glow;
+  gl_FragColor = vec4((col * vA + ember * glow) / max(a, 1e-4), a);
 }`;
 
 const pointVert = /* glsl */ `
@@ -460,6 +475,8 @@ export class Record {
   setStations(stations) {
     this.stations = stations;
     const n = stations.length;
+    this.listenSeconds = new Float64Array(n);
+    this.listeningIndex = -1;
     const pos = new Float32Array(n * 3);
     const latlon = new Float32Array(n * 2);
     const seed = new Float32Array(n);
@@ -473,9 +490,9 @@ export class Record {
     const tPos = new Float32Array(n * TRAIL_SEGMENTS * 2 * 3);
     const tLatLon = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
     const tSeed = new Float32Array(n * TRAIL_SEGMENTS * 2);
-    const tFade = new Float32Array(n * TRAIL_SEGMENTS * 2);
+    const tFade = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
     const tMask = new Float32Array(n * TRAIL_SEGMENTS * 2).fill(1);
-    const tEmber = new Float32Array(n * TRAIL_SEGMENTS * 2).fill(-1);
+    const tEmber = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
 
     stations.forEach((s, i) => {
       const [x, y] = toDisc(s.lat, s.lon);
@@ -486,16 +503,23 @@ export class Record {
       seed[i] = sd;
       index[i] = i;
       // Trail behind the light, along its own groove (the record turns counter-clockwise).
-      const len = (0.05 + 0.2 * Math.pow(Math.random(), 2)) / Math.max(0.35, s.r);
+      // Give the native star its own fixed endpoint. The ember continues
+      // along the same geometry, so landing never moves or stretches the star.
+      const nativeRatio = (0.05 + 0.2 * Math.pow(Math.random(), 2)) / 0.5;
+      const len = 0.5 / Math.max(0.35, s.r);
       for (let k = 0; k < TRAIL_SEGMENTS; k++) {
         for (let e = 0; e < 2; e++) {
-          const f = (k + e) / TRAIL_SEGMENTS;
+          const native = k < NATIVE_SEGMENTS;
+          const nativeFade = native ? (k + e) / NATIVE_SEGMENTS : -1;
+          const f = native ? nativeRatio * nativeFade
+            : nativeRatio + (1 - nativeRatio) * (k + e - NATIVE_SEGMENTS) / (TRAIL_SEGMENTS - NATIVE_SEGMENTS);
           const ang = s.a - len * f;
           const v = (i * TRAIL_SEGMENTS + k) * 2 + e;
           tPos.set([s.r * Math.cos(ang), s.r * Math.sin(ang), 0.005], v * 3);
           tLatLon.set([(s.lat * Math.PI) / 180, (s.lon * Math.PI) / 180], v * 2);
           tSeed[v] = sd;
-          tFade[v] = f;
+          tFade[v * 2] = f;
+          tFade[v * 2 + 1] = nativeFade;
           tWeight[v] = weight[i];
         }
       }
@@ -510,6 +534,8 @@ export class Record {
       uSize: { value: this.pointSize() },
       uHover: { value: -1 },
       uPlaying: { value: -1 },
+      uListenProgress: { value: 0 },
+      uEmberNow: { value: 0 },
       uCore: { value: this.post ? 2.0 : 1 },
       uHalo: { value: this.post ? 0.45 : 1 },
     };
@@ -518,10 +544,10 @@ export class Record {
     tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
     tg.setAttribute('aLatLon', new THREE.BufferAttribute(tLatLon, 2));
     tg.setAttribute('aSeed', new THREE.BufferAttribute(tSeed, 1));
-    tg.setAttribute('aFade', new THREE.BufferAttribute(tFade, 1));
+    tg.setAttribute('aFade', new THREE.BufferAttribute(tFade, 2));
     tg.setAttribute('aMask', new THREE.BufferAttribute(tMask, 1));
     tg.setAttribute('aWeight', new THREE.BufferAttribute(tWeight, 1));
-    tg.setAttribute('aEmber', new THREE.BufferAttribute(tEmber, 1));
+    tg.setAttribute('aEmber', new THREE.BufferAttribute(tEmber, 2).setUsage(THREE.DynamicDrawUsage));
     this.trails = new THREE.LineSegments(
       tg,
       new THREE.ShaderMaterial({
@@ -574,28 +600,37 @@ export class Record {
     tm.needsUpdate = true;
   }
 
-  // A place whose music played tonight: its light warms, and its groove keeps
-  // a longer ember arc behind it (this visit only, never stored).
-  markVisited(i) {
-    const attr = this.points?.geometry.getAttribute('aVisited');
-    if (!attr) return;
-    attr.array[i] = 1;
+  // Only a station entering or leaving the needle needs a buffer upload.
+  writeEmber(i, progress, leftAt) {
+    const attr = this.trails.geometry.getAttribute('aEmber');
+    const count = TRAIL_SEGMENTS * 2;
+    const first = i * count;
+    for (let v = first; v < first + count; v++) attr.setXY(v, progress, leftAt);
+    attr.addUpdateRange(first * 2, count * 2);
     attr.needsUpdate = true;
-    const per = TRAIL_SEGMENTS * 2;
-    const ember = this.trails.geometry.getAttribute('aEmber');
-    if (ember.array[i * per] >= 0) return;
-    ember.array.fill(this.uniforms.uTime.value, i * per, (i + 1) * per);
-    ember.needsUpdate = true;
-    const s = this.stations[i];
-    const pos = this.trails.geometry.getAttribute('position');
-    const len = 0.5 / Math.max(0.35, s.r);
-    for (let k = 0; k < TRAIL_SEGMENTS; k++) {
-      for (let e = 0; e < 2; e++) {
-        const ang = s.a - len * ((k + e) / TRAIL_SEGMENTS);
-        pos.setXYZ((i * TRAIL_SEGMENTS + k) * 2 + e, s.r * Math.cos(ang), s.r * Math.sin(ang), 0.005);
+  }
+
+  addListening(i, seconds) {
+    if (i !== this.listeningIndex) {
+      if (this.listeningIndex >= 0) this.endListening(this.listeningIndex);
+      this.listeningIndex = i;
+      if (this.listenSeconds[i] === 0) {
+        const visited = this.points.geometry.getAttribute('aVisited');
+        visited.setX(i, 1);
+        visited.addUpdateRange(i, 1);
+        visited.needsUpdate = true;
       }
+      this.writeEmber(i, 0, -1);
     }
-    pos.needsUpdate = true;
+    this.listenSeconds[i] += seconds;
+    this.lightUniforms.uListenProgress.value = emberProgress(this.listenSeconds[i]);
+  }
+
+  endListening(i) {
+    if (i !== this.listeningIndex) return;
+    this.writeEmber(i, this.lightUniforms.uListenProgress.value, performance.now() / 1000);
+    this.listeningIndex = -1;
+    this.lightUniforms.uListenProgress.value = 0;
   }
 
   // Crowding is about pixels: on a small record the same stations overlap more.
@@ -1048,6 +1083,7 @@ export class Record {
     this.perf.skip = calm && !this.perf.skip;
     this.update(dt);
     if (this.perf.skip) return;
+    if (this.lightUniforms) this.lightUniforms.uEmberNow.value = time / 1000;
     if (!calm && ADAPTIVE) this.adapt(dt);
     if (this.composer) {
       this.finish.uniforms.uTime.value = this.uniforms.uTime.value;

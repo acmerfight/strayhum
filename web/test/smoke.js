@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { verifyEmbers } from './ember-smoke.js';
 
 const target = process.argv[2];
 const server = target ? null : await preview({
@@ -38,6 +39,7 @@ try {
     await page.close();
   }
   console.log('Station search verified in both network modes.');
+  if (!target) await verifyEmbers(browser);
 } finally {
   await browser?.close();
   await server?.close();

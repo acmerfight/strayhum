@@ -79,9 +79,15 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 - Hold still stops the turning and twinkling (on by default with reduced
   motion). With it or reduced motion, dropping the needle never spins the
   record: it dims, is set to the station, and comes back.
-- Places whose music played this visit keep a faint ember arc along their
-  groove, so after an hour the record holds the trace of tonight's listening.
-  It is not stored; a new visit starts clean.
+- Each station's ember fills a fraction `1 − exp(−seconds / 360)` of its
+  groove arc. Five minutes reveals 57% and half an hour reveals 99%.
+  The player counts advancing media time after the needle lands. Pauses,
+  stalls, seeks and muting earn no time. Web Audio also checks signal level.
+  On iOS and streams that disallow audio analysis, an unmuted, advancing
+  media element is the closest signal the browser exposes.
+  The ember stays warm at the station. Leaving freezes its length and the
+  glow cools toward a faint trace with a four-minute time constant. Returning
+  resumes the same arc. A fresh page starts with a clean record.
 - Lights are rendered in HDR: only lone night lights and the one under the needle
   burn above 1.0, a bloom picks those out, and a final pass rolls highlights off
   toward white and dithers the dark. When frames run slow the pixel ratio drops,

@@ -298,7 +298,6 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   state.retrySelection = null;
   state.current = index;
   state.heard.add(index);
-  record.markVisited(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
   renderNow();
   renderKept();
@@ -715,6 +714,9 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   document.body.style.setProperty('--where-w', `${room(base - 95 - cy)}px`);
 });
 record.emit('layout', record.layout);
+
+player.on('heard', (id, seconds) => record.addListening(state.byId.get(id), seconds));
+player.on('listenend', id => record.endListening(state.byId.get(id)));
 
 player.on('lost', () => {
   if (state.paused || state.current < 0) return;
