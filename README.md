@@ -20,8 +20,8 @@ right holds only what a listener reaches for, in one row clear of the needle:
 pause, back, follow the groove, anywhere (a place at random), volume. Everything else (finding a place,
 what you kept, how you like to listen) is in the Index, one word in the
 corner that opens a drawer and takes no room when closed. Touch the record
-anywhere and the needle drops on the nearest light; touch the resting needle
-and it drops anywhere.
+to play the nearest light. Touch the resting needle to use the same opening
+list as the “Drop the needle” button.
 
 Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
