@@ -462,6 +462,13 @@
       "place": "Salford",
       "role": "standard",
       "why": "Presenter-led alternative music brings independent releases and the BBC archives into the same programme."
+    },
+    {
+      "id": "cb9d0283-160c-40a6-8322-f59f90bc3975",
+      "station": "Radio alHara",
+      "place": "Bethlehem",
+      "role": "independent",
+      "why": "Artists in Bethlehem, Ramallah and Amman built this community station around shared listening, with guest-curated music and sound art."
     }
   ],
   "openers": [
@@ -493,6 +500,7 @@
     "5975d184-c0dd-41a8-8da7-cb49a7c77a00",
     "18972386-6d5e-47d0-8524-665f0b5cf90c",
     "eec6dc9b-79de-4609-8c6d-88f2bfeb8110",
-    "e33244cc-4fa9-11e8-a4d1-52543be04c81"
+    "e33244cc-4fa9-11e8-a4d1-52543be04c81",
+    "18e31f25-53c8-4213-a1ec-dccc0443a788"
   ]
 }

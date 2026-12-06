@@ -124,6 +124,11 @@ export const editorialSources = [
     direct: "https://playerservices.streamtheworld.com/api/livestream-redirect/YES933AAC.aac",
     url: "https://strayhum.com/live/radio/7122f761-9a93-48be-834c-a3c718bb54f5-891545ce0a/stream",
   },
+  { // Radio alHara
+    id: "cb9d0283-160c-40a6-8322-f59f90bc3975",
+    direct: "https://stream.radioalhara.net/ra",
+    url: "https://strayhum.com/live/radio/cb9d0283-160c-40a6-8322-f59f90bc3975-67bb3486c3/stream",
+  },
 ];
 
 export const relaySources = [fip, ...editorialSources];
