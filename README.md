@@ -25,11 +25,6 @@ list as the “Drop the needle” button.
 
 Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
-- A tap is answered with sound at once: the start button clicks and the
-  platter hushes as it gathers speed (sliding along a groove, the needle's
-  crackle simply goes on). The first drop of a visit takes at least 1.8 s;
-  later ones about a second for a near place, never faster than 33⅓ rpm allows.
-  Music fades in from -40 dB, not from silence.
 - The page does not wait for the catalog: the opening stations are bundled
   with it (`virtual:opening`, built from `scripts/picks.json`), so the needle
   can drop as soon as the catalog's headers say which region you are in, and a

@@ -661,13 +661,13 @@ export class Record {
 
   // Turn the record until the station sits under the needle, then lower it.
   // The station may not be among the lights yet: the first drop can come
-  // before the directory. The first drop of a visit takes at least 1.8 s, a
-  // platter starting and turning; later ones go straight there.
+  // before the directory. The first drop of a visit is a full turn; later
+  // ones go straight there.
   drop(s, { along = false } = {}) {
     let delta = wrap(NEEDLE_ANGLE - s.a - this.rot);
     const travelling = along && this.mode === 'playing';
     const first = this.drops === 0;
-    if (first && delta < 0.6) delta += TAU; // the first one is a real turn, never a creep
+    if (first && delta < 1.4) delta += TAU; // the first one is a real turn, never a snap
     // A station just past the needle (let go by hand, or carried there by the
     // Earth) is nudged back into place, not reached by going all the way round.
     let dir = 1;
@@ -676,12 +676,11 @@ export class Record {
       dir = -1;
     }
     const short = this.reducedMotion || this.still;
-    // The stream connects meanwhile; one not ready at landing gets the crackle.
-    const want = travelling ? Math.min(3.2, 1.2 + delta * 0.9) : first ? 1.8 : 0.8 + delta * 0.07;
+    const want = travelling ? Math.min(3.2, 1.2 + delta * 0.9) : first ? 3.4 : 1.4 + delta * 0.22;
     // Carry on from however fast the record is already turning.
     const now = this.anim?.motor ? this.anim.motor.v * (this.anim.dir || 1) : this.mode === 'idle' ? this.spin : 0;
     const v0 = Math.min(CRUISE_MAX, Math.max(0, now * dir));
-    const settle = Math.min(1.4, Math.max(travelling ? 0.9 : 0.5, want * 0.5));
+    const settle = Math.min(1.4, Math.max(0.9, want * 0.5));
     const vc = planTurn(delta, v0, want, settle);
     const duration = motorTime(delta, v0, vc, settle) + settle;
     const motor = { x: 0, v: v0, vc, w: TAU / settle, brake: null, done: false };

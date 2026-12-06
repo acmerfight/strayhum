@@ -260,11 +260,10 @@ function setPaused(paused) {
   if ('mediaSession' in navigator) navigator.mediaSession.playbackState = paused ? 'paused' : 'playing';
 }
 
-// The ritual. The motor clicks on at once and the record turns while the
-// stream connects; the needle lands and the surface noise runs until the music
-// arrives. The place is named only once its music is actually playing. A
-// station that gives nothing back is never named: the needle lifts (or slides
-// on) and the record moves on.
+// The ritual. The record turns while the stream connects; the needle lands and
+// the surface noise runs until the music arrives. The place is named only once
+// its music is actually playing. A station that gives nothing back is never
+// named: the needle lifts (or slides on) and the record moves on.
 async function go(index, { along = false, back = false, resume = false, retrySelection = null } = {}) {
   if (index < 0 || index === undefined) {
     if (state.stations.length) {
@@ -284,9 +283,6 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following') : t('turning'));
   record.setLevel(0);
   const station = state.stations[index];
-  // Sliding along, the needle stays on the record and its crackle goes on.
-  if (travelling) player.needleDrop({ thump: false });
-  else player.spinUp();
   let settled = false;
   const connecting = player.connect(station).then(
     (c) => ((settled = true), !!c),
@@ -294,8 +290,8 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   );
   await record.drop(station, { along: travelling });
   if (seq !== state.seq) return;
-  // Needle down: a soft thump, then surface noise.
-  if (!travelling) player.needleDrop();
+  // Needle down: a soft thump (not when sliding along), then surface noise.
+  player.needleDrop({ thump: !travelling });
   if (!settled) setStatus(t('listening'));
   const ok = await connecting;
   if (seq !== state.seq) return;
@@ -332,14 +328,13 @@ function stopAfterMisses() {
 
 // Until the directory arrives, the openers bundled with the page are enough to
 // drop on. A tap before even those (or with none fitting) is kept, not lost:
-// it sounds at once, and the needle drops when there is somewhere to go.
+// the needle drops when there is somewhere to go.
 function dropOpening() {
   state.queued = false;
   const index = state.stations.length ? pickOpening(choice()) : -1;
   if (index < 0 && !state.loaded) {
     state.queued = true;
     player.unlock();
-    player.spinUp();
     return;
   }
   go(index, { retrySelection: dropOpening });
@@ -921,7 +916,6 @@ async function boot() {
   const directory = listeningCatalog(JSON.parse(new TextDecoder().decode(body)), openers, where);
   Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
   if (!state.stations.length) {
-    player.stopCue(0.3);
     $('drop').disabled = true;
     $('intro').querySelector('.sub').textContent = 'No stations are available for this network right now.';
   }
