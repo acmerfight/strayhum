@@ -1,3 +1,4 @@
+import { kbsCoolApi } from './korean-radio.js';
 // Keep the exact global address alongside the tested regional route. A changed
 // station row or a new relay URL must earn its own regional playback evidence.
 export const fip = {
@@ -159,7 +160,13 @@ export const editorialSources = [
 export const relaySources = [fip, ...editorialSources];
 
 // Broadcaster-hosted alternatives connect directly from the listener.
-export const regionalSources = [...relaySources,
+export const kbsCoolRelay = {
+  id: '2672e98d-b642-456e-8d77-e331ab4e007c',
+  direct: kbsCoolApi,
+  url: 'https://strayhum.com/live/radio/2672e98d-b642-456e-8d77-e331ab4e007c-13c9985c1f/stream.m3u8',
+};
+
+export const regionalSources = [...relaySources, kbsCoolRelay,
   { // Shanghai Dynamic 101 · Qingting channel 274
     id: "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
     direct: "https://lhttp-hw.qtfm.cn/live/274/64k.mp3",

@@ -1,3 +1,4 @@
+import { kbsCoolApi, sbsPowerApi, playlistAddress } from '../../worker/korean-radio.js';
 import { ListeningClock } from './listening.js';
 
 // Live stream playback with a synthesized needle drop.
@@ -210,11 +211,17 @@ export class Player {
     this.token = token;
     let c = null;
     let slow = false;
-    const Hls = IS_HLS.test(station.url) && !IS_IOS ? await loadHls() : null;
+    let url = station.url;
+    if (url === kbsCoolApi || url === sbsPowerApi) {
+      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+      url = await playlistAddress(url, response);
+      if (this.token !== token) return null;
+    }
+    const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
     if (this.token !== token) return null;
     if (!IS_IOS) {
       try {
-        c = await this.attempt(station.url, true, token, Hls);
+        c = await this.attempt(url, true, token, Hls);
       } catch (e) {
         c = null;
         slow = e?.message === 'timeout';
@@ -226,7 +233,7 @@ export class Player {
       // nothing: an HLS stream that refused (404, CORS) is not tried again,
       // and one that was only slow gets a second, warmer try, still listened to.
       if (Hls && !slow) return null;
-      c = await this.attempt(station.url, Boolean(Hls), token, Hls);
+      c = await this.attempt(url, Boolean(Hls), token, Hls);
       if (this.token !== token) return this.dispose(c), null;
     }
     c.stationId = station.id;
