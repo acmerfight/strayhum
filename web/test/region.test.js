@@ -176,7 +176,8 @@ test('every mainland directory row, pick and opener equals its global list inter
   assert.ok(cn.selection.openers.every(i => cn.selection.picks.has(i)));
   const ctx = { ...cn.selection, stations: cn.stations, history: [], dead: new Set(), eligible: () => true };
   for (const [i, expected] of ctx.openers.entries()) {
-    for (const fraction of [0, 0.5, 0.999]) {
+    // An exact i / n may round below the boundary for a 39-station pool.
+    for (const fraction of [0.001, 0.5, 0.999]) {
       assert.equal(pickOpening({ ...ctx, random: () => (i + fraction) / ctx.openers.length }), expected);
     }
   }

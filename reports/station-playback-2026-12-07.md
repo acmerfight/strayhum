@@ -143,3 +143,14 @@
 | СИБИРСКАЯ СТАНЦИЯ 2.0 | RU | 在 | ✓2.44 | 有声 | ✓3.91 | 两地可播 |
 
 北京各次分钟观测保留在[实测日志](../scripts/cn-minute-trials.jsonl)，本轮记录的来源以 `beijing-audit-20261207/` 开头。大陆下架按[电台 ID 和原地址](../scripts/cn-exclusions.json)执行。复核使用的官方播放器包括 [Akashvani](https://akashvani.gov.in/radio/live.php)、[Rádio MEC](https://radiomec.ebc.com.br/programacao) 和 [Refuge Worldwide](https://refugeworldwide.com/)。
+
+## 北京下午复测 · 广东音乐之声与 AIR Raagam
+
+北京联通出口，正式站同款播放器，每轮独立连接。表中两列为实际媒体推进秒数 / 最长停顿秒数。两台最后两次独立直连均达标，恢复大陆目录、精选与首播，全球与大陆均使用原有直连地址。
+
+| 频道 | 第一次直连 | 第二次直连 | 延长直连 | 延长测试起播 |
+|---|---:|---:|---:|---:|
+| [广东音乐之声 · 蜻蜓 FM 1260](https://m.qingting.fm/channels/1260/) | 62.04 / 0 | 62.03 / 0 | 130.12 / 0 | 4.75 秒 |
+| [AIR Raagam · Akashvani](https://akashvani.gov.in/radio/live.php) | 60.66 / 1.21 | 61.88 / 0 | 130.12 / 0 | 2.69 秒 |
+
+Raagam 第一轮超过 1 秒停顿门槛，两轮 32 kbps 备用直连也通过。广东的 24 kbps 地址有一轮停顿超过 21 秒。此次沿用通过复测的原源。逐轮数据见[北京分钟记录](../scripts/cn-minute-trials.jsonl)。
