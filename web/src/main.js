@@ -6,6 +6,7 @@ import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/ibm-plex-mono/300.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
+import { geoDistance } from 'd3-geo';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
@@ -62,6 +63,9 @@ const t = (key, ...args) => {
 };
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const incoming = new URLSearchParams(location.hash.slice(1));
+let sharedStation = incoming.get('s');
+let sharedLocation; // Coordinates can exist even when a regional stream is unavailable.
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
   loaded: false, // the whole directory has arrived (before it, only the openers)
@@ -164,6 +168,7 @@ const chooseRandom = () => pickRandom(choice());
 const chooseAlong = (from) => pickAlongGroove(choice(), from);
 
 function playAnywhere() {
+  sharedStation = null;
   if (!state.loaded) {
     state.queued = 'anywhere';
     player.unlock();
@@ -268,6 +273,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
     return;
   }
   state.queued = null;
+  sharedStation = null;
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
   setPaused(false);
@@ -313,6 +319,8 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   $('now').classList.remove('arriving');
   setStatus('');
   player.fadeIn(2.4);
+  const fragment = '#s=' + encodeURIComponent(station.id);
+  if (location.hash !== fragment) history.replaceState(history.state, '', fragment);
   wake(); // the place has just been named: let it be seen before the page goes quiet
   updateMediaSession();
   scheduleDrift();
@@ -334,6 +342,23 @@ function stopAfterMisses() {
 // the needle drops when there is somewhere to go.
 function dropOpening() {
   state.queued = null;
+  if (sharedStation) {
+    const index = state.byId.get(sharedStation);
+    if (index !== undefined) {
+      const { lon, lat } = state.stations[index];
+      go(index, { retrySelection: () => playNear([lon, lat]) });
+    } else if (!state.loaded) {
+      state.queued = 'opening';
+      player.unlock();
+    } else {
+      sharedStation = null;
+      player.unlock();
+      showNow();
+      state.retrySelection = () => playNear(sharedLocation);
+      miss(-1, ++state.seq, false);
+    }
+    return;
+  }
   const index = state.stations.length ? pickOpening(choice(), new Set(state.recentIds)) : -1;
   if (index < 0 && !state.loaded) {
     state.queued = 'opening';
@@ -341,6 +366,22 @@ function dropOpening() {
     return;
   }
   go(index, { retrySelection: dropOpening });
+}
+
+// Retry from the shared place, using only stations available to this listener.
+function playNear(origin) {
+  if (!origin) return dropOpening();
+  let nearest = -1;
+  let distance = Infinity;
+  for (const [i, station] of state.stations.entries()) {
+    if (state.dead.has(i) || !eligible(station)) continue;
+    const gap = geoDistance(origin, [station.lon, station.lat]);
+    if (gap < distance) {
+      nearest = i;
+      distance = gap;
+    }
+  }
+  go(nearest, { retrySelection: () => playNear(origin) });
 }
 
 function recoverPlayback() {
@@ -369,7 +410,7 @@ function miss(index, seq, travelling) {
     if (seq !== state.seq) return;
     if (state.retrySelection) state.retrySelection();
     else go(chooseAlong(index), { along: true });
-  }, 900);
+  }, $('now').hidden ? 2200 : 900); // Allow the intro to fade before the first miss moves on.
 }
 
 function back() {
@@ -706,6 +747,11 @@ record.on('release', (i) => go(i >= 0 ? i : chooseRandom()));
 // Touching the resting needle drops it somewhere.
 record.on('needle', dropOpening);
 
+record.on('surface', (nearest) => {
+  if (sharedStation) dropOpening();
+  else if (nearest >= 0) go(nearest);
+});
+
 record.on('pick', (i) => {
   $('caption').hidden = true;
   go(i);
@@ -925,12 +971,23 @@ async function boot() {
   Object.assign(state, listeningCatalog(opening, openers, where));
   state.stations.forEach(placeOnDisc);
   if (state.queued === 'opening') dropOpening();
-  const body = await res.arrayBuffer();
+  const body = await res.arrayBuffer().catch(() => null);
   // A turn under way lands, and names its place if the music is there, before
   // the directory is set up: that work would stall both.
   await record.settled();
   await new Promise((resolve) => setTimeout(resolve));
-  const directory = listeningCatalog(JSON.parse(new TextDecoder().decode(body)), openers, where);
+  let catalog = opening;
+  if (res.ok && body) {
+    try { catalog = JSON.parse(new TextDecoder().decode(body)); }
+    catch { /* Keep the regional openers if the directory was interrupted. */ }
+  }
+  const directory = listeningCatalog(catalog, openers, where);
+  if (sharedStation && !directory.byId.has(sharedStation)) {
+    const { fields, rows } = catalog;
+    const idColumn = fields.indexOf('id');
+    const row = rows.find(row => row[idColumn] === sharedStation);
+    if (row) sharedLocation = [row[fields.indexOf('lon')], row[fields.indexOf('lat')]];
+  }
   Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
   if (!state.stations.length) {
     $('drop').disabled = true;
@@ -939,10 +996,14 @@ async function boot() {
   record.setStations(state.stations);
   applyNightMask();
   // A shared list of kept places arrives in the address: #kept=id,id,…
-  const m = location.hash.match(/kept=([\w,-]+)/);
-  if (m) {
-    const n = mergeKept(m[1].split(','));
-    history.replaceState(null, '', location.pathname + location.search);
+  const kept = incoming.get('kept');
+  if (kept) {
+    const n = mergeKept(kept.split(','));
+    const remaining = new URLSearchParams(location.hash.slice(1));
+    remaining.delete('kept');
+    const url = new URL(location.href);
+    url.hash = remaining.toString();
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
     if (n) {
       openIndex();
       keptHint(`${n} place${n === 1 ? '' : 's'} added to what you kept.`);

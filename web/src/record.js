@@ -908,11 +908,11 @@ export class Record {
       drag = null;
       if (wasClick) {
         // Prefer the place whose name is on screen; touch has no hover.
-        let i = this.hoverIndex >= 0 ? this.hoverIndex : this.nearest(start.x, start.y);
+        const i = this.hoverIndex >= 0 ? this.hoverIndex : this.nearest(start.x, start.y);
         // Before anything plays, a touch anywhere on the record drops the
         // needle on the nearest light.
-        if (i < 0 && this.mode === 'idle' && !this.anim) i = this.nearest(start.x, start.y, Infinity);
         if (i >= 0) this.emit('pick', i);
+        else if (this.mode === 'idle' && !this.anim) this.emit('surface', this.nearest(start.x, start.y, Infinity));
       }
     });
   }

@@ -61,6 +61,7 @@ async function verify(page, region, openingPool, preferred) {
   });
   await page.locator('#drop').click();
   await thirdRequest;
+  assert.equal(new URL(page.url()).hash, '');
   assert.equal(seen[0], openingPool.at(-1));
   const openingAttempts = await page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')));
   assert.deepEqual(openingAttempts.slice(0, seen.length), seen);
@@ -178,6 +179,76 @@ async function verifySelectionHistory(page, openingPool, preferred) {
   assert.deepEqual(directoryDraw.slice(0, -1), editorialDraw.slice(1));
 }
 
+// Hold only the catalog body: boot can install virtual:opening from the headers.
+async function verifyStationLink(browser, region) {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    const shared = stations.find((s, i) => !openers.includes(s.id) && Number(cnPlayback[i]) > 0 &&
+      !s.url.includes('.m3u8') && streams.get(s.url)?.id === s.id);
+    const url = new URL(base);
+    url.search = '?hq&region=' + region;
+    url.hash = 's=' + shared.id;
+    await page.addInitScript(() => {
+      const read = Response.prototype.arrayBuffer;
+      Response.prototype.arrayBuffer = async function () {
+        if (new URL(this.url).pathname.endsWith('/stations.json')) {
+          await new Promise(resolve => { window.releaseCatalog = resolve; });
+        }
+        return read.call(this);
+      };
+    });
+    const attempts = [];
+    await page.route(u => streams.has(u.href), async route => {
+      attempts.push(streams.get(route.request().url()).id);
+      await route.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
+    });
+    await page.goto('about:blank');
+    await page.goto(url.href);
+    await page.waitForFunction(() => typeof window.releaseCatalog === 'function');
+    const historyLength = await page.evaluate(() => history.length);
+    await page.locator('#drop').click();
+    assert.deepEqual(attempts, []);
+    await page.evaluate(() => window.releaseCatalog());
+    await page.locator('#now-station').getByText(shared.name, { exact: true }).waitFor();
+    assert.equal(attempts[0], shared.id);
+    assert.equal(page.url(), url.href);
+    await page.locator('#index-toggle').click();
+    await page.locator('#find-input').fill(saved.name);
+    await page.locator('#find-list button').filter({ hasText: saved.name }).first().click();
+    await page.waitForFunction(hash => location.hash !== hash, url.hash);
+    assert.equal(new URL(page.url()).hash, '#s=' + saved.id);
+    assert.equal(await page.evaluate(() => history.length), historyLength);
+    await page.locator('#back').click();
+    await page.waitForURL(url.href);
+    await page.reload();
+    await page.locator('#drop').waitFor();
+    assert.ok(await page.locator('#now').isHidden());
+    await page.locator('#drop').click();
+    await page.waitForFunction(() => typeof window.releaseCatalog === 'function');
+    await page.evaluate(() => window.releaseCatalog());
+    await page.locator('#now-station').getByText(shared.name, { exact: true }).waitFor();
+    await page.goBack();
+    assert.equal(page.url(), 'about:blank');
+
+    // The same link can fail at the stream in global mode, or be absent in CN.
+    url.hash = 's=' + hidden.id;
+    await page.route(hidden.url, route => route.abort('failed'));
+    await page.goto(url.href);
+    await page.waitForFunction(() => typeof window.releaseCatalog === 'function');
+    await page.evaluate(() => window.releaseCatalog());
+    await page.locator('body.ready').waitFor();
+    await page.locator('#drop').click();
+    await page.locator('#status').getByText('No music reached us from there. Moving on.').waitFor();
+    assert.equal(page.url(), url.href);
+    await page.waitForFunction(hash => location.hash !== hash, url.hash);
+    const replacement = attempts.at(-1);
+    assert.equal(new URL(page.url()).hash, '#s=' + replacement);
+    if (region === 'cn') assert.ok(!unavailable.some(s => s.id === replacement));
+  } finally {
+    await page.close();
+  }
+}
+
 const regions = [
   ['global', openers, picks],
   ['cn', openers.filter(id => verifiedIds.has(id)), picks.filter(id => verifiedIds.has(id))],
@@ -193,6 +264,7 @@ async function verifyRegion(browser, [region, openingPool, preferred]) {
       await page.close();
     }
   }
+  if (values.suite === 'stations') await verifyStationLink(browser, region);
   if (values.live || values.suite === 'stations') return;
   for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
     await verifyRecovery(browser, base, region, { openers, tone }, scenario);
