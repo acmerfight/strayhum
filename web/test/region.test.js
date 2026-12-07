@@ -204,7 +204,12 @@ test('every mainland directory row, pick and opener equals its global list inter
       .map(s => catalog.cnSources?.[s.id] ? { ...s, url: catalog.cnSources[s.id] } : s)
       .filter(s => urls.has(s.url) && exclusions[s.id] !== s.url);
     assert.deepEqual(stationIds(cn, cn.selection[list]), expected.map(s => s.id), list);
-    if (list === 'candidates') assert.deepEqual(cn.stations, expected);
+    if (list === 'candidates') {
+      assert.deepEqual(cn.stations, expected.map(s => {
+        const backup = catalog.backups?.cn?.[s.id];
+        return backup ? { ...s, backupUrl: backup.url } : s;
+      }));
+    }
   }
   assert.ok(cn.selection.openers.every(i => cn.selection.picks.has(i)));
   const ctx = { ...cn.selection, stations: cn.stations, history: [], dead: new Set(), eligible: () => true };
@@ -448,6 +453,23 @@ test('the lights list the same places, in the same order, as the directory in ea
   const global = listeningCatalog(catalog, [], { edgeRegion: 'global' }).stations;
   assert.equal(sameLights(listeningLights(lights, { edgeRegion: 'cn' }), global), false);
   assert.equal(sameLights(listeningLights({ ...lights, cnPlayback: 'x' }, { edgeRegion: 'cn' }), []), true);
+});
+
+test('Radio Paradise starts on MP3 and recovers on AAC only for mainland listeners', () => {
+  const id = 'e33244cc-4fa9-11e8-a4d1-52543be04c81';
+  const primary = 'https://stream-uk1.radioparadise.com/mp3-192';
+  const alternate = 'https://stream.radioparadise.com/aac-64';
+  for (const catalog of [JSON.parse(buildCatalog()), openingCatalog()]) {
+    for (const [edgeRegion, override, backup] of [
+      ['cn', undefined, alternate], ['global', undefined, undefined],
+      ['cn', 'global', undefined], ['global', 'cn', undefined],
+    ]) {
+      const { byId, stations } = listeningCatalog(catalog, [id], { edgeRegion, override });
+      const station = stations[byId.get(id)];
+      assert.equal(station.url, primary);
+      assert.equal(station.backupUrl, backup);
+    }
+  }
 });
 
 test('runtime backup lines require the correct exit, editorial membership and exact primary URL', () => {

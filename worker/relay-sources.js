@@ -165,7 +165,8 @@ export const regionalSources = [...relaySources,
     direct: "https://lhttp-hw.qtfm.cn/live/274/64k.mp3",
     url: "https://lhttp.qtfm.cn/live/274/24k.mp3",
   },
-  { // Radio Paradise
+  { // Radio Paradise main mix: use AAC only to recover an interrupted MP3 stream.
+    recoveryOnly: true,
     id: "e33244cc-4fa9-11e8-a4d1-52543be04c81",
     direct: "https://stream-uk1.radioparadise.com/mp3-192",
     url: "https://stream.radioparadise.com/aac-64",

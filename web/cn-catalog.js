@@ -94,18 +94,30 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   const failedUrls = new Set(trials.filter(trial => !cleanMinute(trial)).map(trial => trial.url));
   const rechecked = recheckedAlternates(regionalSources, trials);
   const cnSources = {};
+  const cnBackups = {};
   const cnPlayback = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
     if (exclusions[id] === direct) return 0;
     const directRank = ranks.get(direct) ?? 0;
     if (source?.direct === direct && failedUrls.has(direct) && (ranks.get(source.url) ?? 0) >= 4 &&
         (directRank < 4 || rechecked.has(source.url))) {
+      if (source.recoveryOnly) {
+        if (directRank >= 3 && catalog.picks?.includes(id)) cnBackups[id] = { primary: direct, url: source.url };
+        return directRank;
+      }
       cnSources[id] = source.url;
       return ranks.get(source.url);
     }
     return directRank;
   }).join('');
-  return { ...catalog, cnPlayback, cnSources: Object.keys(cnSources).length ? cnSources : undefined };
+  return {
+    ...catalog,
+    cnPlayback,
+    cnSources: Object.keys(cnSources).length ? cnSources : undefined,
+    ...(Object.keys(cnBackups).length > 0 && {
+      backups: { ...catalog.backups, cn: { ...catalog.backups?.cn, ...cnBackups } },
+    }),
+  };
 }
 
 // The opening stations' rows, ranks and picks, in the catalog's own shape, so
