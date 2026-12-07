@@ -3267,5 +3267,77 @@
     "excluded": true,
     "excluded_url": "https://radios.albaniadigitalradio.al/albaniaradiodj",
     "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "4dfee124-9678-4a66-be0e-70d416a3c5ad": {
+    "station": "德宏交通旅游广播",
+    "excluded": true,
+    "excluded_url": "https://lhttp.qingting.fm/live/5022548/64k.mp3",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f7cea8b7-5775-4548-b654-c447c662cd5e": {
+    "station": "Fezen Radio",
+    "excluded": true,
+    "excluded_url": "https://radioe.net:8443/fezen_bk",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "5c4791e5-b424-45c6-9b4b-a20e98a2ddc5": {
+    "station": "辉县人民广播电台",
+    "excluded": true,
+    "excluded_url": "https://lhttp.qingting.fm/live/20207782/64k.mp3",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f2925b6e-5522-45be-9672-a1e1baa090b9": {
+    "station": "Radio Bartas",
+    "excluded": true,
+    "excluded_url": "https://stream-ssl.radios-arra.fr:8443/radiobartas",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "d813e74b-48dd-4ef5-b842-b6bf11c759cf": {
+    "station": "Kiss FM Deep",
+    "excluded": true,
+    "excluded_url": "https://online.kissfm.ua/KissFM_Deep",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "fdca8ead-3c4b-419b-b076-6df52ed54cb9": {
+    "station": "106.9 La Poderosa (Veracruz)",
+    "excluded": true,
+    "excluded_url": "https://secure.radiorama.mx:2183/",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "a81b6cc9-fafa-4d21-8edd-eef678c4e002": {
+    "station": "WNLB 97.7 \"Blue Devil Radio\" Holland, Ohio",
+    "excluded": true,
+    "excluded_url": "https://ice24.securenetsystems.net/SLS977",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "963658ba-0601-11e8-ae97-52543be04c81": {
+    "station": "Radio Emscher Lippe - Dein Deutschpop Radio",
+    "excluded": true,
+    "excluded_url": "https://rnrw.cast.addradio.de/rnrw-0166/deindeutschpop/high/stream.mp3",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "e4c1345b-a989-40d7-9401-19f7da9d3d48": {
+    "station": "中國華藝廣播公司 AM873",
+    "excluded": true,
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500139/64k.mp3",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "2108005f-4085-48c4-a41e-6a6b3d4adfbe": {
+    "station": "Radio Vacanța - Gold",
+    "excluded": true,
+    "excluded_url": "https://stream4.srr.ro:8443/gold_rv",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "7819aca8-d72a-49c4-9e4d-658e53d5059c": {
+    "station": "Massa FM Presidente Venceslau",
+    "excluded": true,
+    "excluded_url": "https://stm10.virtualcast.com.br:8012/massapresidentevenceslau",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "4d15ac7e-0cb4-4c5a-826a-38e55f0b660e": {
+    "station": "La Ke Buena San Luis Potosí",
+    "excluded": true,
+    "excluded_url": "https://kebuenaslp.b-cdn.net/stream",
+    "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
   }
 }

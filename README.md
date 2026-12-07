@@ -129,7 +129,7 @@ and keep stations whose selected URL meets the Beijing playback threshold.
 
 | List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-07) |
 | --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,212 / 12,718 |
+| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,200 / 12,708 |
 | Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 67 / 60 |
 | Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 30 / 28 |
 
