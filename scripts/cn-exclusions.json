@@ -1208,5 +1208,6 @@
   "ff37a23b-7774-43d3-a0af-dc55d3243d02": "https://stream.zeno.fm/scdv0t33gd0uv",
   "ff58098d-f710-4395-addb-35e02688f3fd": "https://listen.radioking.com/radio/609982/stream/671623",
   "ff7bafe9-cb5d-48a3-9913-dfe3bf3c1c2f": "https://stm35.srvstm.com:6806/;?type=http&amp;nocache=1",
-  "ffae253d-3231-4675-8842-2fcaf64460d6": "https://play10.tikast.com:20134/;"
+  "ffae253d-3231-4675-8842-2fcaf64460d6": "https://play10.tikast.com:20134/;",
+  "2672e98d-b642-456e-8d77-e331ab4e007c": "https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25"
 }

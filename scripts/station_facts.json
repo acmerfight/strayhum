@@ -3479,5 +3479,22 @@
       "codec": "AAC"
     },
     "hls": true
+  },
+  "2672e98d-b642-456e-8d77-e331ab4e007c": {
+    "station": "KBS Cool FM",
+    "name": "KBS Cool FM",
+    "genre": "pop",
+    "source": "KBS lists Seoul Cool FM on 89.1 MHz. Channel 25 provides a renewable music radio playlist alongside an optional studio video feed. https://radio.kbs.co.kr/frequency.html",
+    "geonames_id": 1835848,
+    "url": "https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25",
+    "countrycode": "KR",
+    "tags": [
+      "pop"
+    ],
+    "direct_check": {
+      "at": "2026-12-07T07:04:37.006Z",
+      "codec": "AAC"
+    },
+    "hls": true
   }
 }

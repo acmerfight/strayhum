@@ -574,6 +574,13 @@
       "place": "Seoul",
       "role": "everyday",
       "why": "Seoul’s Power FM features host-led pop shows, artist appearances and music requests."
+    },
+    {
+      "id": "2672e98d-b642-456e-8d77-e331ab4e007c",
+      "station": "KBS Cool FM",
+      "place": "Seoul",
+      "role": "everyday",
+      "why": "KBS’s 89.1 FM music service pairs Korean pop and international songs with live studio guests."
     }
   ],
   "openers": [

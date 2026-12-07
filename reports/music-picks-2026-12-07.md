@@ -22,6 +22,6 @@
 
 Red Light Radio 未找到持续直播，J-WAVE 与 interfm 的官方网络直播依赖限日本国内收听的 radiko。叱咤903 的独立播放地址未通过台北测试。均未晋级。[Red Light Radio 停止日常播出报道](https://3voor12.vpro.nl/artikelen/red-light-radio-stopt-met-dagelijkse-radioshows) · [radiko 官方说明](https://help.radiko.jp/--67aeb821095dd84936fc30c3) · [商台节目表](https://www.881903.com/program)。
 
-KBS Cool FM 主频道在台北连续播放 62 秒。北京直连取址失败，本站为其测试的固定 Cloudflare 转发也未能载入直播列表（HTTP 502），因此未收录。SBS Power FM 使用 SBS 官方接口，在每次点播时取得有效的直播列表。
+[KBS Cool FM](https://radio.kbs.co.kr/frequency.html) 仅进入全球精选。台北直连 2.42 秒起播，媒体连续推进 62.03 秒。北京直连取址失败，本站为其测试的固定 Cloudflare 转发也未能载入直播列表（HTTP 502）。大陆目录按电台 ID 和实测地址排除该频道。SBS Power FM 使用 SBS 官方接口，在每次点播时取得有效的直播列表。
 
 北京到本站转发的不同连接存在波动。港台第二台曾有一次在 62 秒内媒体仅推进 32.49 秒；其余成功、失败样本均按实际地址计入。若两条独立连接恰在同一毫秒请求同一 URL，分钟记录按仓库唯一键只保留一条。
