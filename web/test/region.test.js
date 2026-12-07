@@ -83,6 +83,39 @@ test('brotli clients get the precompressed catalog, revalidated by its ETag', as
   assert.equal(again.headers.get('Content-Encoding'), null);
 });
 
+test('the land outline is served from its brotli copy and cached for good', async () => {
+  const files = { '/assets/land-50m-abc.json': 'LAND', '/assets/land-50m-abc.json.br': 'BR', '/assets/index-x.js': 'JS' };
+  const seen = [];
+  const env = { ASSETS: { fetch: async request => {
+    const path = new URL(request.url).pathname;
+    seen.push(path);
+    return path in files ? new Response(files[path], { headers: { ETag: '"e"' } }) : new Response(null, { status: 404 });
+  } } };
+  const ask = (path, encodings) => {
+    const req = new Request('https://strayhum.com' + path);
+    req.cf = { clientAcceptEncoding: encodings };
+    return worker.fetch(req, env);
+  };
+  const brotli = await ask('/assets/land-50m-abc.json', 'gzip, br, zstd');
+  assert.equal(await brotli.text(), 'BR');
+  assert.equal(brotli.headers.get('Content-Encoding'), 'br');
+  assert.equal(brotli.headers.get('Content-Type'), 'application/json');
+  assert.equal(brotli.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+  assert.equal(brotli.headers.get('X-Strayhum-Region'), null);
+  const plain = await ask('/assets/land-50m-abc.json', 'gzip');
+  assert.equal(await plain.text(), 'LAND');
+  assert.equal(plain.headers.get('Content-Encoding'), null);
+  assert.equal(plain.headers.get('Cache-Control'), 'public, max-age=31536000, immutable');
+  // A build without the brotli copy still serves the file.
+  delete files['/assets/land-50m-abc.json.br'];
+  const fallback = await ask('/assets/land-50m-abc.json', 'br');
+  assert.equal(await fallback.text(), 'LAND');
+  assert.equal(fallback.headers.get('Content-Encoding'), null);
+  seen.length = 0;
+  assert.equal(await (await ask('/assets/index-x.js', 'br')).text(), 'JS');
+  assert.deepEqual(seen, ['/assets/index-x.js']);
+});
+
 test('CN opening, retries, Anywhere and groove draw from verified streams', () => {
   const ids = Array.from({ length: 7 }, (_, i) => String(i));
   const { selection: region } = listeningCatalog({ fields: ['id'], rows: ids.map(id => [id]), picks: ids, cnPlayback: '6654310' }, ids, { edgeRegion: 'cn' });

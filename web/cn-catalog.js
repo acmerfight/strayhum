@@ -1,6 +1,5 @@
 import { regionalSources as measuredSources } from '../worker/relay-sources.js';
 import { readFileSync } from 'node:fs';
-import { brotliCompressSync, constants } from 'node:zlib';
 
 const catalogUrl = new URL('./public/stations.json', import.meta.url);
 const evidenceUrl = new URL('../scripts/cn-playback.tsv', import.meta.url);
@@ -151,12 +150,7 @@ export function mainlandCatalog() {
       return `export default import.meta.ROLLUP_FILE_URL_${ref};`;
     },
     generateBundle() {
-      const catalog = buildCatalog();
-      this.emitFile({ type: 'asset', fileName: 'stations.json', source: catalog });
-      // The edge serves this to brotli clients; on-the-fly compression stops at a lower quality.
-      this.emitFile({ type: 'asset', fileName: 'stations.json.br', source: brotliCompressSync(catalog, {
-        params: { [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_SIZE_HINT]: Buffer.byteLength(catalog) },
-      }) });
+      this.emitFile({ type: 'asset', fileName: 'stations.json', source: buildCatalog() });
     },
     configureServer(server) {
       server.middlewares.use('/stations.json', (_request, response) => {

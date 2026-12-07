@@ -1,9 +1,12 @@
 import { relayRadio } from './relay.js';
 
 // stations.json carries a private hint about this visitor's edge, so no shared
-// cache may keep it; the browser keeps it and revalidates by ETag. Clients that
-// accept brotli get the copy the build compressed at the highest quality.
+// cache may keep it; the browser keeps it and revalidates by ETag.
 const CATALOG = '/stations.json';
+// The land outline is hashed with its build, so it is cached for good, as
+// every other file under /assets/ (web/public/_headers).
+const LAND = /^\/assets\/land-50m-[\w-]+\.json$/;
+const IMMUTABLE = 'public, max-age=31536000, immutable';
 const BROTLI = /(^|[\s,])br($|[\s,;])/;
 
 function conditional(request) {
@@ -15,25 +18,38 @@ function conditional(request) {
   return headers;
 }
 
+// Clients that accept brotli get the copy the build compressed at the highest
+// quality (web/precompress.js); others, or a build without that copy, get the file.
+async function precompressed(request, env, url, cacheControl, extraHeaders = {}) {
+  const accepts = BROTLI.test(request.cf?.clientAcceptEncoding ?? request.headers.get('Accept-Encoding') ?? '');
+  let asset = accepts
+    ? await env.ASSETS.fetch(new Request(new URL(`${url.pathname}.br`, url), { method: request.method, headers: conditional(request) }))
+    : null;
+  const brotli = !!asset && asset.status !== 404;
+  if (!brotli) asset = await env.ASSETS.fetch(request);
+  const headers = new Headers(asset.headers);
+  for (const [name, value] of Object.entries(extraHeaders)) headers.set(name, value);
+  headers.set('Cache-Control', cacheControl);
+  headers.set('Vary', 'Accept-Encoding');
+  if (brotli && asset.status === 200) {
+    headers.set('Content-Encoding', 'br');
+    headers.set('Content-Type', 'application/json');
+  }
+  return new Response(asset.body, {
+    status: asset.status, statusText: asset.statusText, headers, encodeBody: brotli ? 'manual' : 'automatic',
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/live/fip.aac' || url.pathname.startsWith('/live/radio/')) return relayRadio(request);
-    if (url.pathname !== CATALOG) return env.ASSETS.fetch(request);
-    const brotli = BROTLI.test(request.cf?.clientAcceptEncoding ?? request.headers.get('Accept-Encoding') ?? '');
-    const asset = brotli
-      ? await env.ASSETS.fetch(new Request(new URL(`${CATALOG}.br`, url), { method: request.method, headers: conditional(request) }))
-      : await env.ASSETS.fetch(request);
-    const headers = new Headers(asset.headers);
-    headers.set('X-Strayhum-Region', env.CN_AUTOMATIC === 'on' && request.cf?.country === 'CN' ? 'cn' : 'global');
-    headers.set('Cache-Control', 'private, no-cache');
-    headers.set('Vary', 'Accept-Encoding');
-    if (brotli && asset.status === 200) {
-      headers.set('Content-Encoding', 'br');
-      headers.set('Content-Type', 'application/json');
+    if (url.pathname === CATALOG) {
+      return precompressed(request, env, url, 'private, no-cache', {
+        'X-Strayhum-Region': env.CN_AUTOMATIC === 'on' && request.cf?.country === 'CN' ? 'cn' : 'global',
+      });
     }
-    return new Response(asset.body, {
-      status: asset.status, statusText: asset.statusText, headers, encodeBody: brotli ? 'manual' : 'automatic',
-    });
+    if (LAND.test(url.pathname)) return precompressed(request, env, url, IMMUTABLE);
+    return env.ASSETS.fetch(request);
   },
 };
