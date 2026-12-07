@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
-import { verifyRecovery } from './recovery-smoke.js';
+import { verifyLandingRecovery, verifyRecovery } from './recovery-smoke.js';
 import { buildCatalog } from '../cn-catalog.js';
 
 const { fields, rows, picks, cnPlayback, cnSources = {} } = JSON.parse(buildCatalog());
@@ -269,7 +269,8 @@ async function verifyRegion(browser, [region, openingPool, preferred]) {
   }
   if (values.suite === 'stations') await verifyStationLink(browser, region, preferred);
   if (values.live || values.suite === 'stations') return;
-  for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
+  await verifyLandingRecovery(browser, base, region, tone);
+  for (const scenario of ['same programme', 'ended with backup', 'failed backup', 'failed reconnect', 'repeated loss', 'drift']) {
     await verifyRecovery(browser, base, region, { openers, tone }, scenario);
   }
   console.log(`${region}: tiered recovery, six failed starts and drift recovery passed.`);

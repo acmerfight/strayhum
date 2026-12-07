@@ -79,7 +79,6 @@ const state = {
   dead: new Set(), // stations that gave no music this visit
   paused: false,
   failures: 0,
-  reconnected: false,
   nightOnly: store.get('night', false),
   drift: store.get('drift', false),
   needleSound: store.get('needleSound', true),
@@ -304,7 +303,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
     : Promise.resolve(station);
   let settled = false;
   const connecting = resolved.then((s) => {
-    if (!s) return null;
+    if (!s || seq !== state.seq) return null;
     if (light) {
       station = s;
       state.target = index;
@@ -312,23 +311,30 @@ async function go(index, { along = false, back = false, resume = false, retrySel
     }
     return player.connect(s);
   }).then(
-    (c) => ((settled = true), !!c),
-    () => ((settled = true), false),
+    (c) => ((settled = true), c),
+    () => ((settled = true), null),
   );
   await record.drop(station, { along: travelling });
   if (seq !== state.seq) return;
   // Needle down: a soft thump (not when sliding along), then surface noise.
   player.needleDrop({ thump: !travelling });
   if (!settled) setStatus(t('listening'));
-  const ok = await connecting;
+  let connection = await connecting;
   if (seq !== state.seq) return;
+  // A stream can start and end under the landing animation. This drop still
+  // owns it, including its one retry and the eventual station announcement.
+  if (connection?.lost) {
+    setStatus(t('lostRetry'));
+    connection = await reconnect(connection);
+    if (seq !== state.seq) return;
+  }
   // The directory may have arrived meanwhile, numbering the stations anew.
   index = state.byId.get(station.id) ?? -1;
-  if (!ok || index < 0) return miss(index, seq, travelling);
+  if (!connection || connection.lost || index < 0) return miss(index, seq, travelling);
 
   state.failures = 0;
   state.retrySelection = null;
-  state.reconnected = false;
+  connection.onAirSeq = seq;
   state.current = index;
   state.heard.add(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
@@ -337,7 +343,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   meter();
   $('now').classList.remove('arriving');
   setStatus('');
-  player.fadeIn(2.4);
+  player.fadeIn();
   const fragment = '#s=' + encodeURIComponent(station.id);
   if (location.hash !== fragment) history.replaceState(history.state, '', fragment);
   wake(); // the place has just been named: let it be seen before the page goes quiet
@@ -799,29 +805,30 @@ record.emit('layout', record.layout);
 player.on('heard', (id, seconds) => state.loaded && record.addListening(state.byId.get(id), seconds));
 player.on('listenend', (id) => state.loaded && record.endListening(state.byId.get(id)));
 
-player.on('lost', () => {
-  if (state.paused || state.current < 0) return;
-  const index = state.current;
+async function reconnect(connection) {
+  const station = connection.station;
+  const retry = station.backupUrl ? { ...station, url: station.backupUrl, backupUrl: undefined } : station;
+  const replacement = await player.connect(retry).catch(() => null);
+  if (replacement) replacement.reconnected = true;
+  return replacement;
+}
+
+player.on('lost', async (_, connection) => {
+  // Only a published connection can recover here. A newer selection, pause
+  // or grab invalidates its sequence; a drop still landing handles its own loss.
+  if (connection.onAirSeq !== state.seq) return;
   const seq = ++state.seq;
-  const s = state.stations[index];
-  // One reconnect per playing session. A new drop or successful replacement resets it.
-  if (!state.reconnected) {
-    state.reconnected = true;
-    setStatus(t('lostRetry'));
-    player.needleDrop({ thump: false });
-    player.connect(s).then(
-      (c) => {
-        if (seq !== state.seq) return;
-        if (!c) return moveOn(s.id, seq);
-        setStatus('');
-        player.fadeIn(1.6);
-        meter();
-      },
-      () => seq === state.seq && moveOn(s.id, seq),
-    );
-    return;
-  }
-  moveOn(s.id, seq);
+  const id = connection.station.id;
+  if (connection.reconnected) return moveOn(id, seq);
+  setStatus(t('lostRetry'));
+  player.needleDrop({ thump: false });
+  const replacement = await reconnect(connection);
+  if (seq !== state.seq) return;
+  if (!replacement || replacement.lost) return moveOn(id, seq);
+  replacement.onAirSeq = seq;
+  setStatus('');
+  player.fadeIn(1.6, { recovery: true });
+  meter();
 });
 
 function moveOn(id, seq) {

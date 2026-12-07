@@ -119,6 +119,8 @@ export function openingCatalog(catalog = rankedCatalog(), openers = JSON.parse(r
     rows: kept.map(i => catalog.rows[i]),
     picks: (catalog.picks ?? []).filter(id => ids.has(id)),
     ...(catalog.cnSources && { cnSources: Object.fromEntries(Object.entries(catalog.cnSources).filter(([id]) => ids.has(id))) }),
+    ...(catalog.backups && { backups: Object.fromEntries(Object.entries(catalog.backups).map(([region, lines]) =>
+      [region, Object.fromEntries(Object.entries(lines).filter(([id]) => ids.has(id)))])) }),
     cnPlayback: kept.map(i => catalog.cnPlayback[i]).join(''),
   };
 }
