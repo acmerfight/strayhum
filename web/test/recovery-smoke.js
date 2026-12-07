@@ -124,3 +124,83 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
     await page.close();
   }
 }
+
+// End B's first connection after it starts but before the needle lands.
+// A must remain the displayed station until B's backup is ready to publish.
+export async function verifyLandingRecovery(browser, base, region, tone) {
+  const page = await browser.newPage({ viewport: { width: 720, height: 480 } });
+  try {
+    const ids = ['Alpha', 'Bravo'];
+    const host = 'https://audio.example.test/';
+    const backup = host + 'Bravo-backup-' + region;
+    const fields = ['id', 'name', 'city', 'cc', 'lat', 'lon', 'tz', 'genre', 'url'];
+    const catalog = {
+      fields, rows: ids.map((id, i) => [id, id, 'Test', 'GB', 45, 30 * i, 'UTC', 'music', host + id]),
+      picks: ids, cnPlayback: '33', backups: { [region]: { Bravo: { primary: host + 'Bravo', url: backup } } },
+    };
+    await page.route('**/stations.json', r => r.fulfill({ json: catalog, headers: { 'X-Strayhum-Region': region } }));
+    const requests = [];
+    await page.route(host + '**', r => {
+      requests.push(r.request().url());
+      return r.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
+    });
+    await page.addInitScript(primary => {
+      window.Audio = class extends Audio {
+        constructor(...args) {
+          super(...args);
+          this.addEventListener('playing', () => {
+            window.stationAudio = this;
+            if (this.currentSrc !== primary) return;
+            setTimeout(() => {
+              window.labelAtLoss = document.querySelector('#now.arriving #now-station')?.textContent;
+              this.dispatchEvent(new Event('ended'));
+            }, 0);
+          }, { once: true });
+        }
+      };
+    }, host + 'Bravo');
+    await page.goto(new URL('#kept=Alpha,Bravo', base).href, { waitUntil: 'domcontentloaded' });
+    const button = name => page.locator('#kept-list button.pick').filter({ hasText: name });
+    await button('Alpha').click();
+    const now = page.locator('#now:not(.arriving) #now-station');
+    await now.getByText('Alpha', { exact: true }).waitFor();
+    await page.locator('#index-toggle').click();
+    await button('Bravo').click();
+    await page.waitForFunction(url => window.stationAudio.currentSrc === url && window.stationAudio.currentTime > 0, backup);
+    assert.equal(await page.evaluate(() => window.labelAtLoss), 'Alpha');
+    await now.getByText('Bravo', { exact: true }).waitFor({ timeout: 10000 });
+    assert.equal(new URL(page.url()).hash, '#s=Bravo');
+    assert.deepEqual(requests, [host + 'Alpha', host + 'Bravo', backup]);
+    const history = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')));
+    assert.deepEqual(await history(), ids);
+
+    // An early recovery already used B's one retry. Both IDs are recent,
+    // so a second loss should exhaust this directory without another dial.
+    await page.evaluate(() => window.stationAudio.dispatchEvent(new Event('ended')));
+    await page.getByText('The air is quiet everywhere we tried.', { exact: false }).waitFor();
+    assert.deepEqual(requests, [host + 'Alpha', host + 'Bravo', backup]);
+    assert.deepEqual(await history(), ids);
+
+    // Supersede another Bravo drop while the backup request is pending.
+    // Releasing its response later cannot take ownership back from Alpha.
+    let releaseBackup;
+    const held = new Promise(resolve => { releaseBackup = resolve; });
+    await page.route(backup, async route => { await held; await route.fallback(); });
+    try {
+      await page.locator('#index-toggle').click();
+      const backupRequested = page.waitForRequest(backup);
+      await button('Bravo').click();
+      await backupRequested;
+      await page.locator('#index-toggle').click();
+      await button('Alpha').click();
+    } finally {
+      releaseBackup();
+    }
+    await now.getByText('Alpha', { exact: true }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#s=Alpha');
+    assert.equal(await page.evaluate(() => window.stationAudio.currentSrc), host + 'Alpha');
+    assert.deepEqual(await history(), [...ids, 'Bravo', 'Alpha']);
+  } finally {
+    await page.close();
+  }
+}

@@ -233,8 +233,7 @@ export class Player {
       c = await this.attempt(url, Boolean(Hls), token, Hls);
       if (this.token !== token) return this.dispose(c), null;
     }
-    c.stationId = station.id;
-    c.backupUrl = station.backupUrl;
+    c.station = station;
     this.current = c;
     this.watch(c);
     return c;
@@ -344,14 +343,14 @@ export class Player {
   sampleListening(c, rms) {
     if (!c.clock) return;
     const seconds = c.clock.sample(c.el.currentTime, performance.now() / 1000, this.audible(c, rms));
-    if (seconds > 0) this.emit('heard', c.stationId, seconds);
+    if (seconds > 0) this.emit('heard', c.station.id, seconds);
   }
 
   endListening(c) {
     if (!c.clock) return;
     this.sampleListening(c);
     c.clock = null;
-    this.emit('listenend', c.stationId);
+    this.emit('listenend', c.station.id);
   }
 
   // Watch for a stream that stops: errors, a frozen clock, or (when we can
@@ -389,7 +388,7 @@ export class Player {
       c.lost = true;
       clearInterval(c.tick);
       this.endListening(c);
-      this.emit('lost', why);
+      this.emit('lost', why, c);
     };
     // Firefox reports a decode error on some AAC streams yet keeps playing;
     // a decode error is left to the frozen-clock check below.
@@ -412,7 +411,7 @@ export class Player {
         lastMove = now;
       } else if (!c.el.paused && now - lastMove > STALL_MS) {
         return lost('stall');
-      } else if (c.backupUrl && c.clock && !counted && now - observedSince >= 1000 && navigator.onLine) {
+      } else if (c.station.backupUrl && c.clock && !counted && now - observedSince >= 1000 && navigator.onLine) {
         counted = true;
         shortStops = shortStops.filter(t => now - t < 60000);
         shortStops.push(now);
