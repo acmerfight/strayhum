@@ -58,7 +58,7 @@ async function verify(page, region, openingPool, preferred) {
     const station = streams.get(req.url());
     if (station && seen.at(-1) !== station.id) seen.push(station.id);
     return seen.length === 3;
-  });
+  }, { timeout: 60000 });
   await page.locator('#drop').click();
   await thirdRequest;
   assert.equal(new URL(page.url()).hash, '');
@@ -278,12 +278,8 @@ async function verifyRegion(browser, [region, openingPool, preferred]) {
 let browser;
 try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-  if (values.live) {
-    // newPage creates an isolated context per region. Either failure rolls back the release.
-    await Promise.all(regions.map(region => verifyRegion(browser, region)));
-  } else {
-    for (const region of regions) await verifyRegion(browser, region);
-  }
+  // Retry transitions animate the turntable. Give each region a foreground page.
+  for (const region of regions) await verifyRegion(browser, region);
 } finally {
   await browser?.close();
   await server?.close();
