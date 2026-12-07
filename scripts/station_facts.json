@@ -3353,5 +3353,11 @@
     "city": "San Francisco",
     "genre": "ambient",
     "source": "SomaFM, San Francisco. Official channel and music description: https://somafm.com/dronezone/"
+  },
+  "c31977d2-91a7-4695-a842-ad3967aaa51c": {
+    "station": "Folk Alley",
+    "url": "https://freshgrass.streamguys1.com/folkalley-128mp3",
+    "genre": "folk",
+    "source": "Official main stream in the broadcaster’s player and playlist. The directory URL was the separate Irish channel. https://folkalley.com/how-to-listen/"
   }
 }

@@ -635,3 +635,6 @@
 {"at":"2026-12-07T06:18:42.435Z","url":"https://icecast.radiofrance.fr/fip-lofi.aac","start":null,"media":0,"wall":0,"gap":null,"loud":null,"samples":0,"finished":false,"source":"cn-opening-audit-20261207/fip-lower"}
 {"at":"2026-12-07T06:18:42.436Z","url":"https://icecast.radiofrance.fr/fip-midfi.aac","start":null,"media":0,"wall":0,"gap":null,"loud":null,"samples":0,"finished":false,"source":"cn-opening-audit-20261207/fip-lower"}
 {"at":"2026-12-07T06:19:15.549Z","url":"https://strayhum.com/live/fip.aac","start":2.536,"media":62.037,"wall":62.039,"gap":0,"loud":308,"samples":308,"finished":true,"source":"cn-opening-audit-20261207/fip-secondary-edge"}
+{"at":"2026-12-07T06:47:38.091Z","url":"https://ais-sa8.cdnstream1.com/3629_128.mp3","start":1.987,"media":62.052,"wall":62.05,"gap":0,"loud":308,"samples":308,"finished":true,"source":"cn-opening-audit-20261207/direct"}
+{"at":"2026-12-07T06:47:37.996Z","url":"https://stream.dakarmusique.com/","start":3.184,"media":62.044,"wall":62.043,"gap":0,"loud":307,"samples":308,"finished":true,"source":"cn-opening-audit-20261207/direct"}
+{"at":"2026-12-07T06:47:37.859Z","url":"https://freshgrass.streamguys1.com/folkalley-128mp3","start":3.661,"media":62.035,"wall":62.025,"gap":0,"loud":null,"samples":308,"finished":true,"source":"cn-opening-audit-20261207/direct"}

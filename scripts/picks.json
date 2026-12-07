@@ -490,6 +490,13 @@
       "place": "San Francisco",
       "role": "quiet",
       "why": "Long-form ambient pieces and sparse rhythms give artists like Steve Roach and Robert Rich room to unfold."
+    },
+    {
+      "id": "c31977d2-91a7-4695-a842-ad3967aaa51c",
+      "station": "Folk Alley",
+      "place": "Ohio",
+      "role": "independent",
+      "why": "Founded at WKSU in Ohio, Folk Alley pairs contemporary songwriters with traditional folk, bluegrass and Americana on its listener-supported main stream."
     }
   ],
   "openers": [
@@ -527,6 +534,9 @@
     "0596bdc5-77fc-48ba-8653-e5e34bb86568",
     "3ac92db8-a46c-4c38-a5b5-5acb3895b31b",
     "1ee17d63-1702-11e8-ae97-52543be04c81",
-    "1651c32f-55d8-4429-995d-872ea0dcf520"
+    "1651c32f-55d8-4429-995d-872ea0dcf520",
+    "95b1f36c-6a28-4c0e-bbfb-9b3e9ebe9cf4",
+    "3487079b-91b1-4fb8-b315-c4150e705b7a",
+    "c31977d2-91a7-4695-a842-ad3967aaa51c"
   ]
 }

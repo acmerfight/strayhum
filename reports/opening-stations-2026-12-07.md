@@ -19,3 +19,15 @@
 **FIP。** 北京直连失败，现有 Cloudflare 转发在一个 DNS 返回地址上有起播超时和长停顿。在同一北京出口通过域名的另一个公开 DNS 地址回测，原转发连续播放 62 秒。网站沿用域名，实际路径由听众网络决定。
 
 **SomaFM。** Groove Salad 和 Drone Zone 在无界面 Chromium 里不能起播，北京的临时转发路径也未通过。用带界面的 Chrome 点播后，两个原源在北京和台湾都顺畅满一分钟，采到了音频波形。核验了[官方 Groove Salad](https://somafm.com/groovesalad/) 与 [Drone Zone](https://somafm.com/dronezone/) 的频道身份，并从两地复测了官方另一组 128 kbps 地址。正式站保留通过测试的原源，使用原有电台 ID。
+
+## Dakar Musique、WBGO 与 Folk Alley
+
+三台均使用电台直连。下表记录同一次连接的起播用时和随后媒体时钟推进的秒数。
+
+| 电台 | 北京起播 | 北京播放 | 台北起播 | 台北播放 |
+|---|---:|---:|---:|---:|
+| Dakar Musique | 3.18 | 62.04 | 3.07 | 62.05 |
+| WBGO Jazz 88.3 FM | 1.99 | 62.05 | 1.49 | 61.57 |
+| Folk Alley | 3.66 | 62.03 | 4.10 | 62.02 |
+
+Folk Alley 原目录地址指向 Irish Music 分台。沿用电台 ID，改用官网主播放器的民谣主频道。浏览器采用原生播放，两地全程均未观测到停顿；另从相同出口抽样解码 MP3，平均音量分别为 −15.7 和 −15.6 dB。频道与播放列表见[Folk Alley 官方收听说明](https://folkalley.com/how-to-listen/)。
