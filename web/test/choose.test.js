@@ -46,7 +46,8 @@ test('the intro offers each opening station an equal interval of the random draw
   assert.ok(openers.every(id => byId.has(id) && catalog.picks.includes(id)));
   const ctx = ctxOf(catalog.rows, { openers: pool });
   pool.forEach((expected, i) => {
-    for (const fraction of [0, 0.5, 0.999]) {
+    // Sample inside the interval: an exact i / n can round below its boundary.
+    for (const fraction of [0.001, 0.5, 0.999]) {
       ctx.random = () => (i + fraction) / pool.length;
       assert.equal(pickOpening(ctx), expected);
     }
