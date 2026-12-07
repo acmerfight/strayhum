@@ -129,6 +129,11 @@ export const editorialSources = [
     direct: "https://stream.radioalhara.net/ra",
     url: "https://strayhum.com/live/radio/cb9d0283-160c-40a6-8322-f59f90bc3975-67bb3486c3/stream",
   },
+  { // Refuge Worldwide
+    id: "edb81cbf-0645-4944-a376-554b8299ff27",
+    direct: "https://streaming.radio.co/s3699c5e49/listen",
+    url: "https://strayhum.com/live/radio/edb81cbf-0645-4944-a376-554b8299ff27-87b1a37bb1/stream",
+  },
 ];
 
 export const relaySources = [fip, ...editorialSources];

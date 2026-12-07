@@ -349,6 +349,8 @@ def apply_facts(stations, path=FACTS_PATH):
                 "lastcheckoktime_iso8601": check["at"], "lastcheckok": True,
                 "ssl_error": False, "hls": False, "country": "", "tags": "",
             })
+    # Apply reviewed removals to both directory entries and hand-added feeds.
+    stations[:] = [s for s in stations if not facts.get(s["stationuuid"], {}).get("excluded")]
     # Gazetteer IDs disambiguate namesakes and preserve city-level precision,
     # including small towns outside the placer's default population cutoff.
     place_ids = {str(f["geonames_id"]) for f in facts.values()

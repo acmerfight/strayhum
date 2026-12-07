@@ -152,6 +152,7 @@ test('every mainland directory row, pick and opener equals its global list inter
   const directory = new Set(readFileSync(new URL('../../scripts/cn-playback.tsv', import.meta.url), 'utf8')
     .split('\n').filter(line => line && !line.startsWith('#')).map(line => line.split('\t')[1]));
   const clean = new Set();
+  const exclusions = JSON.parse(readFileSync(new URL('../../scripts/cn-exclusions.json', import.meta.url)));
   const trials = readFileSync(new URL('../../scripts/cn-minute-trials.jsonl', import.meta.url), 'utf8')
     .trim().split('\n').map(line => JSON.parse(line));
   for (const trial of trials) {
@@ -168,7 +169,7 @@ test('every mainland directory row, pick and opener equals its global list inter
   for (const [list, urls] of [['candidates', directory], ['picks', clean], ['openers', clean]]) {
     const expected = Array.from(global.selection[list], i => global.stations[i])
       .map(s => catalog.cnSources?.[s.id] ? { ...s, url: catalog.cnSources[s.id] } : s)
-      .filter(s => urls.has(s.url));
+      .filter(s => urls.has(s.url) && exclusions[s.id] !== s.url);
     assert.deepEqual(stationIds(cn, cn.selection[list]), expected.map(s => s.id), list);
     if (list === 'candidates') assert.deepEqual(cn.stations, expected);
   }
@@ -194,6 +195,32 @@ test('catalog edits rejoin evidence by exact URL and inherit the latest global l
   assert.deepEqual(demoted.selection.openers, []);
   assert.equal(demoted.selection.picks.size, 0);
   assert.deepEqual(view([], ['existing'], ['existing']).stations, []);
+});
+
+test('stations removed after playback review stay out of both listener directories', () => {
+  const facts = JSON.parse(readFileSync(new URL('../../scripts/station_facts.json', import.meta.url)));
+  const removed = Object.keys(facts).filter(id => facts[id].excluded);
+  const catalog = JSON.parse(buildCatalog());
+  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  for (const edgeRegion of ['global', 'cn']) {
+    const { byId } = listeningCatalog(catalog, openers, { edgeRegion });
+    for (const id of removed) assert.ok(!byId.has(id), id);
+  }
+});
+
+test('a mainland removal applies to the reviewed station and address, including the bundled opening', () => {
+  const id = 'reviewed', url = 'https://www.ethioldies.com/listen/ethioldies/radio.mp3';
+  function views(exclusions) {
+    const full = JSON.parse(buildCatalog({ fields: ['id', 'url'], rows: [[id, url]], picks: [id] }, [], exclusions));
+    return [full, openingCatalog(full, [id])];
+  }
+  for (const catalog of views({ [id]: url })) {
+    assert.ok(listeningCatalog(catalog, [id], { edgeRegion: 'global' }).byId.has(id));
+    assert.ok(!listeningCatalog(catalog, [id], { edgeRegion: 'cn' }).byId.has(id));
+  }
+  for (const catalog of views({ [id]: url + '?old', other: url })) {
+    assert.deepEqual(listeningCatalog(catalog, [id], { edgeRegion: 'cn' }).selection.openers, [0]);
+  }
 });
 
 test('the openers bundled with the page give the same opening draw as the whole catalog, in both regions', () => {

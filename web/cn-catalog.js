@@ -5,6 +5,7 @@ import { brotliCompressSync, constants } from 'node:zlib';
 const catalogUrl = new URL('./public/stations.json', import.meta.url);
 const evidenceUrl = new URL('../scripts/cn-playback.tsv', import.meta.url);
 const trialsUrl = new URL('../scripts/cn-minute-trials.jsonl', import.meta.url);
+const exclusionsUrl = new URL('../scripts/cn-exclusions.json', import.meta.url);
 const picksUrl = new URL('../scripts/picks.json', import.meta.url);
 const OPENING = 'virtual:opening';
 
@@ -76,11 +77,12 @@ export function playbackRanks(shortChecks, minuteTrials) {
 
 // Keep ranks and rows in the same response, even across a rolling release.
 // Match the verified URL so a changed stream must earn its own rank.
-export function buildCatalog(catalog, regionalSources) {
-  return JSON.stringify(rankedCatalog(catalog, regionalSources));
+export function buildCatalog(catalog, regionalSources, exclusions) {
+  return JSON.stringify(rankedCatalog(catalog, regionalSources, exclusions));
 }
 
-function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = measuredSources) {
+function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = measuredSources,
+  exclusions = JSON.parse(readFileSync(exclusionsUrl, 'utf8'))) {
   const trials = readFileSync(trialsUrl, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
   const ranks = playbackRanks(readFileSync(evidenceUrl, 'utf8'), trials);
   const urlColumn = catalog.fields.indexOf('url');
@@ -94,6 +96,7 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   const cnSources = {};
   const cnPlayback = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
+    if (exclusions[id] === direct) return 0;
     const directRank = ranks.get(direct) ?? 0;
     if (source?.direct === direct && failedUrls.has(direct) && (ranks.get(source.url) ?? 0) >= 4 &&
         (directRank < 4 || rechecked.has(source.url))) {

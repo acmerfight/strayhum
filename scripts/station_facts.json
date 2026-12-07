@@ -2463,5 +2463,10 @@
     "countrycode": "CN",
     "geonames_id": 1786577,
     "location_source": "FM103.2 鹰潭交通音乐广播 lists local Yingtan traffic and business lines with area code 0701. https://m.qtfm.cn/channels/5022036/"
+  },
+  "9817bc6e-49dc-468a-8c14-b91841b7047e": {
+    "station": "0nlineradio HOUSE",
+    "excluded": true,
+    "source": "Beijing and Tokyo browser rechecks on 2026-12-07 returned HTTP 404: https://stream.0nlineradio.com/house?ref=radiobrowser — reports/station-playback-2026-12-07.md"
   }
 }

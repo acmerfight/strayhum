@@ -124,14 +124,14 @@ when a proxy routes the website and the streams differently.
 中国大陆的每一份名单，都是对应全球名单中通过北京直连测试的电台子集。这条规则覆盖完整目录、精选和首播，按大陆用户实际播放的完整 URL 核验，包括电台直连和获准的本站转发。
 
 The global catalog is the source of every station. For each mainland list,
-take the **corresponding global list** and keep exactly the stations whose
-selected stream URL meets that list's playback threshold on a Beijing connection.
+start from the **corresponding global list**, apply reviewed mainland removals,
+and keep stations whose selected URL meets the Beijing playback threshold.
 
-| List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-06) |
+| List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-07) |
 | --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,347 / 12,560 |
-| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 67 / 61 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 30 / 30 |
+| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,346 / 12,560 |
+| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 67 / 60 |
+| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 30 / 28 |
 
 The mainland defaults to the global stream. An approved alternate needs two
 clean Beijing trials and a recorded unsuccessful minute on the exact global
@@ -156,7 +156,9 @@ The build combines two independent Beijing evidence sets by exact stream URL.
 2 for verified browser playback). Keep each positive observation, even if a
 later browser or minute check fails. Append repeat minute measurements to
 `scripts/cn-minute-trials.jsonl` with their UTC test time and exact URL.
-Failure to finish a minute cannot erase earlier evidence for that URL.
+Historical observations remain available. Reviewed mainland removals in
+`scripts/cn-exclusions.json` override those observations for a specific station
+ID and global URL. See the [December 7 playback audit](reports/station-playback-2026-12-07.md).
 
 In a minute trial, `media`, `start` and `gap` are seconds. Two audible samples
 qualify the URL for the directory even if playback stops early. Eight seconds
