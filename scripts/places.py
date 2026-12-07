@@ -113,8 +113,12 @@ class Placer:
             p = REGION_ALIASES.get(p, p)
             keys += [p, strip_region_words(p)]
         keys = [k for k in dict.fromkeys(keys) if k]
+        # Kiangsi denotes the province. GeoNames also has a town named Jiangxi in Gansu.
+        city_keys = keys
+        if cc == "CN" and "kiangsi" in parts:
+            city_keys = [key for key in keys if key != "jiangxi"]
         # An official city name wins, then a region, then a city's other names.
-        for key in keys:
+        for key in city_keys:
             city = self.primary[cc].get(key)
             if city and city["population"] >= 20_000:
                 return self.city_place(city)
@@ -124,7 +128,7 @@ class Placer:
             if seat:
                 return {"lat": seat["latitude"], "lon": seat["longitude"], "label": region[0],
                         "tz": seat["timezone"], "kind": "region"}
-        for key in keys:
+        for key in city_keys:
             city = self.alias[cc].get(key)
             if city and city["population"] >= 50_000:
                 return self.city_place(city)

@@ -2385,5 +2385,83 @@
     "region_label": "Hull and East Yorkshire",
     "name": "Nation Radio – East Yorkshire",
     "location_source": "地址明确对应 Nation Radio East Yorkshire；地点按地区节目服务范围标注，总公司在威尔士。 https://www.webradiostreams.nl/streaming2.html https://www.nationplayer.com/nation-radio-yorkshire/contact-us/"
+  },
+  "cd8ebd62-a542-48b0-82cd-eca8ffb639ee": {
+    "station": "九江年代音乐台",
+    "countrycode": "CN",
+    "geonames_id": 1805179,
+    "location_source": "FM101.7 九江文化旅游广播. Both directory names use this channel. https://m.qtfm.cn/channels/20212210/"
+  },
+  "c2f9e232-89b6-4549-b591-013e95b7cd68": {
+    "station": "九江文化旅游广播",
+    "countrycode": "CN",
+    "geonames_id": 1805179,
+    "location_source": "FM101.7 九江文化旅游广播. Both directory names use this channel. https://m.qtfm.cn/channels/20212210/"
+  },
+  "acd28d4c-0ade-4306-92d8-f3749030e1ef": {
+    "station": "九江赣北之声广播",
+    "countrycode": "CN",
+    "geonames_id": 1805179,
+    "location_source": "赣北之声 FM94.2 identifies its local audience as Jiujiang. The directory links the Jiujiang broadcaster jjntv.cn. https://m.qtfm.cn/channels/5022648/"
+  },
+  "1e1ae8da-de90-46f3-8a46-586ee4c4dd43": {
+    "station": "南康广播电台",
+    "countrycode": "CN",
+    "geonames_id": 1810638,
+    "location_source": "南康交通广播 carries 南康新闻. Its home district is Nankang in Ganzhou. https://m.qtfm.cn/channels/5021869/ https://www.nkjx.gov.cn/nkqrmzf/c105196/202603/58dac83e77744b9c89858ba84fc0f219/files/cc2a537e7c7a4236af14daf7fb4fa71c.pdf"
+  },
+  "1d1d39a0-9653-471f-af01-45a390e74308": {
+    "station": "南昌交通音乐广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "FM95.1 南昌交通广播, also listed by Nanchang Radio and Television. https://m.qtfm.cn/channels/1804/ https://www.nctv.net.cn/live?channel=1"
+  },
+  "1e6a56c3-d5c3-45a7-8292-2b4cc01e1131": {
+    "station": "江西广播电视台文艺音乐广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "江西音乐广播 (provincial music service). https://m.qtfm.cn/channels/1802/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+  },
+  "44fbcc1f-c631-4607-ba0e-0cd178d36de0": {
+    "station": "江西故事广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "江西潮台969. Both directory names use this FM96.9 channel. https://m.qtfm.cn/channels/20500092/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+  },
+  "0a437125-8b85-4698-9810-e5ae4a4d8e52": {
+    "station": "江西文艺音乐广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "江西音乐广播 (provincial music service). https://m.qtfm.cn/channels/1802/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+  },
+  "17c19db3-3b2b-40e6-a7d8-878e8be4f44b": {
+    "station": "江西旅游广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "江西旅游广播 FM97.4. https://m.qtfm.cn/channels/20133/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+  },
+  "f7910cca-75f6-49b1-a029-0bd72fe3d559": {
+    "station": "江西时尚广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "江西潮台969. Both directory names use this FM96.9 channel. https://m.qtfm.cn/channels/20500092/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+  },
+  "e39410e4-1225-4677-9b67-4eed884521ab": {
+    "station": "江西财经广播",
+    "countrycode": "CN",
+    "geonames_id": 1800163,
+    "location_source": "江西财经广播（成功992）. https://m.qtfm.cn/channels/5021665/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+  },
+  "883e7122-be99-46d3-8993-4249eb705f81": {
+    "station": "红调频·九江综合广播",
+    "countrycode": "CN",
+    "geonames_id": 1805179,
+    "location_source": "九江新闻综合900红调频 identifies itself as the news service of Jiujiang radio. https://m.qtfm.cn/channels/5022729/"
+  },
+  "b11f884b-391c-4914-acf6-63f0cc6ff421": {
+    "station": "鹰潭交通音乐广播",
+    "countrycode": "CN",
+    "geonames_id": 1786577,
+    "location_source": "FM103.2 鹰潭交通音乐广播 lists local Yingtan traffic and business lines with area code 0701. https://m.qtfm.cn/channels/5022036/"
   }
 }
