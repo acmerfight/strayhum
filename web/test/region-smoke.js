@@ -23,10 +23,11 @@ const saved = stations.find(s => s.name === 'EthiOldies');
 // the same stream in both modes, even when a broadcaster is offline.
 const tone = readFileSync(new URL('./fixtures/tone.wav', import.meta.url));
 const { values, positionals: [target] } = parseArgs({
-  options: { region: { type: 'string' }, live: { type: 'boolean' } }, allowPositionals: true,
+  options: { region: { type: 'string' }, suite: { type: 'string' }, live: { type: 'boolean' } }, allowPositionals: true,
 });
 assert.ok(!values.region || ['cn', 'global'].includes(values.region), 'unknown region');
-assert.ok(!values.live || target, '--live requires a site URL');
+assert.ok(!values.suite || ['stations', 'recovery'].includes(values.suite), 'unknown suite');
+assert.ok(!values.live || (target && !values.suite), '--live requires a site URL and selects its own suite');
 const server = target ? null : await preview({ root: fileURLToPath(new URL('../', import.meta.url)), preview: { port: 0 } });
 const base = target ?? server.resolvedUrls.local[0];
 
@@ -177,23 +178,36 @@ async function verifySelectionHistory(page, openingPool, preferred) {
   assert.deepEqual(directoryDraw.slice(0, -1), editorialDraw.slice(1));
 }
 
+const regions = [
+  ['global', openers, picks],
+  ['cn', openers.filter(id => verifiedIds.has(id)), picks.filter(id => verifiedIds.has(id))],
+].filter(([region]) => !values.region || region === values.region);
+
+async function verifyRegion(browser, [region, openingPool, preferred]) {
+  if (values.suite !== 'recovery') {
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 720, height: 480 } });
+    try {
+      await verify(page, region, openingPool, preferred);
+      console.log(`${region}: opening retries, search, saved station, pause, resume and stream loss passed.`);
+    } finally {
+      await page.close();
+    }
+  }
+  if (values.live || values.suite === 'stations') return;
+  for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
+    await verifyRecovery(browser, base, region, { openers, tone }, scenario);
+  }
+  console.log(`${region}: tiered recovery, six failed starts and drift recovery passed.`);
+}
+
 let browser;
 try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
-  for (const [region, openingPool, preferred] of [
-    ['global', openers, picks],
-    ['cn', openers.filter(id => verifiedIds.has(id)), picks.filter(id => verifiedIds.has(id))],
-  ]) {
-    if (values.region && region !== values.region) continue;
-    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 720, height: 480 } });
-    await verify(page, region, openingPool, preferred);
-    await page.close();
-    console.log(`${region}: opening retries, search, saved station, pause, resume and stream loss passed.`);
-    if (values.live) continue;
-    for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
-      await verifyRecovery(browser, base, region, { openers, tone }, scenario);
-    }
-    console.log(`${region}: tiered recovery, six failed starts, drift recovery, Anywhere and keyboard start passed.`);
+  if (values.live) {
+    // newPage creates an isolated context per region. Either failure rolls back the release.
+    await Promise.all(regions.map(region => verifyRegion(browser, region)));
+  } else {
+    for (const region of regions) await verifyRegion(browser, region);
   }
 } finally {
   await browser?.close();

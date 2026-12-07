@@ -188,13 +188,13 @@ against the global source and the evidence file, including URL changes and
 catalog edits. `web/test/region-smoke.js` exercises both modes in Chromium,
 including a global-only station in search and saved places.
 
-On pushes to main, CI builds one release artifact. Three Chromium jobs test
-that artifact in parallel (interface and rendering, global playback, mainland
-playback). A newer push can cancel superseded build and browser jobs. Deployment
-waits for all three and holds the production lock through verification or rollback.
+On pushes to main, CI builds one release artifact. Four Chromium jobs test
+that artifact in parallel: interface and rendering, global playback, mainland
+playback, and outage recovery for both regions. A newer push can cancel superseded build and browser jobs. Deployment
+waits for all four and holds the production lock through verification or rollback.
 The live check compares the homepage and catalog with the artifact and exercises
 search, opening retries, decoded test audio, pause/resume and stream loss in both
-modes. History migration and the simulated outage scenarios run before publication.
+modes concurrently, each in its own browser context. History migration and the simulated outage scenarios run before publication.
 Run `node test/region-smoke.js` from `web/` for both full suites, or pass
 `--region cn` or `--region global` for one.
 

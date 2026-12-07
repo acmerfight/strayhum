@@ -56,7 +56,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        suite: [interface, global, cn]
+        suite: [interface, global, cn, recovery]
     concurrency:
       group: strayhum-browser-${{ github.ref }}-${{ matrix.suite }}
       cancel-in-progress: true
@@ -72,19 +72,23 @@ jobs:
         with:
           name: site-${{ needs.build.outputs.attempt }}
           path: release
+      - name: Prepare browser tests
+        working-directory: web
+        run: |
+          corepack pnpm install --frozen-lockfile
+          bash ../scripts/ci-chromium.sh
       - name: Test packaged site
         working-directory: web
         env:
           SUITE: ${{ matrix.suite }}
         run: |
           mv ../release/web/dist dist
-          corepack pnpm install --frozen-lockfile
-          corepack pnpm exec playwright install --with-deps --only-shell chromium
-          if [[ "$SUITE" == interface ]]; then
-            node test/smoke.js
-          else
-            node test/region-smoke.js --region "$SUITE"
-          fi
+          case "$SUITE" in
+            interface) node test/smoke.js ;;
+            recovery)  node test/region-smoke.js --suite recovery ;;
+            global|cn) node test/region-smoke.js --suite stations --region "$SUITE" ;;
+            *) exit 1 ;;
+          esac
 
   deploy:
     name: Deploy to strayhum.com
@@ -109,7 +113,7 @@ jobs:
         working-directory: web
         run: |
           corepack pnpm install --frozen-lockfile --ignore-scripts
-          corepack pnpm exec playwright install --with-deps --only-shell chromium
+          bash ../scripts/ci-chromium.sh
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: site-${{ needs.build.outputs.attempt }}
