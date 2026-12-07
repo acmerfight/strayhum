@@ -3,7 +3,9 @@
 import assert from 'node:assert/strict';
 
 export async function verifyRecovery(browser, base, region, { openers, tone }, scenario) {
-  const backupTest = scenario === 'same programme';
+  const brokenBackup = scenario === 'failed backup';
+  const endedWithBackup = scenario === 'ended with backup';
+  const backupTest = scenario === 'same programme' || brokenBackup || endedWithBackup;
   const drift = scenario === 'drift';
   const repeatedLoss = scenario === 'repeated loss';
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 720, height: 480 } });
@@ -27,7 +29,7 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
       if (route.request().url() === backupUrl) backupRequests++;
       const playOriginal = id === original && (repeatedLoss || originalRequests === 1);
       const playReplacement = drift ? id === west : !repeatedLoss && id === nextOpener;
-      if (playOriginal || playReplacement || route.request().url() === backupUrl) {
+      if (playOriginal || playReplacement || (!brokenBackup && route.request().url() === backupUrl)) {
         return route.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
       }
       return route.abort('failed');
@@ -45,6 +47,13 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
     await page.locator('#kept-list button.pick').click();
     const now = page.locator('#now:not(.arriving) #now-station');
     await now.getByText(original, { exact: true }).waitFor();
+    if (endedWithBackup) {
+      await page.evaluate(() => window.stationAudio.dispatchEvent(new Event('ended')));
+      await page.waitForFunction(url => window.stationAudio.currentSrc === url && window.stationAudio.currentTime > 0, backupUrl);
+      assert.equal(await now.textContent(), original);
+      assert.equal(originalRequests, 1);
+      return;
+    }
     if (backupTest) {
       // Freeze just the observed media clock. Duplicate waiting notifications
       // and two recovered stalls must leave the primary connection alone.
@@ -64,9 +73,17 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
         }
       });
       assert.equal(backupRequests, 0);
-      await page.evaluate(() => Object.defineProperty(window.primaryAudio, 'currentTime', {
-        value: window.primaryAudio.currentTime, configurable: true,
-      }) && true);
+      await page.evaluate(() => {
+        const audio = window.primaryAudio;
+        Object.defineProperty(audio, 'currentTime', { value: audio.currentTime, configurable: true });
+      });
+      if (brokenBackup) {
+        await now.getByText(nextOpener, { exact: true }).waitFor();
+        assert.ok(backupRequests > 0);
+        assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory'))),
+          [recent, original, nextOpener]);
+        return;
+      }
       await page.waitForFunction(url => window.stationAudio.currentSrc === url && window.stationAudio.currentTime > 0 &&
         !window.primaryAudio.hasAttribute('src'), backupUrl);
       assert.equal(await now.textContent(), original);

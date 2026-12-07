@@ -37,7 +37,7 @@ export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSourc
     for (const i of selectedPicks) {
       const station = stations[i];
       const line = backups[region][station.id];
-      if (line?.primary === station.url && line.url !== station.url && /^https:\/\//.test(line.url)) {
+      if (line && line.primary === station.url && line.url !== station.url && /^https:\/\//.test(line.url)) {
         station.backupUrl = line.url;
       }
     }
