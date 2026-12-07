@@ -9,6 +9,16 @@ export const fip = {
 
 // The release tests bind each path fingerprint to its measured upstream URL.
 export const editorialSources = [
+  { // SomaFM · Groove Salad
+    id: "0596bdc5-77fc-48ba-8653-e5e34bb86568",
+    direct: "https://ice1.somafm.com/groovesalad-256-mp3",
+    url: "https://strayhum.com/live/radio/0596bdc5-77fc-48ba-8653-e5e34bb86568-619b79ebe7/stream",
+  },
+  { // SomaFM · Drone Zone
+    id: "3ac92db8-a46c-4c38-a5b5-5acb3895b31b",
+    direct: "https://ice2.somafm.com/dronezone-64-aac",
+    url: "https://strayhum.com/live/radio/3ac92db8-a46c-4c38-a5b5-5acb3895b31b-d04a77edf7/stream",
+  },
   { // IBERO.2 90.9 (CDMX)
     id: "727216d6-8d5e-4e4a-83f7-1f5e097439d8",
     direct: "https://shaincast.caster.fm:20866/listen.mp3",
