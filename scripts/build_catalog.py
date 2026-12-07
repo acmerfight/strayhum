@@ -334,7 +334,8 @@ def apply_facts(stations, path=FACTS_PATH):
     """Facts supplied by hand where the directory lacks them
     (station_facts.json): tags, a city (or coordinates and the place's name,
     for a town too small for the city list), a working address, a name, and
-    whether its HLS stream may go on the record."""
+    whether its HLS stream may go on the record. Return the exact addresses
+    excluded from publication, including when another ID offers the same URL."""
     facts = json.load(open(path)) if os.path.exists(path) else {}
     listed = {s["stationuuid"] for s in stations}
     for sid, f in facts.items():
@@ -390,6 +391,8 @@ def apply_facts(stations, path=FACTS_PATH):
             s["name"] = f["name"]
         if f.get("hls"):
             s["_hls"] = True
+    return {f["excluded_url"] for f in facts.values()
+            if isinstance(f, dict) and f.get("excluded") and f.get("excluded_url")}
 
 
 def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_jsonl=None, alternates_jsonl=None):
@@ -419,7 +422,7 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
 
     stations = json.load(open(stations_path))
     newest = max(s["lastchecktime_iso8601"] for s in stations if s["lastchecktime_iso8601"])
-    apply_facts(stations)
+    excluded_urls = apply_facts(stations)
     uf = UnionFind(len(stations))
     first = {}
     for i, s in enumerate(stations):
@@ -478,7 +481,7 @@ def decide(stations_path, select_py, admin1_path, headers_jsonl=None, playable_j
                 issue = "address"
             else:
                 continue
-        if sid in dead:
+        if sid in dead or url in excluded_urls:
             yield s, url, None, None, None, "silent"
             continue
         roots = group[uf.find(i)]

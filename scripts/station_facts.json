@@ -612,7 +612,10 @@
     "tags": [
       "contemporary christian music"
     ],
-    "source": "Radio Browser listing and stream identification: The Positive Alternative ccm"
+    "source": "Radio Browser listing and stream identification: The Positive Alternative ccm",
+    "excluded": true,
+    "excluded_url": "https://s2.stationplaylist.com:7050/listen.aac",
+    "exclusion_source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
   },
   "c569c427-f163-11e9-a96c-52543be04c81": {
     "station": "Pure Hits RETRO",
@@ -2355,7 +2358,10 @@
     "countrycode": "NL",
     "geonames_id": 2756253,
     "region_label": "North Brabant",
-    "location_source": "运营站点确认频道身份；原始地区及荷兰频道资料均写北布拉班特省，仅标省级。 https://radio-nederland.github.io/stations/wagenbergtotaal-noord-brabant/ https://www.wagenbergtotaal.nl/"
+    "location_source": "运营站点确认频道身份；原始地区及荷兰频道资料均写北布拉班特省，仅标省级。 https://radio-nederland.github.io/stations/wagenbergtotaal-noord-brabant/ https://www.wagenbergtotaal.nl/",
+    "excluded": true,
+    "excluded_url": "https://server-28.stream-server.nl:8826/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
   },
   "b09f14f7-291b-4845-980a-3b44a8926138": {
     "station": "Danceland",
@@ -2467,6 +2473,799 @@
   "9817bc6e-49dc-468a-8c14-b91841b7047e": {
     "station": "0nlineradio HOUSE",
     "excluded": true,
-    "source": "Beijing and Tokyo browser rechecks on 2026-12-07 returned HTTP 404: https://stream.0nlineradio.com/house?ref=radiobrowser — reports/station-playback-2026-12-07.md"
+    "source": "Beijing and Tokyo browser rechecks on 2026-12-07 returned HTTP 404: https://stream.0nlineradio.com/house?ref=radiobrowser — reports/station-playback-2026-12-07.md",
+    "excluded_url": "https://stream.0nlineradio.com/house?ref=radiobrowser"
+  },
+  "01061ab5-5a6c-4183-ad0c-668391c00585": {
+    "station": "HIT FM Latinoamerica",
+    "excluded": true,
+    "excluded_url": "https://laradiossl.online:10429/;",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "01e5a5dd-850c-471a-a2ab-9be8d048ae91": {
+    "station": "BeatFM",
+    "excluded": true,
+    "excluded_url": "https://azuracast.streams.ovh/radio/8150/live",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "0294bf9f-7d8e-487f-b4fe-bde6ab40a457": {
+    "station": "Radio HOF—BAR",
+    "excluded": true,
+    "excluded_url": "https://hofbar.beatnik.ch/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "033c7983-31f9-4470-a582-fa70dee478d3": {
+    "station": "Radio Bien Etre FM",
+    "excluded": true,
+    "excluded_url": "https://stream.zeno.fm/zxg8t9gr3f8uv",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "0577ac66-565e-4325-b126-d799fc5fdcfe": {
+    "station": "LA PODEROSA 106.9 (Veracruz)",
+    "excluded": true,
+    "excluded_url": "https://s2.mexside.net/8314/;",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "065a9594-4b93-4dad-a65b-cdb55adf9f0f": {
+    "station": "Radio ENRG",
+    "excluded": true,
+    "excluded_url": "https://edge.mixlr.com/channel/xssdg",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "06628ee5-3c6b-498f-8a95-0082b8483f68": {
+    "station": "VIVE FM 106.3 (Tehuacán)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/vive106.3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "0d5e95f3-8455-47db-b0c5-a72230386b61": {
+    "station": "Echobox Radio",
+    "excluded": true,
+    "excluded_url": "https://play.streamnerd.nl/echobox/echobox/icecast.audio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "12824d18-3891-402f-b7a9-b8d75bfe3b99": {
+    "station": "Bandit Ballads",
+    "excluded": true,
+    "excluded_url": "https://wr21-ice.stream.khz.se/wr21_aac",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "12913f54-1f23-4594-856e-556df441c97c": {
+    "station": "ananda radio bandung",
+    "excluded": true,
+    "excluded_url": "https://sx.alhasmedia.com/radio/8220/radio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "12ae5be1-2ebd-4fb6-8b06-e38203b08f7d": {
+    "station": "Mix FM 104.4 Lebanon",
+    "excluded": true,
+    "excluded_url": "https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_LEBANONAAC_SC?dist=onlineradiobox",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "12b74152-4402-45f5-aa7e-2d1f317f7c28": {
+    "station": "Blaque Diamondz Radio",
+    "excluded": true,
+    "excluded_url": "https://usa15.fastcast4u.com/proxy/blaquediamondz/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "13a1551a-d85e-4323-9e22-6e281b3691ac": {
+    "station": "RAVE//CTRL",
+    "excluded": true,
+    "excluded_url": "https://stream.zeno.fm/7yvrwdhft33uv?nocache=1795924637496",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "14e06778-0d8b-42b3-a373-ed83932aafe1": {
+    "station": "Radio KPTV",
+    "excluded": true,
+    "excluded_url": "https://nl1.streamingpulse.com/ssl/KPTV",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "1f04c6ed-a4b3-4caa-84b1-8af241ecc21e": {
+    "station": "Radio Sausalito",
+    "excluded": true,
+    "excluded_url": "https://radiosausalito.org/128k",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "207b21a1-b67e-4b52-9582-0db71b29fcdc": {
+    "station": "Pulse FM",
+    "excluded": true,
+    "excluded_url": "https://onair.pulsefm.cloud/listen/pulsefm/pulsefm",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "22567e75-4c10-4dde-9c51-5940b128f6cb": {
+    "station": "Bandit ÍRock",
+    "excluded": true,
+    "excluded_url": "https://fm02-ice.stream.khz.se/fm02_mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "26d6622a-bc5c-444f-bf89-9779df88b20a": {
+    "station": "Big Reggae Mix",
+    "excluded": true,
+    "excluded_url": "https://ais-sa2.cdnstream1.com/2294_128.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "26eb1f53-c037-43e8-8f92-3d90769f5972": {
+    "station": "Radio Life Kayseri",
+    "excluded": true,
+    "excluded_url": "https://yayin2.canliyayin.org:10990/;*.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "299f06f2-336e-4833-a0ce-33bf9d8ee023": {
+    "station": "trixfm",
+    "excluded": true,
+    "excluded_url": "https://fm.trix.quest/desu",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "2a2f2893-f9e9-4d6b-9cc9-a2d0f1f2625a": {
+    "station": "94.1 La Fiera (Veracruz)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/lafiera",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "2cdc2c2a-7776-498c-9064-d6203ae4691f": {
+    "station": "LA DINÁMICA 105.9 (Mexicali)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/dinamica1059",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "3113f4f1-9537-4602-b781-b134f9873b25": {
+    "station": "Street100 The Heat",
+    "excluded": true,
+    "excluded_url": "https://www.nuwavecast.com:2020/stream/street100theheatradio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "31f9de56-c0f6-4671-990a-f56dff899a0a": {
+    "station": "WAPO Radio",
+    "excluded": true,
+    "excluded_url": "https://cast3.my-control-panel.com/proxy/john1236/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "334b54c0-c46d-469a-9590-e100971be5d7": {
+    "station": "Campusradio Karlsruhe",
+    "excluded": true,
+    "excluded_url": "https://campusradio.forum.kit.edu:8443/campusradiokitbib",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "37626631-836a-4403-aaf5-2cbb1ace3568": {
+    "station": "ParisTelAvivMusicWebRadioStation",
+    "excluded": true,
+    "excluded_url": "https://listen.radioking.com/radio/37085/stream/73406",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "3a7f87bc-9b21-4dfd-88f3-cc015f642f34": {
+    "station": "Super Puerto Peñasco 93.5 FM",
+    "excluded": true,
+    "excluded_url": "https://cdn1.onstream.audio/proxy/xhita/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "3d9dff9f-ad10-11e8-aa67-52543be04c81": {
+    "station": "RusRadio Marbella",
+    "excluded": true,
+    "excluded_url": "https://streaming.enacast.com:8000/rusradiomarbellaHD.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "3f123871-dbca-4e37-b97c-6caf70315a1d": {
+    "station": "Radio Nova",
+    "excluded": true,
+    "excluded_url": "https://stream-redirect.bauermedia.fi/radionova/radionova_64.aac?aw_0_1st.bauer_loggedin=false&aw_0_1st.playerid=BMUK_tunein",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "3fa68716-1969-42ce-9035-cfcc94cd0b8d": {
+    "station": "Rádio Mais Poconé",
+    "excluded": true,
+    "excluded_url": "https://stream03.dghost.com.br:8410/stream?_ic2=1783808616614",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "40dfa430-7988-4b02-ae1b-ce5fe8b5aad3": {
+    "station": "Bandit Classic Rock",
+    "excluded": true,
+    "excluded_url": "https://wr11-ice.stream.khz.se/wr11_mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "43725770-88f8-44f7-a921-e62bf261ad8a": {
+    "station": "100.9 El Lobo de Mina (Minatitlán)",
+    "excluded": true,
+    "excluded_url": "https://streaming.servicioswebmx.com/8246/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "43d164bc-589c-4429-b5c4-0bc7e7c5c5f0": {
+    "station": "Metalzone",
+    "excluded": true,
+    "excluded_url": "https://neos.win:48282/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "43e0b311-d332-43cc-aa9e-c098fa9acfb3": {
+    "station": "WBUS",
+    "excluded": true,
+    "excluded_url": "https://ice25.securenetsystems.net/WBUS",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "450fbdac-6e6f-4eb2-be30-3245345c3fe6": {
+    "station": "Radio Amfissa",
+    "excluded": true,
+    "excluded_url": "https://stream1.468.gr/8104/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "46df29ee-d210-4465-beaa-09fde41247dc": {
+    "station": "Radio FIR -Dej 96,2 FM",
+    "excluded": true,
+    "excluded_url": "https://sonic1-rbx.cloud-center.ro:8060/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "50ac7519-fc4d-47b8-acfe-b82130dedce1": {
+    "station": "XEU 98.1 (Veracruz)",
+    "excluded": true,
+    "excluded_url": "https://sgaudio.centrocibernetico.com/xeu",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "516b1cf7-270f-4e99-bd2c-e72867856eea": {
+    "station": "KY 104.3 (Ciudad Juárez)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/audiorama-xhto",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "519a9389-0cb1-4ef2-b2b0-3a6d6e25704e": {
+    "station": "Radio Marketescu",
+    "excluded": true,
+    "excluded_url": "https://s138.radiolize.com/radio/8070/radio.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "533515b5-4794-4960-95e8-11009e49546d": {
+    "station": "Indie Gospel",
+    "excluded": true,
+    "excluded_url": "https://usa20.fastcast4u.com:3980/;",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "57de5cd7-74b2-45fd-91f4-e4d007a58b3d": {
+    "station": "Famous Cut Radio",
+    "excluded": true,
+    "excluded_url": "https://usa15.fastcast4u.com/proxy/famouscutradio/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "583302ac-b867-4cd1-9536-9a50843f7285": {
+    "station": "Radio Rainca",
+    "excluded": true,
+    "excluded_url": "https://radiocast.ch:8000/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "5871af84-4d0c-4ddf-94d3-b3866c7ed9ba": {
+    "station": "Nex Hits",
+    "excluded": true,
+    "excluded_url": "https://nexhits.net:8050/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "5978dd26-a2cb-4c52-9c39-322f2d6b07f1": {
+    "station": "Rhythm Rave Radio",
+    "excluded": true,
+    "excluded_url": "https://securestream.casthost.net:8305/istream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "59893a19-7a42-48f7-86f2-2d411007b7c7": {
+    "station": "Antenna Star 103.5",
+    "excluded": true,
+    "excluded_url": "https://cast5.asurahosting.com/proxy/antenna/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "5993ec0c-fc1e-44be-a786-4ccd17694d86": {
+    "station": "Latina Live",
+    "excluded": true,
+    "excluded_url": "https://radios.latinalive.net/listen/latina/live",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "5ba8c249-22a1-4386-87e9-5cc6ef1ad3dc": {
+    "station": "RadioTop20 Terrassa",
+    "excluded": true,
+    "excluded_url": "https://app.sonicpanelradio.com/8448/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "5caf291a-a441-4939-86ca-67e7cd4a8768": {
+    "station": "RD Top Hits",
+    "excluded": true,
+    "excluded_url": "https://stream.zeno.fm/bmmugrnhsm4tv",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "61d87974-8805-499c-a9d7-25e0cdf66162": {
+    "station": "La Barra Rock",
+    "excluded": true,
+    "excluded_url": "https://streaming01.shockmedia.com.ar/8530/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "676dd34b-484f-4751-9313-76a4ac7d8798": {
+    "station": "La Chabela",
+    "excluded": true,
+    "excluded_url": "https://cast1.my-control-panel.com/proxy/chabela/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "69ac3beb-540b-41e9-a50b-86668a59ad05": {
+    "station": "Star FM Belgium",
+    "excluded": true,
+    "excluded_url": "https://shoutcast2.wirelessbelgie.be/starfm",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "6d4f60a9-fafa-474a-8917-8999fd1db5b5": {
+    "station": "Pescobar Radio",
+    "excluded": true,
+    "excluded_url": "https://play.radioking.io/pescobar",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "6e10b70d-6097-4204-a6f1-ed4c045942e4": {
+    "station": "Rádio Primavera FM",
+    "excluded": true,
+    "excluded_url": "https://stm16.xcast.com.br:10942/;",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "6e3605b7-cc53-462c-83dd-4e8c58568e1e": {
+    "station": "Trangkil FM",
+    "excluded": true,
+    "excluded_url": "https://i.klikhost.com/8228/;radio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "6ff081a3-67ee-401a-b3d1-693d24de7941": {
+    "station": "Radio Vida",
+    "excluded": true,
+    "excluded_url": "https://dattavolt.com:7134/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "70ab063b-2342-46d0-99c8-5d2e15e8fe47": {
+    "station": "Coastal Country 105.7",
+    "excluded": true,
+    "excluded_url": "https://www.streamvortex.com:8444/s/11120",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "7197750c-aba9-4815-8edd-a9afc4a72d3f": {
+    "station": "Kiss FM (Chetumal)",
+    "excluded": true,
+    "excluded_url": "https://cast4.asurahosting.com/proxy/radiocan/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "721286a0-1886-4a06-92e3-2f5be0451ebb": {
+    "station": "Dundee Radio Club",
+    "excluded": true,
+    "excluded_url": "https://dundee-radio-club.radiocult.fm/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "72dd78c5-8a1c-43de-868e-68a20a9cf33e": {
+    "station": "Hot 107 Jamz",
+    "excluded": true,
+    "excluded_url": "https://usa15.fastcast4u.com/proxy/hot107jamz/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "73531b15-bb23-48f2-b1a8-88963b58c764": {
+    "station": "La Fiera Veracruz",
+    "excluded": true,
+    "excluded_url": "https://fiera.centrocibernetico.com/",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "763df85a-143c-4c4a-b14b-807e5febbe2c": {
+    "station": "Н-Радио",
+    "excluded": true,
+    "excluded_url": "https://s.fmplay.ru/fc6fcf8a",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "779e2b5f-c007-4ba8-a117-51d661d2331a": {
+    "station": "Hits 95",
+    "excluded": true,
+    "excluded_url": "https://streaming.live365.com/a95525",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "78563d75-79f2-4c67-a80d-291891e2fb88": {
+    "station": "Bandit Metal",
+    "excluded": true,
+    "excluded_url": "https://wr03-ice.stream.khz.se/wr03_mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "79cc9e29-8319-4f28-8ed8-8c0156b96fed": {
+    "station": "New Country 95.7 KKOK",
+    "excluded": true,
+    "excluded_url": "https://streams2.streamkast.co/ingstadmedia/kkokfm/icecast.audio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "7e5db7b7-c5b7-4a03-b6ce-4c0bd7dc6cb7": {
+    "station": "All Hits 680 kHz (AM) Toronto",
+    "excluded": true,
+    "excluded_url": "https://s11.myradiostream.com/25118/listen.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "817d37ef-474f-4072-bc48-8619eedafd97": {
+    "station": "Dansbandskanalen",
+    "excluded": true,
+    "excluded_url": "https://fm09-ice.stream.khz.se/fm09_mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "84a65c13-538d-47c4-897a-f8c44f2769cd": {
+    "station": "WBTB-LP 107.9 Erie, Pennsylvania",
+    "excluded": true,
+    "excluded_url": "https://ice9.securenetsystems.net/WBTB",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "8565e2fa-f83d-11e8-a471-52543be04c81": {
+    "station": "Radio Six International",
+    "excluded": true,
+    "excluded_url": "https://www.radiosix.com/radiosix.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "85b7aaec-e1b3-4dc1-a5e7-9572521c6c8b": {
+    "station": "Jovem pan 95,9 FM",
+    "excluded": true,
+    "excluded_url": "https://cast4.audiostream.com.br:20004/jp95",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "85ea27c3-3684-410c-90b8-6f98714717f3": {
+    "station": "Skamusic Münster",
+    "excluded": true,
+    "excluded_url": "https://laut.fm/skamusic",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "8725b1da-6881-4dfd-bbd4-e3c8b4a3d460": {
+    "station": "HardJasp",
+    "excluded": true,
+    "excluded_url": "https://listen.nobexradio.com/station_hardjasp",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "893bc388-61a8-4ab5-ab73-6e7e910e71a7": {
+    "station": "Ultra (Puebla)",
+    "excluded": true,
+    "excluded_url": "https://icecastultra.duckdns.org/livepue",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "89dc87da-7cde-4992-a544-f1f33398b9e7": {
+    "station": "WHLC - Soft & Easy Favorites",
+    "excluded": true,
+    "excluded_url": "https://ice66.securenetsystems.net/WHLC2",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "8a794555-c766-4089-90ac-1213d4a1b97b": {
+    "station": "Big Country 107.1",
+    "excluded": true,
+    "excluded_url": "https://ais-sa1.streamon.fm/7829_128k.aac",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "8abb513c-baf3-40b6-bb56-dd824ee71ee7": {
+    "station": "Jovem pan 103,1 FM Caruaru",
+    "excluded": true,
+    "excluded_url": "https://cast4.audiostream.com.br:20003/jp101",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "8afa8970-0212-4d6b-a7ee-6ab81684720a": {
+    "station": "VIDA 1370 (Mexicali)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/audiorama-xehg",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "8e0e22c1-874a-4342-92ac-c1356a163a6c": {
+    "station": "Kurn Urban Network",
+    "excluded": true,
+    "excluded_url": "https://usa15.fastcast4u.com/proxy/kurnurbannetwork/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "92021fd6-04b2-470a-b98f-c3b9a5b547f3": {
+    "station": "Nossa sertaneja",
+    "excluded": true,
+    "excluded_url": "https://8498.brasilstream.com.br/stream?origem=site&t=1794697394401",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "9793e740-8c38-4bcb-998d-5baf96edced3": {
+    "station": "Kaas FM",
+    "excluded": true,
+    "excluded_url": "https://kaas-fm.radiocult.fm/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "97ca2ab5-dc1b-4657-8aea-f7847adddbf9": {
+    "station": "LA BESTIA GRUPERA 99.7 (Chilpancingo)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/audiorama-xhepi",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "99940605-5096-4cea-8db7-fa6861597436": {
+    "station": "Univás FM",
+    "excluded": true,
+    "excluded_url": "https://9578.brasilstream.com.br/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "9c8fd438-288c-4817-b237-4f6679a14fac": {
+    "station": "1310 AM Rock",
+    "excluded": true,
+    "excluded_url": "https://ice5.securenetsystems.net/WHEP",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "9cba86e7-e0f7-4d05-bf66-76ccc02dfa1d": {
+    "station": "NRG Türkçe Rap",
+    "excluded": true,
+    "excluded_url": "https://live.nrgplay.com/stream/turkcerap",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "a406caa7-fe64-4763-bec2-24ed5b09378d": {
+    "station": "Rádio Pop Rock FM",
+    "excluded": true,
+    "excluded_url": "https://cast2.youngtech.radio.br:8160/radio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "a6b9064c-a9ce-4baa-8d90-19f9bce3c55b": {
+    "station": "Oreja FM 105.7 Oaxaca",
+    "excluded": true,
+    "excluded_url": "https://stream.zeno.fm/5yaxrwzln6ouv",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "a8856cb0-5803-49be-ba24-e2e6e77e6687": {
+    "station": "Cadena Express 88.1 FM",
+    "excluded": true,
+    "excluded_url": "https://streamall.alsolnet.com/cadenaexpress",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "a929bce5-f796-43c3-9c9b-fd1ce305982f": {
+    "station": "RADIO FÓRMULA 106.9 (Aguascalientes)",
+    "excluded": true,
+    "excluded_url": "https://radioweb.stream/ags.ags/xhac.aac/icecast.audio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "a97e62ea-c9dd-470b-b48b-81edba276770": {
+    "station": "Ariana FM 93.5 Kabul",
+    "excluded": true,
+    "excluded_url": "https://streams.radio.co/sa3345aaa8/listen",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "aa0a8cdf-923d-4191-a88c-6f2de6bdf55b": {
+    "station": "J 106 LIVE",
+    "excluded": true,
+    "excluded_url": "https://usa15.fastcast4u.com/proxy/j106supreme/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ab5c49af-e392-4376-be6e-4716a8553ee3": {
+    "station": "Sol Stereo (Cozumel)",
+    "excluded": true,
+    "excluded_url": "https://securestream.mxradio.xyz/cozumel/",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "acf5ec8a-5d50-4a77-8cbc-d29b726dad21": {
+    "station": "La Carrangoza 90.6 FM",
+    "excluded": true,
+    "excluded_url": "https://lacarrangozafm.com/escuchar",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "adb6a0d8-146c-42f9-9dae-ab3d7baae8f3": {
+    "station": "Heraldo radio (Cd. Juarez) - 1190 AM",
+    "excluded": true,
+    "excluded_url": "https://stream.radiojar.com/kyc75xss3f8uv",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ae15311c-cf7e-4016-bee4-4189e240c262": {
+    "station": "WZPH 96.7 \"The Zephyr\" - Zephyrhills, Florida",
+    "excluded": true,
+    "excluded_url": "https://ice66.securenetsystems.net/WZPH",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ae9f57bd-2efd-43ed-95ec-89b4c7aafbe8": {
+    "station": "Hrvatski radio - Rock",
+    "excluded": true,
+    "excluded_url": "https://playerservices.streamtheworld.com/api/livestream-redirect/HR_ROCK.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b233ff7e-ec74-4d3c-a464-990ff741a72e": {
+    "station": "Rádio Paróquia de São Vicente Férrer Web",
+    "excluded": true,
+    "excluded_url": "https://player.srvsh.com.br/proxy/7496",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b329146d-490f-4cd1-b27f-80c2325001db": {
+    "station": "Pontiac Rock",
+    "excluded": true,
+    "excluded_url": "https://radios.solumedia.com/6268/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b5c13aab-592e-4f0a-b92d-296b907aa6b2": {
+    "station": "D102",
+    "excluded": true,
+    "excluded_url": "https://playerservices.streamtheworld.com/api/livestream-redirect/WDNLFMAAC_SC",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b717f737-8981-4cdf-9c8b-14a4c67c5790": {
+    "station": "Луки ФМ",
+    "excluded": true,
+    "excluded_url": "https://s.fmplay.ru/e4becb3f",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b741f063-5b41-48ae-a134-47f9cdbab05c": {
+    "station": "KWRE AM 730 - Traditional country",
+    "excluded": true,
+    "excluded_url": "https://us9.maindigitalstream.com/ssl/kwre",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b7b54e88-bcc1-4a3e-a763-de8771808c47": {
+    "station": "Sankofa Radio Toronto",
+    "excluded": true,
+    "excluded_url": "https://srtlive.duckdns.org/listen/sankofaradiotoronto/radio.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "b87bd4e6-69cb-4f8d-b640-7a85bd1618fb": {
+    "station": "Glind Radio",
+    "excluded": true,
+    "excluded_url": "https://live.glindradio.nl/",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ba798dfd-f293-4247-ab35-a3bed05c5ede": {
+    "station": "Radio Postaja Odzak",
+    "excluded": true,
+    "excluded_url": "https://stream.rcast.net/70602",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ba8ca8d2-32f0-4f31-aea4-4e57773e6357": {
+    "station": "Radio Boofi",
+    "excluded": true,
+    "excluded_url": "https://radio.iranian.fi/listen/vip/radio.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "c57fd059-ff80-4f79-82c4-aad96cb6a584": {
+    "station": "Rcmv radio",
+    "excluded": true,
+    "excluded_url": "https://stream3.hosting-quebec.ca/radio/rcmv-radio/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "c790f7f1-7699-423e-b022-e3f137172809": {
+    "station": "92.3 Blu FM (León)",
+    "excluded": true,
+    "excluded_url": "https://stream.zeno.fm/0w7y1mu0ra0uv",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ca7243ce-110e-40b2-b049-4a19f406f237": {
+    "station": "Radio Chetumal",
+    "excluded": true,
+    "excluded_url": "https://sp2.servidorrprivado.com/9132/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "cd6cac01-31ef-4ea0-ade2-9189d68ed443": {
+    "station": "Radio Panini",
+    "excluded": true,
+    "excluded_url": "https://radi-panini.radiocult.fm/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "cdaf9780-0b5c-4ed7-ad78-3735a0f892a7": {
+    "station": "LA KEBUENA 89.3 (Villahermosa)",
+    "excluded": true,
+    "excluded_url": "https://stream.freepi.io:8328/live",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "cf3e7cdf-8b31-455f-8477-35d4b48ff9f8": {
+    "station": "Nativa Web Rádio Marabá",
+    "excluded": true,
+    "excluded_url": "https://america.jmservers.com.br:8040/radio",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "cf8c356c-1baa-43a0-8e23-25f635690cee": {
+    "station": "Fire Radio",
+    "excluded": true,
+    "excluded_url": "https://radio.fireradio.fm:9000/live",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "d140f8b2-0316-44e0-8988-6290cda26345": {
+    "station": "Exa FM Guatemala",
+    "excluded": true,
+    "excluded_url": "https://stream.zeno.fm/czdkk32qduhvv",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "d31a5f8c-1b04-45b4-adc5-56a4fc1bf91c": {
+    "station": "Mystic Music Radio",
+    "excluded": true,
+    "excluded_url": "https://streaming.live365.com/a53702",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "d48e1114-a33f-4dd9-a700-c7fc0545b805": {
+    "station": "Radio Centrale - Montorio al Vomano",
+    "excluded": true,
+    "excluded_url": "https://s1.forstream.it:8070/radiocentrale.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "dae3d0ac-a009-4014-b0ac-6e6b42eb5ecf": {
+    "station": "SOL FM 101.3 (Atlixco)",
+    "excluded": true,
+    "excluded_url": "https://sg.centrocibernetico.com/solfm1013",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "dbd7581d-4855-4431-a0f8-8418cdae935d": {
+    "station": "Radio Marketescu Rap&Trap",
+    "excluded": true,
+    "excluded_url": "https://s45.radiolize.com/radio/8060/radio.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "de8d7315-0779-4d4f-ba10-57260f51e194": {
+    "station": "Clyde Built Radio",
+    "excluded": true,
+    "excluded_url": "https://clydebuiltradio.out.airtime.pro/clydebuiltradio_a",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "df8b7de8-01e2-459d-ae87-c11a8d642e26": {
+    "station": "VivaFM Radio",
+    "excluded": true,
+    "excluded_url": "https://audioserverhd.com/listen/vivafm/radio.mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "e0e2a64e-3ec4-4da4-8aec-a4aa7b502163": {
+    "station": "Disco 54",
+    "excluded": true,
+    "excluded_url": "https://wr15-ice.stream.khz.se/wr15_mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "e74c97b7-1abb-4585-ab12-59ab4fb5b31b": {
+    "station": "Rakevet",
+    "excluded": true,
+    "excluded_url": "https://s0.radioheart.ru:8000/RH20728",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "e8199e61-0589-4b0f-b1e0-159e177fa5b1": {
+    "station": "Mega Marathon Mix",
+    "excluded": true,
+    "excluded_url": "https://usa15.fastcast4u.com/proxy/megamarathonmix/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "e8866e11-904b-402b-97a4-f1c3d387c39c": {
+    "station": "Local Urban Wave Radio",
+    "excluded": true,
+    "excluded_url": "https://listen.radioking.com/radio/723947/stream/789860",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ebeb167e-f696-445f-9160-43fa76f0c816": {
+    "station": "Dance FM",
+    "excluded": true,
+    "excluded_url": "https://live.enerjiplay.com/stream/dancefm",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ecc10b7d-8765-49a6-a4a9-4d0d01fa1243": {
+    "station": "102.5 WDVE",
+    "excluded": true,
+    "excluded_url": "https://stream.revma.ihrhls.com/zc2017",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "ef6bdf44-64c2-4fc1-a821-335c83eb673b": {
+    "station": "Gong 97.1 Billy Billmaier Show",
+    "excluded": true,
+    "excluded_url": "https://frontend.streamonkey.net/fhn-gong971billybillmaier/stream/mp3",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f09061eb-d967-499e-b681-1a68cb0ee281": {
+    "station": "Real FM Radio",
+    "excluded": true,
+    "excluded_url": "https://realfm.net/onair",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f0ecd1c1-2e07-43dd-82a5-5091822b079d": {
+    "station": "Rádio Hits 87.9 FM",
+    "excluded": true,
+    "excluded_url": "https://stm24.srvaudio.com.br:10082/stream?1771863883280",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f131b8d0-9989-4702-b3c4-eec08f4515a3": {
+    "station": "Music FM Recife 88.7",
+    "excluded": true,
+    "excluded_url": "https://cast4.audiostream.com.br:2006/live?1778102684498",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f2e8b8f9-7806-440c-9345-c9727926d5d6": {
+    "station": "Rádio Sound Pop",
+    "excluded": true,
+    "excluded_url": "https://cloud1.cdnseguro.com:2124/live",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f363dba1-817c-4e8e-8ac4-3f3de11ae374": {
+    "station": "Радіо Західний полюс",
+    "excluded": true,
+    "excluded_url": "https://online.z-polus.info/mobile",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f3d2c5ca-970f-43e9-aab9-e1bc7b74041d": {
+    "station": "RetroByte Radio",
+    "excluded": true,
+    "excluded_url": "https://retrobytesradio.radioca.st/stream",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f80be5c6-55c1-4bdc-9e00-44cf32696b51": {
+    "station": "LOS 40 SANTA FE 97.7",
+    "excluded": true,
+    "excluded_url": "https://radios.solumedia.com:6158/stream?icy=http",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "f9cd3240-6f05-45a3-b7fd-1fecd2c47d1d": {
+    "station": "Radio DJ 98.2",
+    "excluded": true,
+    "excluded_url": "https://radios.albaniadigitalradio.al/albaniaradiodj",
+    "source": "Direct playback rechecks on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
   }
 }
