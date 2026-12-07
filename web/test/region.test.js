@@ -449,3 +449,23 @@ test('the lights list the same places, in the same order, as the directory in ea
   assert.equal(sameLights(listeningLights(lights, { edgeRegion: 'cn' }), global), false);
   assert.equal(sameLights(listeningLights({ ...lights, cnPlayback: 'x' }, { edgeRegion: 'cn' }), []), true);
 });
+
+test('runtime backup lines require the correct exit, editorial membership and exact primary URL', () => {
+  const primary = 'https://radio.test/main';
+  const url = 'https://radio.test/low';
+  const ids = ['valid', 'ordinary', 'changed', 'http', 'same'];
+  const lines = Object.fromEntries(ids.map(id => [id, { primary, url }]));
+  lines.http = { primary, url: 'http://radio.test/low' };
+  lines.same = { primary, url: primary };
+  const catalog = {
+    fields: ['id', 'url'], rows: ids.map(id => [id, primary]), picks: ids.filter(id => id !== 'ordinary'),
+    cnPlayback: '33333', cnSources: { changed: 'https://radio.test/new' }, backups: { cn: lines },
+  };
+  for (const data of [catalog, openingCatalog(catalog, ids)]) {
+    const found = (edgeRegion, override) => listeningCatalog(data, ids, { edgeRegion, override })
+      .stations.filter(s => s.backupUrl).map(s => s.id);
+    assert.deepEqual(found('cn'), ['valid']);
+    assert.deepEqual(found('global', 'cn'), []);
+    assert.deepEqual(found('global'), []);
+  }
+});

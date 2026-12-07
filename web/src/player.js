@@ -234,6 +234,7 @@ export class Player {
       if (this.token !== token) return this.dispose(c), null;
     }
     c.stationId = station.id;
+    c.backupUrl = station.backupUrl;
     this.current = c;
     this.watch(c);
     return c;
@@ -263,6 +264,8 @@ export class Player {
         el.volume = 0;
       }
       const done = (ok, err) => {
+        if (!c.cancel) return;
+        if (this.pending === c) this.pending = null;
         c.cancel = null;
         clearTimeout(timer);
         el.removeEventListener('playing', onPlaying);
@@ -274,6 +277,7 @@ export class Player {
         }
       };
       c.cancel = () => done(false, new Error('superseded'));
+      this.pending = c;
       const onPlaying = () => done(true);
       const onError = () => done(false, new Error('stream error'));
       const timer = setTimeout(() => done(false, new Error('timeout')), ATTEMPT_MS);
@@ -296,7 +300,7 @@ export class Player {
     });
   }
 
-  fadeIn(seconds = 2.4) {
+  fadeIn(seconds = 2.4, early = false) {
     const c = this.current;
     if (!c) return;
     this.stopCue(seconds * 0.8);
@@ -305,6 +309,9 @@ export class Player {
       const now = this.ctx.currentTime;
       g.cancelScheduledValues(now);
       g.setValueAtTime(0.0001, now);
+      // Bring the programme up under the tail of the needle sound. Both
+      // envelopes enter at -80 dB and reach unity at the same instant.
+      if (early) g.exponentialRampToValueAtTime(0.05, now + seconds * 0.2);
       g.exponentialRampToValueAtTime(1, now + seconds);
       c.fade = 1;
     } else if (!this.canSetVolume) {
@@ -352,6 +359,10 @@ export class Player {
   watch(c) {
     let lastTime = c.el.currentTime;
     let lastMove = performance.now();
+    let lastTick = lastMove;
+    let observedSince = lastMove;
+    let counted = false;
+    let shortStops = [];
     c.quietSince = 0;
     c.flowing = true;
     const flow = on => {
@@ -374,7 +385,8 @@ export class Player {
     }, options);
     if (c.graph) this.ctx.addEventListener('statechange', () => this.sampleListening(c), options);
     const lost = (why) => {
-      if (this.current !== c) return;
+      if (this.current !== c || c.lost) return;
+      c.lost = true;
       clearInterval(c.tick);
       this.endListening(c);
       this.emit('lost', why);
@@ -386,11 +398,25 @@ export class Player {
     c.tick = setInterval(() => {
       if (this.current !== c) return clearInterval(c.tick);
       const now = performance.now();
+      // A suspended tab cannot observe what happened between samples.
+      if (now - lastTick > 1000 || c.el.seeking || c.el.paused) {
+        observedSince = now;
+        counted = false;
+        shortStops = [];
+      }
+      lastTick = now;
       if (c.el.currentTime !== lastTime) {
+        counted = false;
+        observedSince = now;
         lastTime = c.el.currentTime;
         lastMove = now;
       } else if (!c.el.paused && now - lastMove > STALL_MS) {
         return lost('stall');
+      } else if (c.backupUrl && c.clock && !counted && now - observedSince >= 1000 && navigator.onLine) {
+        counted = true;
+        shortStops = shortStops.filter(t => now - t < 60000);
+        shortStops.push(now);
+        if (shortStops.length >= 3) return lost('rebuffer');
       }
       const rms = c.graph ? this.rms(c) : null;
       this.sampleListening(c, rms);
@@ -441,6 +467,7 @@ export class Player {
 
   stop() {
     this.token = null;
+    this.pending?.cancel();
     const c = this.current;
     if (!c) return;
     this.endListening(c);

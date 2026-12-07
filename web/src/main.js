@@ -337,7 +337,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   meter();
   $('now').classList.remove('arriving');
   setStatus('');
-  player.fadeIn(2.4);
+  player.fadeIn(2.4, new URLSearchParams(location.search).get('fade') === 'early');
   const fragment = '#s=' + encodeURIComponent(station.id);
   if (location.hash !== fragment) history.replaceState(history.state, '', fragment);
   wake(); // the place has just been named: let it be seen before the page goes quiet
@@ -799,7 +799,7 @@ record.emit('layout', record.layout);
 player.on('heard', (id, seconds) => state.loaded && record.addListening(state.byId.get(id), seconds));
 player.on('listenend', (id) => state.loaded && record.endListening(state.byId.get(id)));
 
-player.on('lost', () => {
+player.on('lost', (reason) => {
   if (state.paused || state.current < 0) return;
   const index = state.current;
   const seq = ++state.seq;
@@ -809,7 +809,10 @@ player.on('lost', () => {
     state.reconnected = true;
     setStatus(t('lostRetry'));
     player.needleDrop({ thump: false });
-    player.connect(s).then(
+    const backup = player.current?.backupUrl;
+    const station = backup && ['rebuffer', 'stall'].includes(reason)
+      ? { ...s, url: backup, backupUrl: undefined } : s;
+    player.connect(station).then(
       (c) => {
         if (seq !== state.seq) return;
         if (!c) return moveOn(s.id, seq);

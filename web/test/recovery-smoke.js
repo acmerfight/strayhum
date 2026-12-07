@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 
 export async function verifyRecovery(browser, base, region, { openers, tone }, scenario) {
+  const backupTest = scenario === 'same programme';
   const drift = scenario === 'drift';
   const repeatedLoss = scenario === 'repeated loss';
   const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 720, height: 480 } });
@@ -14,15 +15,19 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
       'UTC', 'music', 'https://audio.example.test/' + id]);
     const cnPlayback = ids.map(id => id === regionalPick ? '2' : '3').join('');
     const catalog = { fields, rows, picks: ids.slice(0, 5), cnPlayback };
+    const backupUrl = 'https://audio.example.test/backup-' + region;
+    if (backupTest) catalog.backups = { [region]: { [original]: { primary: rows[0].at(-1), url: backupUrl } } };
     await page.route('**/stations.json', route => route.fulfill({ json: catalog,
       headers: { 'X-Strayhum-Region': region } }));
     let originalRequests = 0;
+    let backupRequests = 0;
     await page.route('https://audio.example.test/**', route => {
       const id = new URL(route.request().url()).pathname.slice(1);
       if (id === original) originalRequests++;
+      if (route.request().url() === backupUrl) backupRequests++;
       const playOriginal = id === original && (repeatedLoss || originalRequests === 1);
       const playReplacement = drift ? id === west : !repeatedLoss && id === nextOpener;
-      if (playOriginal || playReplacement) {
+      if (playOriginal || playReplacement || route.request().url() === backupUrl) {
         return route.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
       }
       return route.abort('failed');
@@ -40,6 +45,36 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
     await page.locator('#kept-list button.pick').click();
     const now = page.locator('#now:not(.arriving) #now-station');
     await now.getByText(original, { exact: true }).waitFor();
+    if (backupTest) {
+      // Freeze just the observed media clock. Duplicate waiting notifications
+      // and two recovered stalls must leave the primary connection alone.
+      await page.evaluate(async () => {
+        const audio = window.stationAudio;
+        window.primaryAudio = audio;
+        const clock = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime').get;
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+        for (let n = 0; n < 2; n++) {
+          Object.defineProperty(audio, 'currentTime', { configurable: true, value: clock.call(audio) });
+          audio.dispatchEvent(new Event('waiting'));
+          audio.dispatchEvent(new Event('waiting'));
+          await sleep(1600);
+          delete audio.currentTime;
+          audio.dispatchEvent(new Event('playing'));
+          await sleep(650);
+        }
+      });
+      assert.equal(backupRequests, 0);
+      await page.evaluate(() => Object.defineProperty(window.primaryAudio, 'currentTime', {
+        value: window.primaryAudio.currentTime, configurable: true,
+      }) && true);
+      await page.waitForFunction(url => window.stationAudio.currentSrc === url && window.stationAudio.currentTime > 0 &&
+        !window.primaryAudio.hasAttribute('src'), backupUrl);
+      assert.equal(await now.textContent(), original);
+      assert.equal(originalRequests, 1);
+      assert.equal(backupRequests, 1);
+      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory'))), [recent, original]);
+      return;
+    }
     const end = () => page.evaluate(() => window.stationAudio.dispatchEvent(new Event('ended')));
     const reconnect = page.waitForRequest(req => req.url() === rows[0].at(-1));
     await end();

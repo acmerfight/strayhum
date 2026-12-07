@@ -269,7 +269,7 @@ async function verifyRegion(browser, [region, openingPool, preferred]) {
   }
   if (values.suite === 'stations') await verifyStationLink(browser, region, preferred);
   if (values.live || values.suite === 'stations') return;
-  for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
+  for (const scenario of ['same programme', 'failed reconnect', 'repeated loss', 'drift']) {
     await verifyRecovery(browser, base, region, { openers, tone }, scenario);
   }
   console.log(`${region}: tiered recovery, six failed starts and drift recovery passed.`);
