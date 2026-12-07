@@ -15,10 +15,10 @@ export const SELECTION_WINDOW = 50;
 export function recentSelections(saved) {
   return Array.isArray(saved) ? saved.flat().filter(id => typeof id === 'string').slice(-SELECTION_WINDOW) : [];
 }
-// The groove: how far from the station's ring (record radius) the next place
-// may lie, tried narrowest first; the least step west (radians); and how close
-// in longitude stations count as one place, where an unheard pick goes first.
+// Bands measure record radius; westward steps measure longitude in radians.
 export const GROOVE_RECENT = 40;
+const PICK_BANDS = [0.025, 0.05, 0.08];
+const MAX_PICK_STEP = 5 * Math.PI / 6; // 150° west
 export const GROOVE_BANDS = [0.012, 0.025, 0.05, 0.1];
 export const MIN_STEP = 0.035;
 export const SAME_PLACE = 0.006; // a few tens of kilometres
@@ -26,7 +26,10 @@ export const SAME_PLACE = 0.006; // a few tens of kilometres
 const TAU = Math.PI * 2;
 
 // How far west `to` lies from `from`, once round the record (0..2π).
-export const westGap = (from, to) => (((from.a - to.a) % TAU) + TAU) % TAU;
+export function westGap(from, to) {
+  const gap = (from.a - to.a) % TAU;
+  return gap < 0 ? gap + TAU : gap;
+}
 
 // ctx: { stations, picks: Set, heard: Set, history: [], dead: Set,
 //        candidates, openers, eligible(station) -> bool, random() -> [0, 1) }
@@ -93,13 +96,27 @@ export function pickAnywhere(ctx, excludedIds = new Set()) {
   return one(other, ctx.random);
 }
 
-// The next place along the groove: roughly the same latitude, further west.
-// The order is the Earth's. Only where several stations sit at that next
-// longitude (a city) does an unheard pick among them go first.
+// Follow the tightest ring with an unheard regional pick, then its shortest step west.
 export function pickAlongGroove(ctx, from) {
   const a = ctx.stations[from];
   if (!a) return pickRandom(ctx);
   const ok = fresh(ctx, recentOf(ctx, GROOVE_RECENT));
+  for (const band of PICK_BANDS) {
+    let nearest = -1;
+    let bestGap = Infinity;
+    for (const i of ctx.picks) {
+      const station = ctx.stations[i];
+      if (ctx.heard.has(i) || Math.abs(station.r - a.r) > band || !ok(i)) continue;
+      const gap = westGap(a, station);
+      if (gap > MIN_STEP && gap <= MAX_PICK_STEP && gap < bestGap) {
+        nearest = i;
+        bestGap = gap;
+      }
+    }
+    if (nearest !== -1) return nearest;
+  }
+
+  // No unheard pick in reach: resume the full directory's nearest-west search.
   const all = ctx.candidates;
   for (const band of GROOVE_BANDS) {
     const next = [];

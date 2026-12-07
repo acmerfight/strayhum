@@ -2,14 +2,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { toDisc } from '../src/geo.js';
+import { placeOnDisc } from '../src/geo.js';
+import { buildCatalog } from '../cn-catalog.js';
+import { listeningCatalog } from '../src/region.js';
 import {
   pickOpening,
   pickAnywhere,
   recentSelections,
   pickAlongGroove,
   westGap,
-  SAME_PLACE,
+  MIN_STEP,
 } from '../src/choose.js';
 
 // A repeatable random source (mulberry32).
@@ -165,41 +167,68 @@ test('groove: the next station west, in the Earth\'s order', () => {
   assert.equal(pickAlongGroove(ctxOf(s, { history: [1] }), 0), 2);
 });
 
-test('groove: an unheard pick goes first only among stations at one place', () => {
-  const s = [
-    { a: 1.0, r: 0.5 },
-    { a: 0.9, r: 0.5 }, // nearest
-    { a: 0.9 - SAME_PLACE / 2, r: 0.5 }, // same place, a pick
-    { a: 0.9 - SAME_PLACE * 2, r: 0.5 }, // further on, a pick
+test('groove chooses the nearest unheard pick in the tightest eligible band', () => {
+  const stations = [
+    { a: 0, r: 0.5 }, { a: -0.04, r: 0.5 }, // origin and nearest ordinary station
+    { a: -0.1, r: 0.57 }, { a: -0.2, r: 0.54 }, // outer and middle bands
+    { a: -1.4, r: 0.52 }, { a: -1, r: 0.48 }, // inner band
   ];
-  assert.equal(pickAlongGroove(ctxOf(s, { picks: new Set([2, 3]) }), 0), 2);
-  assert.equal(pickAlongGroove(ctxOf(s, { picks: new Set([3]) }), 0), 1);
-  assert.equal(pickAlongGroove(ctxOf(s, { picks: new Set([2]), heard: new Set([2]) }), 0), 1);
+  const ctx = ctxOf(stations, { picks: new Set([2, 3, 4, 5]) });
+  assert.equal(pickAlongGroove(ctx, 0), 5);
+  ctx.heard.add(5);
+  assert.equal(pickAlongGroove(ctx, 0), 4);
+  ctx.history.push(4);
+  assert.equal(pickAlongGroove(ctx, 0), 3);
+  ctx.dead.add(3);
+  assert.equal(pickAlongGroove(ctx, 0), 2);
+  ctx.eligible = s => s !== stations[2];
+  assert.equal(pickAlongGroove(ctx, 0), 1);
 });
 
-// On the real record: the picks change only a few next stations, by no more
-// than SAME_PLACE of longitude, and every change lands on a pick.
-test('groove on the real record barely moves for the picks', () => {
-  const cat = JSON.parse(readFileSync(new URL('../public/stations.json', import.meta.url)));
-  const stations = cat.rows.map((row) => Object.fromEntries(cat.fields.map((f, i) => [f, row[i]])));
-  // Placed on the record as Record.setStations places them.
-  for (const s of stations) {
-    const [x, y] = toDisc(s.lat, s.lon);
-    Object.assign(s, { r: Math.hypot(x, y), a: Math.atan2(y, x) });
+test('groove bounds the editorial pass, including across the date line', () => {
+  const max = 5 * Math.PI / 6;
+  const choose = (angle, radius) => pickAlongGroove(ctxOf([
+    { a: 0, r: 0 }, { a: -0.06, r: 0 }, { a: angle, r: radius },
+  ], { picks: new Set([2]) }), 0);
+  assert.equal(choose(-MIN_STEP, 0), 1);
+  assert.equal(choose(-MIN_STEP - 1e-9, 0), 2);
+  assert.equal(choose(-max, 0.08), 2);
+  assert.equal(choose(-max - 1e-9, 0), 1);
+  assert.equal(choose(-1, 0.080001), 1);
+  assert.equal(choose(0.1, 0), 1);
+  const rad = deg => deg * Math.PI / 180;
+  assert.equal(pickAlongGroove(ctxOf([
+    { a: rad(-175), r: 0.5 }, { a: rad(-178), r: 0.5 }, { a: rad(170), r: 0.5 },
+  ], { picks: new Set([2]) }), 0), 2);
+});
+
+test('groove retains the full-directory bands and same-place tie break beyond the editorial reach', () => {
+  const stations = [{ a: 0, r: 0.5 }, { a: -2.8, r: 0.5 }, { a: -2.803, r: 0.5 }, { a: -0.1, r: 0.59 }];
+  const ctx = ctxOf(stations, { picks: new Set([2]) });
+  assert.equal(pickAlongGroove(ctx, 0), 2);
+  ctx.heard.add(2);
+  assert.equal(pickAlongGroove(ctx, 0), 1);
+  ctx.dead.add(1);
+  ctx.dead.add(2);
+  assert.equal(pickAlongGroove(ctx, 0), 3);
+});
+
+test('real regional routes use a reachable pick or fall back after the picks are heard', () => {
+  const catalog = JSON.parse(buildCatalog());
+  for (const edgeRegion of ['global', 'cn']) {
+    const { stations, selection } = listeningCatalog(catalog, [], { edgeRegion });
+    stations.forEach(placeOnDisc);
+    const ctx = ctxOf(stations, selection);
+    const exhausted = { ...ctx, heard: selection.picks };
+    const plain = { ...ctx, picks: new Set() };
+    for (const from of selection.picks) {
+      const matches = [...selection.picks].filter(i => {
+        const gap = westGap(stations[from], stations[i]);
+        return gap > MIN_STEP && gap <= 5 * Math.PI / 6 && Math.abs(stations[from].r - stations[i].r) <= 0.08;
+      });
+      const next = pickAlongGroove(ctx, from);
+      if (matches.length) assert.ok(matches.includes(next), edgeRegion + ': ' + stations[from].name);
+      assert.equal(pickAlongGroove(exhausted, from), pickAlongGroove(plain, from));
+    }
   }
-  const byId = new Map(stations.map((s, i) => [s.id, i]));
-  const picks = new Set(cat.picks.map((id) => byId.get(id)));
-  assert.equal(picks.size, cat.picks.length, 'every pick is on the record');
-  const plain = ctxOf(stations);
-  const steered = ctxOf(stations, { picks });
-  let changed = 0;
-  for (let from = 0; from < stations.length; from += 25) {
-    const a = pickAlongGroove(plain, from);
-    const b = pickAlongGroove(steered, from);
-    if (a === b) continue;
-    changed++;
-    assert.ok(picks.has(b));
-    assert.ok(westGap(stations[from], stations[b]) - westGap(stations[from], stations[a]) <= SAME_PLACE + 1e-9);
-  }
-  assert.ok(changed / (stations.length / 25) < 0.05, `${changed} changed`);
 });

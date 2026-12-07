@@ -13,7 +13,9 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
     const ids = [...openers.slice(0, 3), ...Array.from({ length: 9 }, (_, i) => 'recovery-' + i)];
     const [original, recent, nextOpener, editorial, regionalPick, west] = ids;
     const fields = ['id', 'name', 'city', 'cc', 'lat', 'lon', 'tz', 'genre', 'url'];
-    const rows = ids.map((id, i) => [id, id, 'Test', 'GB', 45, id === west ? -5 : -10 * i,
+    // The closest ordinary station is 5° west; the closest editorial pick is 7° west.
+    const longitude = new Map([[west, -5], [editorial, -7]]);
+    const rows = ids.map((id, i) => [id, id, 'Test', 'GB', 45, longitude.get(id) ?? -10 * i,
       'UTC', 'music', 'https://audio.example.test/' + id]);
     const cnPlayback = ids.map(id => id === regionalPick ? '2' : '3').join('');
     const catalog = { fields, rows, picks: ids.slice(0, 5), cnPlayback };
@@ -28,7 +30,7 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
       if (id === original) originalRequests++;
       if (route.request().url() === backupUrl) backupRequests++;
       const playOriginal = id === original && (repeatedLoss || originalRequests === 1);
-      const playReplacement = drift ? id === west : !repeatedLoss && id === nextOpener;
+      const playReplacement = drift ? id === editorial : !repeatedLoss && id === nextOpener;
       if (playOriginal || playReplacement || (!brokenBackup && route.request().url() === backupUrl)) {
         return route.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
       }
@@ -97,9 +99,9 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
     await end();
     await reconnect;
     if (!repeatedLoss) {
-      // Drift should reach the ordinary station immediately west. Default recovery
+      // Drift should pass the closer ordinary station for the western pick. Default recovery
       // should be back on air at the available opener after the reconnect fails.
-      await now.getByText(drift ? west : nextOpener, { exact: true }).waitFor();
+      await now.getByText(drift ? editorial : nextOpener, { exact: true }).waitFor();
       await page.waitForFunction(() => !window.stationAudio.paused && window.stationAudio.currentTime > 0);
     } else {
       await page.waitForFunction(() => !document.querySelector('#status').textContent &&
@@ -109,7 +111,7 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
       assert.equal(originalRequests, 2, 'one successful reconnect before the second loss');
     }
     const history = await page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')));
-    if (!repeatedLoss) assert.deepEqual(history, [recent, original, drift ? west : nextOpener]);
+    if (!repeatedLoss) assert.deepEqual(history, [recent, original, drift ? editorial : nextOpener]);
     else {
       assert.deepEqual(history.slice(0, 3), [recent, original, nextOpener]);
       const picks = region === 'cn' ? [editorial] : [editorial, regionalPick];

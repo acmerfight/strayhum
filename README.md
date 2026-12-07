@@ -64,8 +64,9 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   Opening, Anywhere and default recovery draws exclude the last 50 station selections in this
   tab, including the first drop, failed starts and individual retries. The
   window survives a refresh. Resuming or reconnecting adds no new selection.
-  On the groove the Earth's order holds: only where several
-  stations share the next longitude (a city) does an unheard pick go first.
+  Westward and automatic drift look for an unheard regional pick up to 150° west.
+  They choose the nearest one in the narrowest available ring, then fall back
+  to the full directory’s usual westward search when no such pick is in range.
   Among equally good search matches, picks come first. A touch on the record
   or a hand turning it is never steered, and nothing on screen marks a pick.
 - A few picks broadcast only HLS; iOS plays them itself, other browsers
