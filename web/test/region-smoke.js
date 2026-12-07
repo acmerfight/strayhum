@@ -180,7 +180,7 @@ async function verifySelectionHistory(page, openingPool, preferred) {
 }
 
 // Hold only the catalog body: boot can install virtual:opening from the headers.
-async function verifyStationLink(browser, region) {
+async function verifyStationLink(browser, region, preferredEditorial) {
   const page = await browser.newPage({ reducedMotion: 'reduce' });
   try {
     const shared = stations.find((s, i) => !openers.includes(s.id) && Number(cnPlayback[i]) > 0 &&
@@ -233,6 +233,9 @@ async function verifyStationLink(browser, region) {
     // The same link can fail at the stream in global mode, or be absent in CN.
     url.hash = 's=' + hidden.id;
     await page.route(hidden.url, route => route.abort('failed'));
+    const regionalOpeners = openers.filter(id => region === 'global' || verifiedIds.has(id));
+    // Keep all openers inside the rolling window through the original station's attempt.
+    await page.addInitScript(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids)), regionalOpeners);
     await page.goto(url.href);
     await page.waitForFunction(() => typeof window.releaseCatalog === 'function');
     await page.evaluate(() => window.releaseCatalog());
@@ -243,7 +246,7 @@ async function verifyStationLink(browser, region) {
     await page.waitForFunction(hash => location.hash !== hash, url.hash);
     const replacement = attempts.at(-1);
     assert.equal(new URL(page.url()).hash, '#s=' + replacement);
-    if (region === 'cn') assert.ok(!unavailable.some(s => s.id === replacement));
+    assert.ok(preferredEditorial.includes(replacement) && !regionalOpeners.includes(replacement));
   } finally {
     await page.close();
   }
@@ -264,7 +267,7 @@ async function verifyRegion(browser, [region, openingPool, preferred]) {
       await page.close();
     }
   }
-  if (values.suite === 'stations') await verifyStationLink(browser, region);
+  if (values.suite === 'stations') await verifyStationLink(browser, region, preferred);
   if (values.live || values.suite === 'stations') return;
   for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
     await verifyRecovery(browser, base, region, { openers, tone }, scenario);

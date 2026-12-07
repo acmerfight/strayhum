@@ -48,12 +48,14 @@ function availableSelection(ctx, excludedIds, i) {
   return !excludedIds.has(station.id) && !ctx.dead.has(i) && ctx.eligible(station);
 }
 
-// The intro, resting needle and first keyboard step draw uniformly from one
-// opening list. Retries skip failed stations and use the same draw.
-export function pickOpening(ctx, excludedIds = new Set()) {
+// Opening and recovery draw uniformly from the first eligible regional tier.
+export function pickOpening(ctx, excludedIds = new Set(), { openersOnly = false } = {}) {
   const available = i => availableSelection(ctx, excludedIds, i);
   const opening = ctx.openers.filter(available);
   if (opening.length) return one(opening, ctx.random);
+  if (openersOnly) return -1; // Wait for the complete regional tiers.
+  const editorial = [...ctx.picks].filter(available);
+  if (editorial.length) return one(editorial, ctx.random);
   const fallback = ctx.candidates.filter(available);
   return fallback.length ? one(fallback, ctx.random) : -1;
 }
@@ -76,12 +78,6 @@ function availableTiers(ctx, excludedIds) {
     else other.push(i);
   }
   return [opening, editorial, other];
-}
-
-// A lost stream recovers from the first tier that still has a fresh station.
-export function pickRecovery(ctx, excludedIds = new Set()) {
-  const tier = availableTiers(ctx, excludedIds).find(group => group.length);
-  return tier ? one(tier, ctx.random) : -1;
 }
 
 // Give each available tier its share regardless of how many stations it has.

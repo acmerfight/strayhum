@@ -6,11 +6,10 @@ import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/ibm-plex-mono/300.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
-import { geoDistance } from 'd3-geo';
 import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
-import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickRecovery, pickAlongGroove, westGap } from './choose.js';
+import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
 import { listeningCatalog, carryOver } from './region.js';
 import { openers } from '../../scripts/picks.json';
@@ -65,7 +64,6 @@ const t = (key, ...args) => {
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const incoming = new URLSearchParams(location.hash.slice(1));
 let sharedStation = incoming.get('s');
-let sharedLocation; // Coordinates can exist even when a regional stream is unavailable.
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
   loaded: false, // the whole directory has arrived (before it, only the openers)
@@ -164,6 +162,7 @@ const choice = () => ({
   eligible,
   random: Math.random,
 });
+const chooseByPriority = () => pickOpening(choice(), new Set(state.recentIds), { openersOnly: !state.loaded });
 const chooseRandom = () => pickRandom(choice());
 const chooseAlong = (from) => pickAlongGroove(choice(), from);
 
@@ -345,8 +344,7 @@ function dropOpening() {
   if (sharedStation) {
     const index = state.byId.get(sharedStation);
     if (index !== undefined) {
-      const { lon, lat } = state.stations[index];
-      go(index, { retrySelection: () => playNear([lon, lat]) });
+      go(index, { retrySelection: dropOpening });
     } else if (!state.loaded) {
       state.queued = 'opening';
       player.unlock();
@@ -354,12 +352,12 @@ function dropOpening() {
       sharedStation = null;
       player.unlock();
       showNow();
-      state.retrySelection = () => playNear(sharedLocation);
+      state.retrySelection = dropOpening;
       miss(-1, ++state.seq, false);
     }
     return;
   }
-  const index = state.stations.length ? pickOpening(choice(), new Set(state.recentIds)) : -1;
+  const index = chooseByPriority();
   if (index < 0 && !state.loaded) {
     state.queued = 'opening';
     player.unlock();
@@ -368,24 +366,8 @@ function dropOpening() {
   go(index, { retrySelection: dropOpening });
 }
 
-// Retry from the shared place, using only stations available to this listener.
-function playNear(origin) {
-  if (!origin) return dropOpening();
-  let nearest = -1;
-  let distance = Infinity;
-  for (const [i, station] of state.stations.entries()) {
-    if (state.dead.has(i) || !eligible(station)) continue;
-    const gap = geoDistance(origin, [station.lon, station.lat]);
-    if (gap < distance) {
-      nearest = i;
-      distance = gap;
-    }
-  }
-  go(nearest, { retrySelection: () => playNear(origin) });
-}
-
 function recoverPlayback() {
-  const index = pickRecovery(choice(), new Set(state.recentIds));
+  const index = chooseByPriority();
   if (index < 0) {
     if (state.loaded) stopAfterMisses();
     else state.queued = 'recovery';
@@ -982,12 +964,6 @@ async function boot() {
     catch { /* Keep the regional openers if the directory was interrupted. */ }
   }
   const directory = listeningCatalog(catalog, openers, where);
-  if (sharedStation && !directory.byId.has(sharedStation)) {
-    const { fields, rows } = catalog;
-    const idColumn = fields.indexOf('id');
-    const row = rows.find(row => row[idColumn] === sharedStation);
-    if (row) sharedLocation = [row[fields.indexOf('lon')], row[fields.indexOf('lat')]];
-  }
   Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
   if (!state.stations.length) {
     $('drop').disabled = true;
