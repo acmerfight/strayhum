@@ -104,6 +104,11 @@ export const editorialSources = [
     direct: "https://stream-ice.radionz.co.nz/Concert_aac128",
     url: "https://strayhum.com/live/radio/d0af46a6-6292-11e9-a622-52543be04c81-a6b796e7f5/stream",
   },
+  { // SOUND UP STATION NFRS
+    id: "1bca74bf-82e7-4631-87b6-1e96be3bae43",
+    direct: "https://stream2.rcast.net/70945",
+    url: "https://strayhum.com/live/radio/1bca74bf-82e7-4631-87b6-1e96be3bae43-9fb06ffc62/stream",
+  },
   { // Radio Swiss Classic
     id: "34edbcea-ce81-4e39-81ab-71e74745d544",
     direct: "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128",
