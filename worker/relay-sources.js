@@ -9,6 +9,21 @@ export const fip = {
 
 // The release tests bind each path fingerprint to its measured upstream URL.
 export const editorialSources = [
+  { // 香港电台第二台
+    id: "75958664-ebc5-42fc-b4b4-487bfdc39ea0",
+    direct: "https://stm2.rthk.hk/radio2",
+    url: "https://strayhum.com/live/radio/75958664-ebc5-42fc-b4b4-487bfdc39ea0-2b19fba4d1/stream",
+  },
+  { // NRK P3
+    id: "17be0284-0ab4-453f-9e98-f674df46a919",
+    direct: "https://lyd.nrk.no/nrk_radio_p3_mp3_h",
+    url: "https://strayhum.com/live/radio/17be0284-0ab4-453f-9e98-f674df46a919-e10e591b9b/stream",
+  },
+  { // Radio Gladys Palmera
+    id: "ac23484d-e67a-4562-8117-2e8657ac2b61",
+    direct: "https://streamer.radio.co/sb28a7fb81/listen",
+    url: "https://strayhum.com/live/radio/ac23484d-e67a-4562-8117-2e8657ac2b61-fe42f3f904/stream",
+  },
   { // IBERO.2 90.9 (CDMX)
     id: "727216d6-8d5e-4e4a-83f7-1f5e097439d8",
     direct: "https://shaincast.caster.fm:20866/listen.mp3",
