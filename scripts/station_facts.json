@@ -3339,5 +3339,19 @@
     "excluded": true,
     "excluded_url": "https://kebuenaslp.b-cdn.net/stream",
     "source": "Direct audio observations on 2026-12-07. See this station ID in reports/noneditorial-playback-2026-12-07.tsv."
+  },
+  "0596bdc5-77fc-48ba-8653-e5e34bb86568": {
+    "station": "Groove Salad",
+    "name": "SomaFM · Groove Salad",
+    "city": "San Francisco",
+    "genre": "electronic",
+    "source": "SomaFM, San Francisco. Official channel and music description: https://somafm.com/groovesalad/"
+  },
+  "3ac92db8-a46c-4c38-a5b5-5acb3895b31b": {
+    "station": "Drone Zone",
+    "name": "SomaFM · Drone Zone",
+    "city": "San Francisco",
+    "genre": "ambient",
+    "source": "SomaFM, San Francisco. Official channel and music description: https://somafm.com/dronezone/"
   }
 }

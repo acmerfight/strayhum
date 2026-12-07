@@ -476,6 +476,20 @@
       "place": "Shanghai",
       "role": "everyday",
       "why": "Shanghai’s pop station pairs the Music Breakfast morning show with the Eastern Billboard, introducing listeners to new Chinese-language releases."
+    },
+    {
+      "id": "0596bdc5-77fc-48ba-8653-e5e34bb86568",
+      "station": "SomaFM · Groove Salad",
+      "place": "San Francisco",
+      "role": "quiet",
+      "why": "SomaFM’s original downtempo channel pairs ambient electronics with a steady, unhurried groove."
+    },
+    {
+      "id": "3ac92db8-a46c-4c38-a5b5-5acb3895b31b",
+      "station": "SomaFM · Drone Zone",
+      "place": "San Francisco",
+      "role": "quiet",
+      "why": "Long-form ambient pieces and sparse rhythms give artists like Steve Roach and Robert Rich room to unfold."
     }
   ],
   "openers": [
@@ -509,6 +523,10 @@
     "eec6dc9b-79de-4609-8c6d-88f2bfeb8110",
     "e33244cc-4fa9-11e8-a4d1-52543be04c81",
     "18e31f25-53c8-4213-a1ec-dccc0443a788",
-    "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad"
+    "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
+    "0596bdc5-77fc-48ba-8653-e5e34bb86568",
+    "3ac92db8-a46c-4c38-a5b5-5acb3895b31b",
+    "1ee17d63-1702-11e8-ae97-52543be04c81",
+    "1651c32f-55d8-4429-995d-872ea0dcf520"
   ]
 }
