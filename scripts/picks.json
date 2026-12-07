@@ -469,6 +469,13 @@
       "place": "Bethlehem",
       "role": "independent",
       "why": "Artists in Bethlehem, Ramallah and Amman built this community station around shared listening, with guest-curated music and sound art."
+    },
+    {
+      "id": "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
+      "station": "上海流行音乐广播 动感101 FM101.7",
+      "place": "Shanghai",
+      "role": "everyday",
+      "why": "Shanghai’s pop station pairs the Music Breakfast morning show with the Eastern Billboard, introducing listeners to new Chinese-language releases."
     }
   ],
   "openers": [
@@ -501,6 +508,7 @@
     "18972386-6d5e-47d0-8524-665f0b5cf90c",
     "eec6dc9b-79de-4609-8c6d-88f2bfeb8110",
     "e33244cc-4fa9-11e8-a4d1-52543be04c81",
-    "18e31f25-53c8-4213-a1ec-dccc0443a788"
+    "18e31f25-53c8-4213-a1ec-dccc0443a788",
+    "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad"
   ]
 }

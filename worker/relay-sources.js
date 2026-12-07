@@ -145,6 +145,11 @@ export const relaySources = [fip, ...editorialSources];
 
 // Broadcaster-hosted alternatives connect directly from the listener.
 export const regionalSources = [...relaySources,
+  { // Shanghai Dynamic 101 · Qingting channel 274
+    id: "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
+    direct: "https://lhttp-hw.qtfm.cn/live/274/64k.mp3",
+    url: "https://lhttp.qtfm.cn/live/274/24k.mp3",
+  },
   { // Radio Paradise
     id: "e33244cc-4fa9-11e8-a4d1-52543be04c81",
     direct: "https://stream-uk1.radioparadise.com/mp3-192",
