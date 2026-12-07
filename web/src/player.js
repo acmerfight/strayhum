@@ -299,7 +299,7 @@ export class Player {
     });
   }
 
-  fadeIn(seconds = 2.4, early = false) {
+  fadeIn(seconds = 2.4, { recovery = false } = {}) {
     const c = this.current;
     if (!c) return;
     this.stopCue(seconds * 0.8);
@@ -308,9 +308,8 @@ export class Player {
       const now = this.ctx.currentTime;
       g.cancelScheduledValues(now);
       g.setValueAtTime(0.0001, now);
-      // Bring the programme up under the tail of the needle sound. Both
-      // envelopes enter at -80 dB and reach unity at the same instant.
-      if (early) g.exponentialRampToValueAtTime(0.05, now + seconds * 0.2);
+      // Let the music emerge under the needle sound. A reconnect has its own shorter ramp.
+      if (!recovery) g.exponentialRampToValueAtTime(0.05, now + seconds * 0.2);
       g.exponentialRampToValueAtTime(1, now + seconds);
       c.fade = 1;
     } else if (!this.canSetVolume) {

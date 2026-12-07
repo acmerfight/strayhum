@@ -64,7 +64,6 @@ const t = (key, ...args) => {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const incoming = new URLSearchParams(location.hash.slice(1));
-const earlyFade = new URLSearchParams(location.search).get('fade') === 'early';
 let sharedStation = incoming.get('s');
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
@@ -344,7 +343,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   meter();
   $('now').classList.remove('arriving');
   setStatus('');
-  player.fadeIn(2.4, earlyFade);
+  player.fadeIn();
   const fragment = '#s=' + encodeURIComponent(station.id);
   if (location.hash !== fragment) history.replaceState(history.state, '', fragment);
   wake(); // the place has just been named: let it be seen before the page goes quiet
@@ -828,7 +827,7 @@ player.on('lost', async (_, connection) => {
   if (!replacement || replacement.lost) return moveOn(id, seq);
   replacement.onAirSeq = seq;
   setStatus('');
-  player.fadeIn(1.6);
+  player.fadeIn(1.6, { recovery: true });
   meter();
 });
 

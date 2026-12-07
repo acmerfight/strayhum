@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Player } from '../src/player.js';
 
-test('the audition changes only the middle of the programme envelope', () => {
+test('normal drops bring the programme in early and reconnections keep their shorter ramp', () => {
   const player = new Player();
   player.ctx = { currentTime: 10 };
   const points = [];
@@ -13,9 +13,9 @@ test('the audition changes only the middle of the programme envelope', () => {
   };
   player.current = { el: { currentTime: 0 }, graph: { fade: { gain } } };
   player.fadeIn();
-  assert.deepEqual(points.splice(0), [[0.0001, 10], [1, 12.4]]);
-  player.fadeIn(2.4, true);
-  assert.deepEqual(points, [[0.0001, 10], [0.05, 10.48], [1, 12.4]]);
+  assert.deepEqual(points.splice(0), [[0.0001, 10], [0.05, 10.48], [1, 12.4]]);
+  player.fadeIn(1.6, { recovery: true });
+  assert.deepEqual(points, [[0.0001, 10], [1, 11.6]]);
 });
 
 test('stop cancels an unresolved connection even before any station is current', async () => {
