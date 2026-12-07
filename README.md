@@ -186,8 +186,17 @@ fallbacks draw from the active directory.
 `web/test/region.test.js` compares every member of all three mainland lists
 against the global source and the evidence file, including URL changes and
 catalog edits. `web/test/region-smoke.js` exercises both modes in Chromium,
-including a global-only station in search and saved places. Both checks run
-in the production release workflow.
+including a global-only station in search and saved places.
+
+On pushes to main, CI builds one release artifact. Three Chromium jobs test
+that artifact in parallel (interface and rendering, global playback, mainland
+playback). A newer push can cancel superseded build and browser jobs. Deployment
+waits for all three and holds the production lock through verification or rollback.
+The live check compares the homepage and catalog with the artifact and exercises
+search, opening retries, decoded test audio, pause/resume and stream loss in both
+modes. History migration and the simulated outage scenarios run before publication.
+Run `node test/region-smoke.js` from `web/` for both full suites, or pass
+`--region cn` or `--region global` for one.
 
 The `CN_AUTOMATIC` Worker variable can be set to `off` to keep only the explicit
 regional entry point during a release.

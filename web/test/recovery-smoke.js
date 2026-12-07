@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 export async function verifyRecovery(browser, base, region, { openers, tone }, scenario) {
   const drift = scenario === 'drift';
   const repeatedLoss = scenario === 'repeated loss';
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 720, height: 480 } });
   try {
     const ids = [...openers.slice(0, 3), ...Array.from({ length: 9 }, (_, i) => 'recovery-' + i)];
     const [original, recent, nextOpener, editorial, regionalPick, west] = ids;
@@ -36,7 +36,7 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
     }, { drift, recent });
     const url = new URL(base);
     url.hash = 'kept=' + original;
-    await page.goto(url.href);
+    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
     await page.locator('#kept-list button.pick').click();
     const now = page.locator('#now:not(.arriving) #now-station');
     await now.getByText(original, { exact: true }).waitFor();

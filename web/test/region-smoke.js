@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { verifyRecovery } from './recovery-smoke.js';
@@ -21,7 +22,11 @@ const saved = stations.find(s => s.name === 'EthiOldies');
 // A generated 20-second, 200 Hz tone lets Chromium decode, pause and resume
 // the same stream in both modes, even when a broadcaster is offline.
 const tone = readFileSync(new URL('./fixtures/tone.wav', import.meta.url));
-const target = process.argv[2];
+const { values, positionals: [target] } = parseArgs({
+  options: { region: { type: 'string' }, live: { type: 'boolean' } }, allowPositionals: true,
+});
+assert.ok(!values.region || ['cn', 'global'].includes(values.region), 'unknown region');
+assert.ok(!values.live || target, '--live requires a site URL');
 const server = target ? null : await preview({ root: fileURLToPath(new URL('../', import.meta.url)), preview: { port: 0 } });
 const base = target ?? server.resolvedUrls.local[0];
 
@@ -39,7 +44,7 @@ async function verify(page, region, openingPool, preferred) {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.route(u => streams.has(u.href), route => route.abort('failed'));
-  await page.goto(url.href);
+  await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   await page.locator('body.ready').waitFor();
   // Select the last opener through the homepage and let actual retries run.
   await page.locator('#drop').evaluate((button, draw) => {
@@ -64,40 +69,7 @@ async function verify(page, region, openingPool, preferred) {
     failed.add(id);
   }
 
-  // Seed an older tab's grouped history. The first opener drops out only
-  // after the shortcut selects a different opener and advances the window.
-  const firstOpener = stations.find(s => openingPool.includes(s.id)).id;
-  const otherIds = stations.filter(s => !preferred.includes(s.id)).slice(0, 49).map(s => s.id);
-  await page.evaluate(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids.map(id => [id]))),
-    [firstOpener, ...otherIds]);
-  await page.reload();
-  await page.locator('body.ready').waitFor();
-  const historyAfter = (action, tierDraw = 0) => page.evaluate(({ action, tierDraw }) => {
-    const original = Math.random;
-    const draws = [tierDraw, 0];
-    Math.random = () => draws.shift() ?? 0;
-    try {
-      if (action === 'click') document.querySelector('#anywhere').click();
-      else document.body.dispatchEvent(new KeyboardEvent('keydown', { key: action, bubbles: true }));
-    } finally { Math.random = original; }
-    return JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory'));
-  }, { action, tierDraw });
-  const afterDrop = await historyAfter('n', 0.999999);
-  assert.equal(afterDrop.length, 50);
-  assert.deepEqual(afterDrop.slice(0, -1), otherIds);
-  assert.ok(openingPool.includes(afterDrop.at(-1)) && afterDrop.at(-1) !== firstOpener);
-  // The stored opener survives a reload and cannot be selected by Anywhere.
-  await page.reload();
-  await page.locator('body.ready').waitFor();
-  const openingDraw = await historyAfter('r');
-  assert.equal(openingDraw.at(-1), firstOpener);
-  assert.deepEqual(openingDraw.slice(0, -1), afterDrop.slice(1));
-  const editorialDraw = await historyAfter('click', 0.5);
-  assert.ok(preferred.includes(editorialDraw.at(-1)) && !openingPool.includes(editorialDraw.at(-1)));
-  const directoryDraw = await historyAfter('click', 0.9);
-  assert.ok(!preferred.includes(directoryDraw.at(-1)));
-  assert.ok(!editorialDraw.includes(directoryDraw.at(-1)));
-  assert.deepEqual(directoryDraw.slice(0, -1), editorialDraw.slice(1));
+  if (!values.live) await verifySelectionHistory(page, openingPool, preferred);
 
   // A stored global favorite survives a region change. Only locally available
   // IDs appear in Find and Kept, including IDs arriving through a shared link.
@@ -125,7 +97,7 @@ async function verify(page, region, openingPool, preferred) {
   });
   await page.route(saved.url, route => route.fulfill({ contentType: 'audio/wav',
     headers: { 'Access-Control-Allow-Origin': '*' }, body: tone }));
-  await page.goto(url.href);
+  await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   await page.locator('body.ready').waitFor();
   const visibleCount = region === 'cn' ? 1 : 3;
   assert.equal(await page.locator('#kept-list button.pick').count(), visibleCount);
@@ -136,6 +108,8 @@ async function verify(page, region, openingPool, preferred) {
   const expectedCount = region === 'cn' ? stations.length - unavailable.length : stations.length;
   assert.equal(await page.locator('#find-hint').textContent(), expectedCount.toLocaleString('en') + ' stations');
   const find = page.getByRole('searchbox');
+  await find.fill('Paris');
+  await page.locator('#find-list button').filter({ hasText: /Paris/i }).first().waitFor();
   await find.fill(hidden.name);
   assert.equal(await page.locator('#find-list button').count(), region === 'cn' ? 0 : 1);
   await find.fill('');
@@ -166,6 +140,43 @@ async function verify(page, region, openingPool, preferred) {
   assert.deepEqual(errors, []);
 }
 
+async function verifySelectionHistory(page, openingPool, preferred) {
+  // Seed an older tab's grouped history. The first opener drops out only
+  // after the shortcut selects a different opener and advances the window.
+  const firstOpener = stations.find(s => openingPool.includes(s.id)).id;
+  const otherIds = stations.filter(s => !preferred.includes(s.id)).slice(0, 49).map(s => s.id);
+  await page.evaluate(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids.map(id => [id]))),
+    [firstOpener, ...otherIds]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('body.ready').waitFor();
+  const historyAfter = (action, tierDraw = 0) => page.evaluate(({ action, tierDraw }) => {
+    const original = Math.random;
+    const draws = [tierDraw, 0];
+    Math.random = () => draws.shift() ?? 0;
+    try {
+      if (action === 'click') document.querySelector('#anywhere').click();
+      else document.body.dispatchEvent(new KeyboardEvent('keydown', { key: action, bubbles: true }));
+    } finally { Math.random = original; }
+    return JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory'));
+  }, { action, tierDraw });
+  const afterDrop = await historyAfter('n', 0.999999);
+  assert.equal(afterDrop.length, 50);
+  assert.deepEqual(afterDrop.slice(0, -1), otherIds);
+  assert.ok(openingPool.includes(afterDrop.at(-1)) && afterDrop.at(-1) !== firstOpener);
+  // The stored opener survives a reload and cannot be selected by Anywhere.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('body.ready').waitFor();
+  const openingDraw = await historyAfter('r');
+  assert.equal(openingDraw.at(-1), firstOpener);
+  assert.deepEqual(openingDraw.slice(0, -1), afterDrop.slice(1));
+  const editorialDraw = await historyAfter('click', 0.5);
+  assert.ok(preferred.includes(editorialDraw.at(-1)) && !openingPool.includes(editorialDraw.at(-1)));
+  const directoryDraw = await historyAfter('click', 0.9);
+  assert.ok(!preferred.includes(directoryDraw.at(-1)));
+  assert.ok(!editorialDraw.includes(directoryDraw.at(-1)));
+  assert.deepEqual(directoryDraw.slice(0, -1), editorialDraw.slice(1));
+}
+
 let browser;
 try {
   browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
@@ -173,13 +184,16 @@ try {
     ['global', openers, picks],
     ['cn', openers.filter(id => verifiedIds.has(id)), picks.filter(id => verifiedIds.has(id))],
   ]) {
-    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    if (values.region && region !== values.region) continue;
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport: { width: 720, height: 480 } });
     await verify(page, region, openingPool, preferred);
     await page.close();
+    console.log(`${region}: opening retries, search, saved station, pause, resume and stream loss passed.`);
+    if (values.live) continue;
     for (const scenario of ['failed reconnect', 'repeated loss', 'drift']) {
       await verifyRecovery(browser, base, region, { openers, tone }, scenario);
     }
-    console.log(`${region}: tiered recovery, six failed starts, drift recovery, opening, retries, Anywhere, keyboard start, saved station, pause, resume, Keep and stream loss passed.`);
+    console.log(`${region}: tiered recovery, six failed starts, drift recovery, Anywhere and keyboard start passed.`);
   }
 } finally {
   await browser?.close();

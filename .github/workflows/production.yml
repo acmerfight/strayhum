@@ -10,6 +10,9 @@ permissions:
 jobs:
   build:
     name: Test and build
+    concurrency:
+      group: strayhum-build-${{ github.ref }}
+      cancel-in-progress: true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -31,13 +34,7 @@ jobs:
           python3 -m unittest discover -s ../scripts -p test_verify_homepage.py
           corepack pnpm test
           corepack pnpm run build
-      - name: Verify the built site in Chromium
-        working-directory: web
-        run: |
-          corepack pnpm exec playwright install --with-deps --only-shell chromium
-          node test/smoke.js
-          node test/region-smoke.js
-      - name: Package tested site
+      - name: Package release
         id: artifact
         run: |
           echo "attempt=$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
@@ -52,9 +49,46 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  browser:
+    name: Chromium (${{ matrix.suite }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        suite: [interface, global, cn]
+    concurrency:
+      group: strayhum-browser-${{ github.ref }}-${{ matrix.suite }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.16.0'
+          package-manager-cache: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: site-${{ needs.build.outputs.attempt }}
+          path: release
+      - name: Test packaged site
+        working-directory: web
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          mv ../release/web/dist dist
+          corepack pnpm install --frozen-lockfile
+          corepack pnpm exec playwright install --with-deps --only-shell chromium
+          if [[ "$SUITE" == interface ]]; then
+            node test/smoke.js
+          else
+            node test/region-smoke.js --region "$SUITE"
+          fi
+
   deploy:
     name: Deploy to strayhum.com
-    needs: build
+    needs: [build, browser]
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment:
@@ -115,12 +149,9 @@ jobs:
           done
           echo "::error::The live site did not match the tested build."
           exit 1
-      - name: Verify production station search in Chromium
+      - name: Verify live search, playback and fallback in both regions
         if: steps.head.outputs.current == 'true'
-        run: node web/test/smoke.js https://strayhum.com || node web/test/smoke.js https://strayhum.com
-      - name: Verify mainland first play and fallback in Chromium
-        if: steps.head.outputs.current == 'true'
-        run: node web/test/region-smoke.js https://strayhum.com
+        run: node web/test/region-smoke.js --live https://strayhum.com
       - name: Restore and verify the previous production version
         id: restore
         if: failure() && steps.publish.outputs.candidate != '' && steps.publish.outputs.previous != ''
