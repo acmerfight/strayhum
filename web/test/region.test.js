@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCatalog, openingCatalog, playbackRanks, recheckedAlternates } from '../cn-catalog.js';
-import { listeningCatalog, carryOver } from '../src/region.js';
+import { buildCatalog, lightsCatalog, openingCatalog, playbackRanks, recheckedAlternates } from '../cn-catalog.js';
+import { listeningCatalog, listeningLights, sameLights, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
 import { fip, editorialSources, regionalSources } from '../../worker/relay-sources.js';
@@ -400,4 +400,19 @@ test('Big B Radio keeps its reviewed city, map point and clock in both directori
       ['Boston', 'US', 42.358, -71.06, 'America/New_York', 'c'],
     );
   }
+});
+
+test('the lights list the same places, in the same order, as the directory in each region', () => {
+  const catalog = JSON.parse(buildCatalog());
+  const lights = JSON.parse(JSON.stringify(lightsCatalog(catalog)));
+  for (const where of [{ edgeRegion: 'global' }, { edgeRegion: 'cn' }, { override: 'cn', edgeRegion: 'global' }]) {
+    const { stations } = listeningCatalog(catalog, [], where);
+    const drawn = listeningLights(lights, where);
+    assert.ok(stations.length > 1000);
+    assert.equal(sameLights(drawn, stations), true);
+    assert.ok(drawn.every((l, i) => Object.is(l.lat, stations[i].lat) && Object.is(l.lon, stations[i].lon)));
+  }
+  const global = listeningCatalog(catalog, [], { edgeRegion: 'global' }).stations;
+  assert.equal(sameLights(listeningLights(lights, { edgeRegion: 'cn' }), global), false);
+  assert.equal(sameLights(listeningLights({ ...lights, cnPlayback: 'x' }, { edgeRegion: 'cn' }), []), true);
 });

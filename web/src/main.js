@@ -11,9 +11,10 @@ import { Player } from './player.js';
 import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
 import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, brandName, findHits, groupByBrand } from './find.js';
-import { listeningCatalog, carryOver } from './region.js';
+import { listeningCatalog, listeningLights, sameLights, carryOver } from './region.js';
 import { openers } from '../../scripts/picks.json';
 import opening from 'virtual:opening';
+import lightsUrl from 'virtual:lights';
 
 const TEXT = {
   pause: 'Pause',
@@ -67,6 +68,7 @@ let sharedStation = incoming.get('s');
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
   loaded: false, // the whole directory has arrived (before it, only the openers)
+  lights: null, // the record's lights, drawn before the directory and numbered as it will be
   queued: null, // selection requested before its catalog is ready
   current: -1, // the station whose music is (or was last) playing
   target: -1, // the station the needle is heading for
@@ -263,7 +265,7 @@ function setPaused(paused) {
 // the surface noise runs until the music arrives. The place is named only once
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
-async function go(index, { along = false, back = false, resume = false, retrySelection = null } = {}) {
+async function go(index, { along = false, back = false, resume = false, retrySelection = null, light = false } = {}) {
   if (index < 0 || index === undefined) {
     if (state.stations.length) {
       showNow();
@@ -276,22 +278,40 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   const seq = ++state.seq;
   clearTimeout(state.driftTimer);
   setPaused(false);
-  state.target = index;
+  state.target = light ? -1 : index;
   state.retrySelection = retrySelection;
   const travelling = along && state.current >= 0 && record.mode === 'playing';
   showNow();
   $('now').classList.add('arriving');
   setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following') : t('turning'));
   record.setLevel(0);
-  const station = state.stations[index];
+  let station = light ? state.lights[index] : state.stations[index];
   // Reserve each selection before connecting, including failed and superseded attempts.
-  if (!resume) {
-    state.recentIds.push(station.id);
+  const reserve = (s) => {
+    state.recentIds.push(s.id);
     state.recentIds = state.recentIds.slice(-SELECTION_WINDOW);
     store.set('anywhereHistory', state.recentIds, 'sessionStorage');
+  };
+  if (!resume && !light) reserve(station);
+  // A light touched before the directory arrives: the record turns to it at
+  // once, and its stream is looked up as soon as the directory lands.
+  if (light) {
+    player.unlock();
+    player.stop();
   }
+  const resolved = light
+    ? directoryLanded.then((adopted) => (seq === state.seq && adopted ? state.stations[index] : null))
+    : Promise.resolve(station);
   let settled = false;
-  const connecting = player.connect(station).then(
+  const connecting = resolved.then((s) => {
+    if (!s) return null;
+    if (light) {
+      station = s;
+      state.target = index;
+      reserve(s);
+    }
+    return player.connect(s);
+  }).then(
     (c) => ((settled = true), !!c),
     () => ((settled = true), false),
   );
@@ -688,9 +708,12 @@ function wake(e) {
 // ---------- events ----------
 
 // Hover caption: one place name at a time, next to the point of light.
+// Before the directory arrives the drawn lights can be touched, not yet named.
+const lightsOnly = () => !state.loaded && !!state.lights;
+
 record.on('hover', (i, at) => {
   const cap = $('caption');
-  if (i < 0 || !at) {
+  if (i < 0 || !at || lightsOnly()) {
     cap.hidden = true;
     return;
   }
@@ -724,19 +747,19 @@ record.on('grab', () => {
   $('now').classList.add('arriving');
   setStatus('');
 });
-record.on('release', (i) => go(i >= 0 ? i : chooseRandom()));
+record.on('release', (i) => (i >= 0 ? go(i, { light: lightsOnly() }) : go(chooseRandom())));
 
 // Touching the resting needle drops it somewhere.
 record.on('needle', dropOpening);
 
 record.on('surface', (nearest) => {
   if (sharedStation) dropOpening();
-  else if (nearest >= 0) go(nearest);
+  else if (nearest >= 0) go(nearest, { light: lightsOnly() });
 });
 
 record.on('pick', (i) => {
   $('caption').hidden = true;
-  go(i);
+  go(i, { light: lightsOnly() });
 });
 
 record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
@@ -772,8 +795,9 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
 });
 record.emit('layout', record.layout);
 
-player.on('heard', (id, seconds) => record.addListening(state.byId.get(id), seconds));
-player.on('listenend', id => record.endListening(state.byId.get(id)));
+// Listening is drawn once the directory numbers the lights (before it, the openers have their own numbers).
+player.on('heard', (id, seconds) => state.loaded && record.addListening(state.byId.get(id), seconds));
+player.on('listenend', (id) => state.loaded && record.endListening(state.byId.get(id)));
 
 player.on('lost', () => {
   if (state.paused || state.current < 0) return;
@@ -941,8 +965,34 @@ setInterval(() => {
   if (state.nightOnly) applyNightMask();
 }, 60000);
 
+let landDirectory;
+// Resolves once the directory is set up: true when it took over the drawn lights.
+const directoryLanded = new Promise((resolve) => (landDirectory = resolve));
+
+// The lights alone land long before the directory. They are drawn once the
+// record is still (a turn under way is never stalled), numbered as the
+// directory will number its stations.
+async function drawLights(arriving, where) {
+  const data = await arriving;
+  if (!data) return;
+  await record.settled();
+  await new Promise((resolve) => setTimeout(resolve));
+  if (state.loaded) return;
+  let lights;
+  try {
+    lights = listeningLights(data, where);
+  } catch {
+    return;
+  }
+  if (!lights.length) return;
+  record.setStations(lights);
+  state.lights = lights;
+  applyNightMask();
+}
+
 async function boot() {
   applyStill();
+  const lightsArriving = fetch(lightsUrl).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
   const where = {
     override: new URLSearchParams(location.search).get('region'),
@@ -953,6 +1003,7 @@ async function boot() {
   Object.assign(state, listeningCatalog(opening, openers, where));
   state.stations.forEach(placeOnDisc);
   if (state.queued === 'opening') dropOpening();
+  drawLights(lightsArriving, where);
   const body = await res.arrayBuffer().catch(() => null);
   // A turn under way lands, and names its place if the music is there, before
   // the directory is set up: that work would stall both.
@@ -969,8 +1020,12 @@ async function boot() {
     $('drop').disabled = true;
     $('intro').querySelector('.sub').textContent = 'No stations are available for this network right now.';
   }
-  record.setStations(state.stations);
+  const adopted = !!state.lights && sameLights(state.lights, state.stations);
+  if (adopted) record.adoptStations(state.stations);
+  else record.setStations(state.stations);
+  state.lights = null;
   applyNightMask();
+  landDirectory(adopted);
   // A shared list of kept places arrives in the address: #kept=id,id,…
   const kept = incoming.get('kept');
   if (kept) {

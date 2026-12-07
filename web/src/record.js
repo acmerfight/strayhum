@@ -606,6 +606,18 @@ export class Record {
     if (this.renderer.extensions.has('KHR_parallel_shader_compile')) this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
   }
 
+  // The directory takes over lights already drawn from the same places, one
+  // for one: nothing is rebuilt, so nothing on the record changes.
+  adoptStations(stations) {
+    const playing = this.playing ? this.stations.indexOf(this.playing) : -1;
+    if (playing >= 0) this.playing = stations[playing];
+    for (const s of stations) placeOnDisc(s);
+    this.stations = stations;
+    if (this.lightUniforms) {
+      this.lightUniforms.uPlaying.value = this.playing ? stations.findIndex((s) => s.id === this.playing.id) : -1;
+    }
+  }
+
   setMask(fn) {
     if (!this.points) return;
     this.shown = Uint8Array.from(this.stations, (s) => (fn(s) ? 1 : 0));

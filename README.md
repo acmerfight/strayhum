@@ -185,6 +185,15 @@ outside the active directory remain saved for when they are available again.
 Both modes use the same player, uniform opening draw and retry logic. All
 fallbacks draw from the active directory.
 
+The build also emits a hashed `lights.json`: every row's position and the
+mainland evidence, about 44 KB on the wire against about 720 KB for the
+directory. The record draws these lights once they and the catalog's headers
+(which carry the region) arrive. `listeningLights` keeps the same rows in the
+same order as `listeningCatalog`, so light i is station i. A light touched
+before the directory arrives turns the record at once and connects when the
+directory lands. The directory then takes over the drawn lights without
+rebuilding them; `web/test/lights-smoke.js` checks this path in both regions.
+
 `web/test/region.test.js` compares every member of all three mainland lists
 against the global source and the evidence file, including URL changes and
 catalog edits. `web/test/region-smoke.js` exercises both modes in Chromium,

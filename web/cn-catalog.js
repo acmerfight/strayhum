@@ -8,6 +8,7 @@ const trialsUrl = new URL('../scripts/cn-minute-trials.jsonl', import.meta.url);
 const exclusionsUrl = new URL('../scripts/cn-exclusions.json', import.meta.url);
 const picksUrl = new URL('../scripts/picks.json', import.meta.url);
 const OPENING = 'virtual:opening';
+const LIGHTS = 'virtual:lights';
 
 function cleanMinute({ finished, media, gap, loud }) {
   return finished && media >= 60 && gap !== null && gap < 1 && (loud === null || loud >= 2);
@@ -123,14 +124,31 @@ export function openingCatalog(catalog = rankedCatalog(), openers = JSON.parse(r
   };
 }
 
+// Every row's position and regional evidence, a twentieth of the directory:
+// enough to draw the record's lights before the rest arrives.
+export function lightsCatalog(catalog = rankedCatalog()) {
+  const lat = catalog.fields.indexOf('lat'), lon = catalog.fields.indexOf('lon');
+  if (lat < 0 || lon < 0) throw new Error('Catalog is missing coordinates');
+  return { points: catalog.rows.flatMap(row => [row[lat], row[lon]]), cnPlayback: catalog.cnPlayback };
+}
+
 export function mainlandCatalog() {
+  let serving = false;
   return {
     name: 'mainland-catalog',
+    configResolved(config) {
+      serving = config.command === 'serve';
+    },
     resolveId(id) {
-      return id === OPENING ? `\0${OPENING}` : null;
+      return id === OPENING || id === LIGHTS ? `\0${id}` : null;
     },
     load(id) {
-      return id === `\0${OPENING}` ? `export default ${JSON.stringify(openingCatalog())};` : null;
+      if (id === `\0${OPENING}`) return `export default ${JSON.stringify(openingCatalog())};`;
+      if (id !== `\0${LIGHTS}`) return null;
+      if (serving) return `export default '/lights.json';`;
+      // Hashed with the build that reads it, so it is cached for good and never mismatched.
+      const ref = this.emitFile({ type: 'asset', name: 'lights.json', source: JSON.stringify(lightsCatalog()) });
+      return `export default import.meta.ROLLUP_FILE_URL_${ref};`;
     },
     generateBundle() {
       const catalog = buildCatalog();
@@ -144,6 +162,10 @@ export function mainlandCatalog() {
       server.middlewares.use('/stations.json', (_request, response) => {
         response.setHeader('Content-Type', 'application/json');
         response.end(buildCatalog());
+      });
+      server.middlewares.use('/lights.json', (_request, response) => {
+        response.setHeader('Content-Type', 'application/json');
+        response.end(JSON.stringify(lightsCatalog()));
       });
     },
   };
