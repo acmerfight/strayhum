@@ -395,6 +395,7 @@ export class Record {
     this.perf = { ema: 16, slow: 0, skip: false };
     this.bindPointer();
     this.resize();
+    this.makeLights();
     window.addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => this.onVisibility());
     this.renderer.setAnimationLoop((t) => this.frame(t));
@@ -406,6 +407,45 @@ export class Record {
 
   emit(name, ...args) {
     (this.listeners[name] || []).forEach((fn) => fn(...args));
+  }
+
+  // The light materials exist from the start, so their programs compile (in the
+  // background where the browser allows) long before the first frame with lights.
+  makeLights() {
+    this.lightUniforms = {
+      uSun: this.uniforms.uSun,
+      uTime: this.uniforms.uTime,
+      uOpen: this.uniforms.uOpen,
+      uLevel: this.uniforms.uLevel,
+      uTwinkle: this.uniforms.uTwinkle,
+      uSize: { value: this.pointSize() },
+      uHover: { value: -1 },
+      uPlaying: { value: -1 },
+      uListenProgress: { value: 0 },
+      uEmberNow: { value: 0 },
+      uCore: { value: this.post ? 2.0 : 1 },
+      uHalo: { value: this.post ? 0.45 : 1 },
+    };
+    const material = (vertexShader, fragmentShader) => new THREE.ShaderMaterial({
+      uniforms: this.lightUniforms,
+      vertexShader,
+      fragmentShader,
+      transparent: true,
+      depthTest: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.trailMaterial = material(trailVert, trailFrag);
+    this.pointMaterial = material(pointVert, pointFrag);
+    // A program depends on the target it draws into: the composer's buffer when
+    // there is one (linear output), the screen otherwise.
+    const warm = new THREE.Scene();
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
+    warm.add(new THREE.Points(geometry, this.pointMaterial), new THREE.LineSegments(geometry, this.trailMaterial));
+    const target = this.renderer.getRenderTarget();
+    this.renderer.setRenderTarget(this.composer ? this.composer.readBuffer : null);
+    this.renderer.compileAsync(warm, this.camera, this.scene).catch(() => {}).finally(() => geometry.dispose());
+    this.renderer.setRenderTarget(target);
   }
 
   setupPost() {
@@ -545,21 +585,18 @@ export class Record {
       }
     }
 
-    this.lightUniforms = {
-      uSun: this.uniforms.uSun,
-      uTime: this.uniforms.uTime,
-      uOpen: this.uniforms.uOpen,
-      uLevel: this.uniforms.uLevel,
-      uTwinkle: this.uniforms.uTwinkle,
-      uSize: { value: this.pointSize() },
-      uHover: { value: -1 },
-      // A turn begun before the directory arrived keeps its light.
-      uPlaying: { value: this.playing ? stations.findIndex((s) => s.id === this.playing.id) : -1 },
-      uListenProgress: { value: 0 },
-      uEmberNow: { value: 0 },
-      uCore: { value: this.post ? 2.0 : 1 },
-      uHalo: { value: this.post ? 0.45 : 1 },
-    };
+    const u = this.lightUniforms;
+    u.uSize.value = this.pointSize();
+    u.uHover.value = -1;
+    // A turn begun before the directory arrived keeps its light.
+    u.uPlaying.value = this.playing ? stations.findIndex((s) => s.id === this.playing.id) : -1;
+    u.uListenProgress.value = 0;
+    // Lights drawn earlier from other places (the directory did not match them) give way.
+    for (const old of [this.trails, this.points]) {
+      if (!old) continue;
+      this.disc.remove(old);
+      old.geometry.dispose();
+    }
 
     const tg = new THREE.BufferGeometry();
     tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
@@ -569,17 +606,7 @@ export class Record {
     tg.setAttribute('aMask', new THREE.BufferAttribute(tMask, 1));
     tg.setAttribute('aWeight', new THREE.BufferAttribute(tWeight, 1));
     tg.setAttribute('aEmber', new THREE.BufferAttribute(tEmber, 2).setUsage(THREE.DynamicDrawUsage));
-    this.trails = new THREE.LineSegments(
-      tg,
-      new THREE.ShaderMaterial({
-        uniforms: this.lightUniforms,
-        vertexShader: trailVert,
-        fragmentShader: trailFrag,
-        transparent: true,
-        depthTest: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
+    this.trails = new THREE.LineSegments(tg, this.trailMaterial);
     this.disc.add(this.trails);
 
     const pg = new THREE.BufferGeometry();
@@ -590,20 +617,8 @@ export class Record {
     pg.setAttribute('aMask', new THREE.BufferAttribute(mask, 1));
     pg.setAttribute('aVisited', new THREE.BufferAttribute(visited, 1));
     pg.setAttribute('aWeight', new THREE.BufferAttribute(weight, 1));
-    this.points = new THREE.Points(
-      pg,
-      new THREE.ShaderMaterial({
-        uniforms: this.lightUniforms,
-        vertexShader: pointVert,
-        fragmentShader: pointFrag,
-        transparent: true,
-        depthTest: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
+    this.points = new THREE.Points(pg, this.pointMaterial);
     this.disc.add(this.points);
-    // Compile the light shaders off the main thread where the browser allows it.
-    if (this.renderer.extensions.has('KHR_parallel_shader_compile')) this.renderer.compileAsync(this.scene, this.camera).catch(() => {});
   }
 
   // The directory takes over lights already drawn from the same places, one

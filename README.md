@@ -193,6 +193,9 @@ same order as `listeningCatalog`, so light i is station i. A light touched
 before the directory arrives turns the record at once and connects when the
 directory lands. The directory then takes over the drawn lights without
 rebuilding them; `web/test/lights-smoke.js` checks this path in both regions.
+The build also stores brotli copies, at the highest quality, of the directory
+and the land outline (`web/precompress.js`). The Worker serves them to clients
+that accept brotli; other clients get the plain file.
 
 `web/test/region.test.js` compares every member of all three mainland lists
 against the global source and the evidence file, including URL changes and
