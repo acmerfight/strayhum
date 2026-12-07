@@ -1,4 +1,4 @@
-import { kbsCoolApi, sbsPowerApi, playlistAddress } from '../../worker/korean-radio.js';
+import { sbsPowerApi, powerFmPlaylist } from './sbs.js';
 import { ListeningClock } from './listening.js';
 
 // Live stream playback with a synthesized needle drop.
@@ -211,12 +211,8 @@ export class Player {
     this.token = token;
     let c = null;
     let slow = false;
-    let url = station.url;
-    if (url === kbsCoolApi || url === sbsPowerApi) {
-      const response = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
-      url = await playlistAddress(url, response);
-      if (this.token !== token) return null;
-    }
+    const url = station.url === sbsPowerApi ? await powerFmPlaylist() : station.url;
+    if (this.token !== token) return null;
     const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
     if (this.token !== token) return null;
     if (!IS_IOS) {

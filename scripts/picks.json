@@ -497,6 +497,83 @@
       "place": "Ohio",
       "role": "independent",
       "why": "Founded at WKSU in Ohio, Folk Alley pairs contemporary songwriters with traditional folk, bluegrass and Americana on its listener-supported main stream."
+    },
+    {
+      "id": "694bc694-cd35-4224-b622-630b735af327",
+      "station": "KUTX 98.9",
+      "place": "Austin",
+      "role": "place",
+      "why": "Austin musicians share the schedule with touring artists and live studio sessions."
+    },
+    {
+      "id": "17e9e55b-47f5-42bd-9ae2-63f4f9a36997",
+      "station": "FluxFM",
+      "place": "Berlin",
+      "role": "independent",
+      "why": "Berlin’s alternative music station moves from independent bands to the city’s electronic club music."
+    },
+    {
+      "id": "78525119-ac0d-48ad-bd5d-bae5ed512dba",
+      "station": "IRIE FM",
+      "place": "Ocho Rios",
+      "role": "place",
+      "why": "Reggae is the foundation of the Ocho Rios station, from established Jamaican performers to local releases."
+    },
+    {
+      "id": "06faec0e-52eb-11e8-a4d1-52543be04c81",
+      "station": "triple j",
+      "place": "Sydney",
+      "role": "independent",
+      "why": "ABC’s youth music network gives Australian artists regular airtime alongside international releases."
+    },
+    {
+      "id": "04ff395c-514b-44c4-98b0-f93b8d9e383c",
+      "station": "HOT 97",
+      "place": "New York City",
+      "role": "place",
+      "why": "New York hip-hop and R&B, with local DJs and a long-running freestyle tradition."
+    },
+    {
+      "id": "75958664-ebc5-42fc-b4b4-487bfdc39ea0",
+      "station": "香港电台第二台",
+      "place": "Hong Kong",
+      "role": "everyday",
+      "why": "RTHK’s youth and entertainment service features Cantonese pop, hosted music programmes and the Chinese Gold Songs chart."
+    },
+    {
+      "id": "53d5a75f-94d7-492f-99d1-a64b1ca88b25",
+      "station": "Double J",
+      "place": "Sydney",
+      "role": "standard",
+      "why": "ABC’s Double J places new Australian releases alongside artists championed over decades of triple j broadcasting."
+    },
+    {
+      "id": "17be0284-0ab4-453f-9e98-f674df46a919",
+      "station": "NRK P3",
+      "place": "Oslo",
+      "role": "everyday",
+      "why": "NRK’s youth music station pairs Norwegian artists and international pop with live performances and DJ shows."
+    },
+    {
+      "id": "8c312e55-ff63-4aae-a4eb-a1d330f30447",
+      "station": "CKUA",
+      "place": "Edmonton",
+      "role": "independent",
+      "why": "Alberta’s presenters draw from a shared record library for shows devoted to roots, blues, jazz and independent artists."
+    },
+    {
+      "id": "ac23484d-e67a-4562-8117-2e8657ac2b61",
+      "station": "Radio Gladys Palmera · Gladys Beats",
+      "place": "San Lorenzo de El Escorial",
+      "role": "independent",
+      "why": "Alex García curates Gladys Beats for Radio Gladys Palmera, with salsa and other Latin grooves alongside sessions from specialist DJs."
+    },
+    {
+      "id": "1cc29b79-7be3-11e9-aa30-52543be04c81",
+      "station": "SBS Power FM",
+      "place": "Seoul",
+      "role": "everyday",
+      "why": "Seoul’s Power FM features host-led pop shows, artist appearances and music requests."
     }
   ],
   "openers": [

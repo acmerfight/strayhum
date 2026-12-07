@@ -3359,5 +3359,125 @@
     "url": "https://freshgrass.streamguys1.com/folkalley-128mp3",
     "genre": "folk",
     "source": "Official main stream in the broadcaster’s player and playlist. The directory URL was the separate Irish channel. https://folkalley.com/how-to-listen/"
+  },
+  "694bc694-cd35-4224-b622-630b735af327": {
+    "station": "KUTX 98.9",
+    "name": "KUTX 98.9",
+    "genre": "indie",
+    "source": "https://kutx.org/about-kutx-music/",
+    "geonames_id": 4671654
+  },
+  "17e9e55b-47f5-42bd-9ae2-63f4f9a36997": {
+    "station": "FluxFM",
+    "name": "FluxFM",
+    "genre": "alternative",
+    "source": "https://www.fluxfm.de/show-slots/02ed4d4b-6c22-4677-b3f5-2c399ebf51ca"
+  },
+  "78525119-ac0d-48ad-bd5d-bae5ed512dba": {
+    "station": "IRIE FM",
+    "name": "IRIE FM",
+    "genre": "reggae",
+    "source": "https://iriefm.net/about-us/",
+    "geonames_id": 3489239
+  },
+  "06faec0e-52eb-11e8-a4d1-52543be04c81": {
+    "station": "triple j",
+    "name": "triple j",
+    "genre": "alternative",
+    "source": "https://www.abc.net.au/triplej/about-page/8651702"
+  },
+  "04ff395c-514b-44c4-98b0-f93b8d9e383c": {
+    "station": "HOT 97",
+    "name": "HOT 97",
+    "genre": "hip-hop",
+    "source": "https://www.hot97.com/about/"
+  },
+  "75958664-ebc5-42fc-b4b4-487bfdc39ea0": {
+    "station": "香港电台第二台",
+    "name": "香港电台第二台",
+    "genre": "pop",
+    "source": "https://www.rthk.hk/radio/radio2"
+  },
+  "53d5a75f-94d7-492f-99d1-a64b1ca88b25": {
+    "station": "Double J",
+    "name": "Double J",
+    "genre": "alternative",
+    "source": "https://www.abc.net.au/listen/doublej/about/9375236",
+    "geonames_id": 2147714,
+    "url": "https://streaming.abc-cdn.net.au/audio/hls/doublejnsw.m3u8?source=web",
+    "countrycode": "AU",
+    "tags": [
+      "alternative"
+    ],
+    "direct_check": {
+      "at": "2026-12-07T07:01:53.525Z",
+      "codec": "AAC"
+    },
+    "hls": true
+  },
+  "17be0284-0ab4-453f-9e98-f674df46a919": {
+    "station": "NRK P3",
+    "name": "NRK P3",
+    "genre": "pop",
+    "source": "https://info.nrk.no/radio/",
+    "geonames_id": 3143244,
+    "url": "https://lyd.nrk.no/nrk_radio_p3_mp3_h",
+    "countrycode": "NO",
+    "tags": [
+      "pop"
+    ],
+    "direct_check": {
+      "at": "2026-12-07T07:01:53.678Z",
+      "codec": "MP3"
+    }
+  },
+  "8c312e55-ff63-4aae-a4eb-a1d330f30447": {
+    "station": "CKUA",
+    "name": "CKUA",
+    "genre": "music",
+    "source": "https://ckua.com/our-story/library/getting-airplay/",
+    "geonames_id": 5946768,
+    "url": "https://ais-sa1.streamon.fm/7000_64k.mp3",
+    "countrycode": "CA",
+    "tags": [
+      "folk"
+    ],
+    "direct_check": {
+      "at": "2026-12-07T07:01:53.709Z",
+      "codec": "MP3"
+    }
+  },
+  "ac23484d-e67a-4562-8117-2e8657ac2b61": {
+    "station": "Radio Gladys Palmera · Gladys Beats",
+    "name": "Radio Gladys Palmera · Gladys Beats",
+    "genre": "latin",
+    "source": "https://gladyspalmera.com/",
+    "geonames_id": 3110458,
+    "url": "https://streamer.radio.co/sb28a7fb81/listen",
+    "countrycode": "ES",
+    "tags": [
+      "latin"
+    ],
+    "direct_check": {
+      "at": "2026-12-07T07:01:53.910Z",
+      "codec": "MP3"
+    }
+  },
+  "1cc29b79-7be3-11e9-aa30-52543be04c81": {
+    "station": "SBS Power FM",
+    "name": "SBS Power FM",
+    "genre": "pop",
+    "source": "https://www.sbs.co.kr/live/S07",
+    "geonames_id": 1835848,
+    "url": "https://apis.sbs.co.kr/play-api/1.0/livestream/powerpc/powerfm?protocol=hls&ssl=Y",
+    "countrycode": "KR",
+    "tags": [
+      "pop"
+    ],
+    "direct_check": {
+      "at": "2026-12-07T07:04:37.256Z",
+      "codec": "AAC"
+    },
+    "hls": true
   }
 }
