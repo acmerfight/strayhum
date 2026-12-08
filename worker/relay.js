@@ -1,6 +1,7 @@
 import { fip, relaySources } from './relay-sources.js';
 
 const paths = new Map(relaySources.map(source => [new URL(source.url).pathname, source]));
+paths.set('/live/radio/fip.aac', fip);
 const headers = {
   'Cache-Control': 'private, no-store',
   'Cross-Origin-Resource-Policy': 'same-origin',
