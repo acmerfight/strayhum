@@ -202,12 +202,18 @@ fallbacks draw from the active directory.
 
 The build also emits a hashed `lights.json`: every row's position and the
 mainland evidence, about 44 KB on the wire against about 720 KB for the
-directory. The record draws these lights once they and the catalog's headers
-(which carry the region) arrive. `listeningLights` keeps the same rows in the
+directory. The HTML announces it with a low-priority preload, so the browser
+fetches it alongside the script rather than after it, behind the styles,
+script and fonts of the first paint. The record draws these lights once they
+and the region are known. `listeningLights` keeps the same rows in the
 same order as `listeningCatalog`, so light i is station i. A light touched
 before the directory arrives turns the record at once and connects when the
 directory lands. The directory then takes over the drawn lights without
-rebuilding them; `web/test/lights-smoke.js` checks this path in both regions.
+rebuilding them; `web/test/lights-smoke.js` checks this path in both regions,
+and that lights arriving after the directory are not drawn again. The lights'
+buffers are worked out in a worker (`web/src/light-buffers.js`), so building
+some 15,000 points and their trails never holds up the page's text or touches;
+the record switches to new stations only once their buffers are back.
 The Worker serves a precompressed Brotli copy of the directory when the client
 accepts it. The record uses a hashed, lossless 2048 × 1024 land mask served
 directly as a static asset. To regenerate it after updating the atlas or the
