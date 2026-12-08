@@ -118,10 +118,11 @@ The Worker returns the station’s title, editorial note and Open Graph image in
 the initial HTML. Visitors press the needle to listen. Existing `#s=<id>` links
 still play, and a regional replacement is named when it actually starts.
 
-The build typesets the catalog into 256 sheets and engraves an unlit polar map.
-At `/og/<id>.png` the Worker rotates that map by longitude and inks the station’s
-latitude, needle and caption. Content-versioned PNGs are cached for a year.
-The homepage has a static 1200 × 630 print. Both paths use local assets.
+The homepage and station prints are both 1600 × 840 RGB PNGs. The build renders
+the static homepage print, prepares the polar map and typesets station captions into
+256 sheets. At `/og/<id>.png` the Worker rotates the map to the station’s longitude,
+lights its latitude and needle tip, and adds its caption. Content-versioned station
+images are cached for a year.
 
 ## Mainland listening
 

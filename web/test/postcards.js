@@ -28,6 +28,8 @@ try {
     assert.equal(await meta('url'), site + path);
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path);
     assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+    assert.equal(await meta('image:width'), '1600');
+    assert.equal(await meta('image:height'), '840');
     const image = new URL(await meta('image'));
     assert.equal(image.origin, site);
     if (station) {
@@ -37,7 +39,7 @@ try {
       assert.equal(await meta('description'), notes.get(station.id) ?? 'Live music radio, on one record of light.');
       assert.equal(await page.locator('#intro .hero').textContent(), place);
       assert.equal(await page.locator('#intro .sub').textContent(), station.name);
-      assert.equal(await page.locator('#share-note').isVisible(), notes.has(station.id));
+      assert.equal(await page.locator('#intro').getAttribute('data-longitude'), String(station.lon));
       assert.equal(image.pathname, '/og/' + station.id + '.png');
     }
     const target = origin + image.pathname + image.search;
@@ -45,7 +47,8 @@ try {
     assert.equal(png.status(), 200);
     assert.equal(png.headers()['content-type'], 'image/png');
     const bytes = await png.body();
-    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1200, 630]);
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1600, 840]);
+    assert.equal(bytes[25], 2);
     // Decode the complete image; a valid header alone says nothing about damaged pixels.
     const href = 'data:image/png;base64,' + bytes.toString('base64');
     await page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); }, href);
