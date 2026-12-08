@@ -1025,24 +1025,27 @@ async function drawLights(arriving, where) {
 async function boot() {
   applyStill();
   const lightsArriving = fetch(lightsUrl).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const res = await fetch(`${import.meta.env.BASE_URL}stations.json`);
+  const arriving = fetch(`${import.meta.env.BASE_URL}stations.json`).catch(() => null);
+  const hint = document.documentElement.dataset.edgeRegion;
+  // Older HTML and static previews still obtain the edge region from the catalog.
+  const edgeRegion = hint === 'cn' || hint === 'global'
+    ? hint : (await arriving)?.headers.get('X-Strayhum-Region');
   const where = {
     override: new URLSearchParams(location.search).get('region'),
-    edgeRegion: res.headers.get('X-Strayhum-Region'),
+    edgeRegion,
   };
-  // The region is known as soon as the headers are: from here a tap plays an
-  // opener while the directory itself downloads.
   Object.assign(state, listeningCatalog(opening, openers, where));
   state.stations.forEach(placeOnDisc);
   if (state.queued === 'opening') dropOpening();
   drawLights(lightsArriving, where);
-  const body = await res.arrayBuffer().catch(() => null);
+  const res = await arriving;
+  const body = res?.ok ? await res.arrayBuffer().catch(() => null) : null;
   // A turn under way lands, and names its place if the music is there, before
   // the directory is set up: that work would stall both.
   await record.settled();
   await new Promise((resolve) => setTimeout(resolve));
   let catalog = opening;
-  if (res.ok && body) {
+  if (body) {
     try { catalog = JSON.parse(new TextDecoder().decode(body)); }
     catch { /* Keep the regional openers if the directory was interrupted. */ }
   }

@@ -74,6 +74,16 @@ def is_beacon(insertion, site_token):
 
 
 def matches_release(expected, live, site_token):
+    # Only the two edge-rendered forms of the release placeholder are valid.
+    marker = b'data-edge-region=""'
+    if marker in expected:
+        for region in (b'cn', b'global'):
+            rendered = expected.replace(marker, b'data-edge-region="' + region + b'"', 1)
+            if live.startswith(rendered.split(BODY_END, 1)[0]):
+                expected = rendered
+                break
+        else:
+            return False
     if expected == live:
         return True
     if expected.count(BODY_END) != 1:
