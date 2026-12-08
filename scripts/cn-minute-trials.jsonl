@@ -692,3 +692,4 @@
 {"at":"2026-12-07T15:45:52.233Z","url":"https://stream.radioparadise.com/aac-64","start":3.215,"media":60.219,"wall":60.203,"gap":0,"loud":295,"samples":295,"finished":true,"source":"beijing-editorial-backup-20261207/cn-ext-2"}
 {"at":"2026-12-07T15:46:58.240Z","url":"https://stream.radioparadise.com/aac-64","start":6.353,"media":60.14,"wall":60.126,"gap":0,"loud":295,"samples":295,"finished":true,"source":"beijing-editorial-backup-20261207/cn-rp-1"}
 {"at":"2026-12-07T15:49:29.181Z","url":"https://stream.radioparadise.com/aac-64","start":3.641,"media":60.062,"wall":60.042,"gap":0,"loud":295,"samples":295,"finished":true,"source":"beijing-editorial-backup-20261207/cn-rp-2"}
+{"at":"2026-12-08T07:32:05.324Z","start":6.59,"media":62.1121,"wall":62.1122000002861,"gap":0.20210000038146972,"loud":309,"samples":309,"url":"https://strayhum.com/live/apple-music-1.m3u8","source":"beijing-unicom/en0-homepage-worker-preview/apple-music-1","finished":true}

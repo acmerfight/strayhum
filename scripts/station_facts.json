@@ -3496,5 +3496,22 @@
       "codec": "AAC"
     },
     "hls": true
+  },
+  "cf9c2d0b-76b6-5cab-89b2-d95708ea0e84": {
+    "station": "Apple Music 1",
+    "name": "Apple Music 1",
+    "genre": "pop",
+    "source": "https://music.apple.com/us/station/apple-music-1/ra.978194965",
+    "geonames_id": 5368361,
+    "url": "https://strayhum.com/live/apple-music-1.m3u8",
+    "countrycode": "US",
+    "tags": [
+      "pop"
+    ],
+    "direct_check": {
+      "at": "2026-12-08T07:29:37Z",
+      "codec": "AAC"
+    },
+    "hls": true
   }
 }
