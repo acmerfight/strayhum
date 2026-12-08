@@ -581,6 +581,13 @@
       "place": "Seoul",
       "role": "everyday",
       "why": "KBS’s 89.1 FM music service pairs Korean pop and international songs with live studio guests."
+    },
+    {
+      "id": "cf9c2d0b-76b6-5cab-89b2-d95708ea0e84",
+      "station": "Apple Music 1",
+      "place": "Los Angeles",
+      "role": "standard",
+      "why": "A global new-music station with artist-led shows and premieres, anchored here at its Los Angeles studio."
     }
   ],
   "openers": [
@@ -622,6 +629,7 @@
     "95b1f36c-6a28-4c0e-bbfb-9b3e9ebe9cf4",
     "3487079b-91b1-4fb8-b315-c4150e705b7a",
     "c31977d2-91a7-4695-a842-ad3967aaa51c",
-    "cb9d0283-160c-40a6-8322-f59f90bc3975"
+    "cb9d0283-160c-40a6-8322-f59f90bc3975",
+    "cf9c2d0b-76b6-5cab-89b2-d95708ea0e84"
   ]
 }
