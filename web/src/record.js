@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { landCanvas } from './land.js';
+import landUrl from './assets/land.webp';
 import { emberProgress } from './listening.js';
 import { toDisc, placeOnDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
 
@@ -347,9 +347,8 @@ export class Record {
       uLevel: { value: 0 },
       uTwinkle: { value: still ? 0 : 1 },
     };
-    landCanvas().then((c) => {
+    new THREE.TextureLoader().load(landUrl, tex => {
       // A texture's size is fixed once uploaded, so swap in a new one.
-      const tex = new THREE.CanvasTexture(c);
       tex.generateMipmaps = false;
       tex.minFilter = THREE.LinearFilter;
       tex.wrapS = THREE.RepeatWrapping;

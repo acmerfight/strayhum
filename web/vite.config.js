@@ -4,11 +4,11 @@ import { precompress } from './precompress.js';
 
 // Libraries change far less often than the app: a chunk of their own stays
 // cached across deploys. hls.js stays out of it, loaded only when needed.
-const VENDOR = /node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(three|d3-geo|d3-array|topojson-client)[\\/]/;
+const VENDOR = /node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?three[\\/]/;
 
 export default defineConfig({
-  // The Worker serves these brotli copies (worker/index.js).
-  plugins: [mainlandCatalog(), precompress(/^(stations\.json|assets\/land-50m-[\w-]+\.json)$/)],
+  // The Worker serves the precompressed regional directory.
+  plugins: [mainlandCatalog(), precompress(/^stations\.json$/)],
   base: '/',
   build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'vendor', test: VENDOR }] } } } },
   server: { host: '127.0.0.1', port: 5199, strictPort: true },
