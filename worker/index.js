@@ -51,7 +51,7 @@ export default {
     }
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/og/')) return share(request, env, ctx, url, region);
     if (url.pathname.startsWith('/live/apple-')) return appleRadio(request);
-    if (url.pathname === '/live/fip.aac' || url.pathname.startsWith('/live/radio/')) return relayRadio(request);
+    if (url.pathname.startsWith('/live/radio/')) return relayRadio(request);
     if (url.pathname === CATALOG) {
       return precompressed(request, env, url, 'private, no-cache', {
         'X-Strayhum-Region': region,

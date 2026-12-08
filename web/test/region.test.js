@@ -278,6 +278,9 @@ test('the mainland relay accepts only its fixed AAC origin and handles failure w
     method, headers: { Cookie: 'test', Authorization: 'test', 'CF-IPCountry': 'CN' },
   }), { cf: { country } });
   const unreachable = () => assert.fail('unexpected upstream request');
+  assert.equal(new URL(fip.url).pathname, '/live/radio/fip.aac');
+  const retired = new Request(new URL('/live/fip.aac', fip.url));
+  assert.equal((await relayRadio(retired, unreachable)).status, 404);
   for (const country of ['US', 'HK', undefined]) {
     assert.equal((await relayRadio(req(country), unreachable)).status, 403);
   }
