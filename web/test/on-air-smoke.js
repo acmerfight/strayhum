@@ -40,12 +40,15 @@ export async function verifyOnAir(browser, base, region) {
     await page.route('**/stations.json', route => route.fulfill({ json: catalog }));
     await page.route(host + '**', route => route.fulfill({ contentType: 'audio/wav', body: tone }));
     const pending = new Promise(resolve => { release = resolve; });
-    await page.route(host + 'A', async route => { await pending; await route.fallback(); }, { times: 1 });
+    await page.route(host + 'A', async route => { await pending; await route.fallback(); });
     await page.goto(new URL('?region=' + region + '#s=A', base).href);
     await page.locator('body.ready').waitFor();
+    const firstRequest = page.waitForRequest(host + 'A');
     await page.locator('#drop').click();
+    await firstRequest;
     const status = page.locator('#status');
-    await status.getByText('Listening for the music…', { exact: true }).waitFor();
+    // Cover both orders: media arrives under the full turn, or after the short landing.
+    if (reduced) await status.getByText('Listening for the music…', { exact: true }).waitFor();
     assert.deepEqual(await page.evaluate(() => [...new Set(window.ignition)]), [0]);
     release();
     const playing = id => page.locator('#now:not(.arriving) #now-station').getByText(id, { exact: true }).waitFor();
