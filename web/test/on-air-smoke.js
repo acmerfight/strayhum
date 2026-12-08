@@ -8,7 +8,7 @@ const host = 'https://radio.example.test/';
 const catalog = {
   fields: ['id', 'name', 'city', 'cc', 'lat', 'lon', 'tz', 'genre', 'url'],
   rows: ids.map((id, i) => [id, id, cities[i], 'GB', 45, -10 * i, 'UTC', 'music', host + id]),
-  picks: ids, cnPlayback: '3333',
+  picks: ids, notes: { A: 'A note from East.' }, cnPlayback: '3333',
 };
 
 // Observe the disc shader itself, including on the native-element audio path.
@@ -55,8 +55,26 @@ export async function verifyOnAir(browser, base, region) {
       const values = await page.evaluate(() => window.ignition.filter(v => v > 0));
       assert.ok(values.every((v, i) => !i || v <= values[i - 1]));
     }
+    const label = page.getByRole('button', { name: 'A', exact: true });
+    const note = page.locator('#now-note');
+    await label.press('Space');
+    assert.equal(await label.getAttribute('aria-expanded'), 'true');
+    assert.equal(await note.innerText(), catalog.notes.A);
+    await label.press('Enter');
+    assert.equal(await note.isHidden(), true);
+    await label.click();
+    await page.locator('#keep').click();
+    assert.equal(await note.isVisible(), true);
+    const departure = page.evaluate(() => new Promise(resolve => {
+      document.querySelector('#groove').addEventListener('click', () => {
+        resolve(document.querySelector('#status').textContent);
+      }, { once: true });
+    }));
     await page.locator('#groove').click();
+    assert.equal(await departure, 'West from East…');
+    assert.equal(await note.isHidden(), true);
     await playing('B');
+    assert.equal(await page.locator('#now-station').evaluate(el => el.tagName), 'SPAN');
     assert.equal(await status.textContent(), '', 'same place keeps the first journey available');
     if (reduced) await page.keyboard.press('ArrowRight');
     else await page.locator('#groove').click();

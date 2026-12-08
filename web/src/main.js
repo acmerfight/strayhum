@@ -21,7 +21,7 @@ const TEXT = {
   pause: 'Pause',
   play: 'Play',
   turning: 'Turning the record…',
-  following: 'Following the groove west…',
+  following: place => place ? `West from ${place}…` : 'Following the groove west…',
   returning: 'Going back…',
   resuming: 'Lowering the needle…',
   listening: 'Listening for the music…',
@@ -196,6 +196,28 @@ function manualWestward() {
   });
 }
 
+function setNoteOpen(open) {
+  $('now-note').hidden = !open;
+  const label = $('now-station');
+  if (label instanceof HTMLButtonElement) label.setAttribute('aria-expanded', String(open));
+}
+
+function renderStationLabel(station) {
+  const label = document.createElement(station.note ? 'button' : 'span');
+  label.id = 'now-station';
+  label.textContent = station.name;
+  if (station.note) {
+    label.type = 'button';
+    label.setAttribute('aria-controls', 'now-note');
+    label.setAttribute('aria-expanded', 'false');
+    label.addEventListener('click', () => {
+      if (!$('now').classList.contains('arriving')) setNoteOpen($('now-note').hidden);
+    });
+  }
+  $('now-station').replaceWith(label);
+  $('now-note').textContent = station.note || '';
+}
+
 function renderNow() {
   const s = state.stations[state.current];
   if (!s) return;
@@ -211,7 +233,6 @@ function renderNow() {
   unit.className = 'nowrap';
   unit.textContent = coords ?? head;
   $('now-where').replaceChildren(...(coords ? [`${head} · `, unit] : [unit]));
-  $('now-station').textContent = s.name;
   $('now-meta').textContent = s.genre !== 'music' ? s.genre : '';
   $('inscription').textContent = [placeOf(s), time].filter(Boolean).join(' · ');
   $('keep').setAttribute('aria-pressed', String(state.kept.includes(s.id)));
@@ -258,6 +279,7 @@ function showNow() {
 }
 
 function setPaused(paused) {
+  if (paused) setNoteOpen(false);
   state.paused = paused;
   $('toggle').classList.toggle('paused', paused);
   $('toggle').setAttribute('aria-label', t(paused ? 'play' : 'pause'));
@@ -269,6 +291,7 @@ function setPaused(paused) {
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
 async function go(index, { along = false, back = false, resume = false, retrySelection = null, light = false, fromPlace = '' } = {}) {
+  setNoteOpen(false);
   if (index < 0 || index === undefined) {
     if (state.stations.length) {
       showNow();
@@ -286,7 +309,8 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   const travelling = along && state.current >= 0 && record.mode === 'playing';
   showNow();
   $('now').classList.add('arriving');
-  setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following') : t('turning'));
+  const origin = travelling ? placeOf(state.stations[state.current]) : '';
+  setStatus(resume ? t('resuming') : back ? t('returning') : travelling ? t('following', origin) : t('turning'));
   record.setLevel(0);
   let station = light ? state.lights[index] : state.stations[index];
   // Reserve each selection before connecting, including failed and superseded attempts.
@@ -341,6 +365,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   connection.onAirSeq = seq;
   const reveal = !resume || state.current !== index;
   state.current = index;
+  renderStationLabel(state.stations[index]);
   state.heard.add(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
   renderNow();
@@ -778,6 +803,7 @@ record.on('hover', (i, at) => {
 // A hand on the playing record lifts the needle; letting go lowers it on
 // whatever has come under it.
 record.on('grab', () => {
+  setNoteOpen(false);
   state.seq++;
   clearTimeout(state.driftTimer);
   player.lift();

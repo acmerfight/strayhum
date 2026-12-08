@@ -624,7 +624,7 @@ export class Record {
   }
 
   addListening(i, seconds) {
-    if (!this.points) return; // music heard before the directory arrived leaves no ember
+    if (!this.points || i == null || i < 0 || i >= this.listenSeconds.length) return;
     if (i !== this.listeningIndex) {
       if (this.listeningIndex >= 0) this.endListening(this.listeningIndex);
       this.listeningIndex = i;
@@ -641,7 +641,7 @@ export class Record {
   }
 
   endListening(i) {
-    if (i !== this.listeningIndex) return;
+    if (i == null || i < 0 || i !== this.listeningIndex) return;
     this.writeEmber(i, this.lightUniforms.uListenProgress.value, performance.now() / 1000);
     this.listeningIndex = -1;
     this.lightUniforms.uListenProgress.value = 0;

@@ -19,7 +19,8 @@ import { ListeningClock } from './listening.js';
 // Source is missing, the element is left to try).
 
 const IS_IOS =
-  /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  typeof navigator !== 'undefined' &&
+  (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 const IS_HLS = /\.m3u8(\?|$)/i;
 let hlsModule = null;

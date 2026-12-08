@@ -22,6 +22,7 @@ try {
     const path = station ? '/s/' + station.id : '/';
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200);
+    assert.equal(await page.locator('link[rel=manifest]').getAttribute('href'), '/manifest.webmanifest');
     assert.match(await page.locator('html').getAttribute('data-edge-region'), /^(global|cn)$/);
     assert.equal(response.headers()['cache-control'], 'private, no-cache');
     const meta = key => page.locator('meta[property="og:' + key + '"]').getAttribute('content');
@@ -60,6 +61,18 @@ try {
     images.add(href);
   }
   assert.equal(images.size, 4);
+  const manifestResponse = await page.request.get(origin + '/manifest.webmanifest');
+  assert.equal(manifestResponse.status(), 200);
+  const manifest = await manifestResponse.json();
+  assert.equal(manifest.display, 'standalone');
+  assert.equal(manifest.start_url, '/');
+  for (const size of [192, 512]) {
+    const icon = manifest.icons.find(icon => icon.sizes === size + 'x' + size);
+    const response = await page.request.get(new URL(icon.src, origin).href);
+    assert.equal(response.headers()['content-type'], 'image/png');
+    const bytes = await response.body();
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [size, size]);
+  }
   for (const prefix of ['/s/', '/og/']) {
     const suffix = prefix === '/og/' ? '.png' : '';
     assert.equal((await page.request.get(origin + prefix + '00000000-0000-0000-0000-000000000000' + suffix)).status(), 404);
@@ -105,6 +118,12 @@ try {
   await listener.locator('#now:not(.arriving) #now-station').getByText(meuh.name, { exact: true }).waitFor();
   assert.equal(listener.url(), origin + path);
   assert.equal(await listener.locator('#status').textContent(), '');
+  const label = listener.getByRole('button', { name: meuh.name, exact: true });
+  await label.tap();
+  assert.equal(await listener.locator('#now-note').innerText(), notes.get(meuh.id));
+  await listener.locator('#toggle').tap();
+  assert.equal(await listener.locator('#now-note').isHidden(), true);
+  assert.equal(await label.getAttribute('aria-expanded'), 'false');
   await listener.locator('#station-link').click();
   await listener.getByRole('button', { name: 'Copy station link' }).getByText('Copied').waitFor();
   assert.equal(await listener.evaluate(() => navigator.clipboard.readText()), origin + path);

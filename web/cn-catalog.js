@@ -110,8 +110,13 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
     }
     return directRank;
   }).join('');
+  const editorialIds = new Set(catalog.picks);
+  const notes = Object.fromEntries(JSON.parse(readFileSync(picksUrl, 'utf8')).picks
+    .filter(pick => editorialIds.has(pick.id) && pick.why?.trim())
+    .map(pick => [pick.id, pick.why]));
   return {
     ...catalog,
+    notes,
     cnPlayback,
     cnSources: Object.keys(cnSources).length ? cnSources : undefined,
     ...(Object.keys(cnBackups).length > 0 && {
@@ -130,6 +135,7 @@ export function openingCatalog(catalog = rankedCatalog(), openers = JSON.parse(r
     fields: catalog.fields,
     rows: kept.map(i => catalog.rows[i]),
     picks: (catalog.picks ?? []).filter(id => ids.has(id)),
+    notes: Object.fromEntries(Object.entries(catalog.notes ?? {}).filter(([id]) => ids.has(id))),
     ...(catalog.cnSources && { cnSources: Object.fromEntries(Object.entries(catalog.cnSources).filter(([id]) => ids.has(id))) }),
     ...(catalog.backups && { backups: Object.fromEntries(Object.entries(catalog.backups).map(([region, lines]) =>
       [region, Object.fromEntries(Object.entries(lines).filter(([id]) => ids.has(id)))])) }),

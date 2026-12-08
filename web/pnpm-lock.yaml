@@ -14,31 +14,31 @@ importers:
       '@fontsource/ibm-plex-mono':
         specifier: ^5.3.0
         version: 5.3.0
-      d3-geo:
-        specifier: ^3.1.2
-        version: 3.1.2
       hls.js:
         specifier: 1.7.4
         version: 1.7.4
       three:
         specifier: ^0.187.0
         version: 0.187.0
-      topojson-client:
-        specifier: ^3.1.0
-        version: 3.1.0
-      world-atlas:
-        specifier: ^2.0.2
-        version: 2.0.2
     devDependencies:
       '@napi-rs/canvas':
         specifier: 1.2.1
         version: 1.2.1
+      d3-geo:
+        specifier: ^3.1.2
+        version: 3.1.2
       playwright:
         specifier: 1.65.2
         version: 1.65.2
+      topojson-client:
+        specifier: ^3.1.0
+        version: 3.1.0
       vite:
         specifier: ^8.4.1
         version: 8.4.1(esbuild@0.28.2)
+      world-atlas:
+        specifier: ^2.0.2
+        version: 2.0.2
       wrangler:
         specifier: 4.171.0
         version: 4.171.0
