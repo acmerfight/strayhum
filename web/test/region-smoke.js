@@ -219,6 +219,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     await page.evaluate(() => window.releaseCatalog());
     await page.locator('#now-station').getByText(shared.name, { exact: true }).waitFor();
     assert.equal(attempts[0], shared.id);
+    assert.equal(await page.locator('#status').textContent(), '');
     url.hash = '';
     url.pathname = '/s/' + shared.id;
     assert.equal(page.url(), url.href);

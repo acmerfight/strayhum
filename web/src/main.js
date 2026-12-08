@@ -338,7 +338,8 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   renderKept();
   meter();
   $('now').classList.remove('arriving');
-  setStatus(retrySelection === dropSharedReplacement ? sharedFailure + ' Playing ' + station.name + ' instead.' : '');
+  const replacedShare = retrySelection === dropSharedReplacement && station.id !== sharedId;
+  setStatus(replacedShare ? sharedFailure + ' Playing ' + station.name + ' instead.' : '');
   player.fadeIn();
   const path = stationPath(station.id) + location.search;
   if (location.pathname + location.search + location.hash !== path) history.replaceState(history.state, '', path);

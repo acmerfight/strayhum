@@ -78,6 +78,7 @@ try {
   await listener.locator('#drop').click();
   await listener.locator('#now:not(.arriving) #now-station').getByText(meuh.name, { exact: true }).waitFor();
   assert.equal(listener.url(), origin + path);
+  assert.equal(await listener.locator('#status').textContent(), '');
   await listener.locator('#station-link').click();
   await listener.getByRole('button', { name: 'Copy station link' }).getByText('Copied').waitFor();
   assert.equal(await listener.evaluate(() => navigator.clipboard.readText()), origin + path);
