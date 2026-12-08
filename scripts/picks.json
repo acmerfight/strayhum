@@ -623,6 +623,13 @@
       "place": "Los Angeles",
       "role": "everyday",
       "why": "Artist-hosted retrospectives, including Huey Lewis on the music of the eighties."
+    },
+    {
+      "id": "dedd26db-3215-4de4-8941-64d473ebaa5e",
+      "station": "90.7 WFUV",
+      "place": "New York City",
+      "role": "independent",
+      "why": "The Bronx station brings independent artists into Studio A for original FUV Live sessions."
     }
   ],
   "openers": [
@@ -666,6 +673,7 @@
     "c31977d2-91a7-4695-a842-ad3967aaa51c",
     "cb9d0283-160c-40a6-8322-f59f90bc3975",
     "cf9c2d0b-76b6-5cab-89b2-d95708ea0e84",
-    "9f6494ac-7fed-5243-a8b1-fa621a05e9c0"
+    "9f6494ac-7fed-5243-a8b1-fa621a05e9c0",
+    "06faec0e-52eb-11e8-a4d1-52543be04c81"
   ]
 }
