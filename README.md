@@ -218,7 +218,8 @@ The Worker serves a precompressed Brotli copy of the directory when the client
 accepts it. The record uses a hashed, lossless 2048 × 1024 land mask served
 directly as a static asset. To regenerate it after updating the atlas or the
 projection, run `node tools/build-land-mask.js` from `web/` with Google
-Chrome and `cwebp` installed. The homepage and station HTML use
+Chrome, ImageMagick and `cwebp` installed. The command also regenerates the
+small inline land preview. The homepage and station HTML use
 `private, no-cache` so shared caches cannot reuse another visitor’s region.
 
 `web/test/region.test.js` compares every member of all three mainland lists

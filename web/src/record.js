@@ -4,6 +4,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import landUrl from './assets/land.webp';
+import previewLandUrl from './assets/land-preview.webp?inline';
 import { emberProgress } from './listening.js';
 import { placeOnDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
 import { TRAIL_SEGMENTS, densityWeights, lightBuffers } from './light-buffers.js';
@@ -326,14 +327,20 @@ export class Record {
       uLevel: { value: 0 },
       uTwinkle: { value: still ? 0 : 1 },
     };
-    new THREE.TextureLoader().load(landUrl, tex => {
-      // A texture's size is fixed once uploaded, so swap in a new one.
-      tex.generateMipmaps = false;
-      tex.minFilter = THREE.LinearFilter;
-      tex.wrapS = THREE.RepeatWrapping;
-      this.uniforms.uLand.value = tex;
-      landTex.dispose();
+    const loader = new THREE.TextureLoader();
+    const setLand = texture => {
+      texture.generateMipmaps = false;
+      texture.minFilter = THREE.LinearFilter;
+      texture.wrapS = THREE.RepeatWrapping;
+      const previous = this.uniforms.uLand.value;
+      this.uniforms.uLand.value = texture;
+      previous.dispose();
+    };
+    loader.load(previewLandUrl, texture => {
+      if (this.uniforms.uLand.value === landTex) setLand(texture);
+      else texture.dispose();
     });
+    loader.load(landUrl, setLand);
 
     this.discMesh = new THREE.Mesh(new THREE.CircleGeometry(1, 256), shaderMat(discFrag, this.uniforms));
     this.disc.add(this.discMesh);
