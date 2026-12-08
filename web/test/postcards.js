@@ -23,7 +23,7 @@ try {
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200);
     assert.match(await page.locator('html').getAttribute('data-edge-region'), /^(global|cn)$/);
-    assert.match(response.headers()['cache-control'], /private/);
+    assert.equal(response.headers()['cache-control'], 'private, no-cache');
     const meta = key => page.locator('meta[property="og:' + key + '"]').getAttribute('content');
     assert.equal(await meta('url'), site + path);
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path);
@@ -93,7 +93,12 @@ try {
     return route.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
   });
   const path = '/s/' + meuh.id;
+  const land = listener.waitForResponse(r => /^\/assets\/land-[\w-]+\.webp$/.test(new URL(r.url()).pathname));
   await listener.goto(origin + path);
+  const mask = await land;
+  assert.equal(mask.status(), 200);
+  assert.equal(mask.headers()['content-type'], 'image/webp');
+  assert.match(mask.headers()['cache-control'], /immutable/);
   await listener.locator('body.ready').waitFor();
   assert.deepEqual(attempts, []);
   await listener.locator('#drop').click();

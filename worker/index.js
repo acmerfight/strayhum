@@ -6,10 +6,6 @@ import { relayRadio } from './relay.js';
 // stations.json carries a private hint about this visitor's edge, so no shared
 // cache may keep it; the browser keeps it and revalidates by ETag.
 const CATALOG = '/stations.json';
-// The land outline is hashed with its build, so it is cached for good, as
-// every other file under /assets/ (web/public/_headers).
-const LAND = /^\/assets\/land-50m-[\w-]+\.json$/;
-const IMMUTABLE = 'public, max-age=31536000, immutable';
 const BROTLI = /(^|[\s,])br($|[\s,;])/;
 
 function conditional(request) {
@@ -61,7 +57,6 @@ export default {
         'X-Strayhum-Region': region,
       });
     }
-    if (LAND.test(url.pathname)) return precompressed(request, env, url, IMMUTABLE);
     return env.ASSETS.fetch(request);
   },
 };

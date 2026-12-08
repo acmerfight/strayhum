@@ -208,9 +208,12 @@ same order as `listeningCatalog`, so light i is station i. A light touched
 before the directory arrives turns the record at once and connects when the
 directory lands. The directory then takes over the drawn lights without
 rebuilding them; `web/test/lights-smoke.js` checks this path in both regions.
-The build also stores brotli copies, at the highest quality, of the directory
-and the land outline (`web/precompress.js`). The Worker serves them to clients
-that accept brotli; other clients get the plain file.
+The Worker serves a precompressed Brotli copy of the directory when the client
+accepts it. The record uses a hashed, lossless 2048 × 1024 land mask served
+directly as a static asset. To regenerate it after updating the atlas or the
+projection, run `node tools/build-land-mask.js` from `web/` with Google
+Chrome and `cwebp` installed. The homepage and station HTML use
+`private, no-cache` so shared caches cannot reuse another visitor’s region.
 
 `web/test/region.test.js` compares every member of all three mainland lists
 against the global source and the evidence file, including URL changes and
