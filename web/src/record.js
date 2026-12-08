@@ -56,7 +56,7 @@ const discFrag = /* glsl */ `
 #define TAU 6.283185307179586
 uniform sampler2D uLand;
 uniform vec3 uSun;
-uniform float uRot, uTime, uOpen, uIntro, uGrooves, uPlayR, uPlayOn, uLevel;
+uniform float uRot, uTime, uOpen, uIntro, uGrooves, uPlayR, uPlayOn, uLevel, uIgnite;
 varying vec2 vP;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
@@ -103,7 +103,7 @@ void main() {
   float dr = abs(r - uPlayR);
   vec3 amber = vec3(1.0, 0.70, 0.42);
   float hair = 1.0 - smoothstep(0.0, px * 1.4, dr);
-  col += amber * uPlayOn * (hair * (0.34 + 0.2 * uLevel) + exp(-dr / 0.018) * (0.045 + 0.05 * uLevel));
+  col += amber * uPlayOn * (hair * (0.34 + 0.2 * uLevel + 0.22 * uIgnite) + exp(-dr / 0.018) * (0.045 + 0.05 * uLevel + 0.04 * uIgnite));
 
   // Rim and centre spindle.
   // (present from the first frame, matching the HTML poster underneath)
@@ -285,6 +285,7 @@ export class Record {
     this.canvas = canvas;
     this.reducedMotion = reducedMotion;
     this.still = still;
+    this.ignite = 0;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     this.dpr = Math.min(window.devicePixelRatio, MAX_DPR);
     this.renderer.setPixelRatio(this.dpr);
@@ -324,6 +325,7 @@ export class Record {
       uGrooves: { value: 160 },
       uPlayR: { value: 0 },
       uPlayOn: { value: 0 },
+      uIgnite: { value: 0 },
       uLevel: { value: 0 },
       uTwinkle: { value: still ? 0 : 1 },
     };
@@ -468,6 +470,7 @@ export class Record {
   // Hold still: no idle spin, no twinkle, short transitions.
   setStill(on) {
     this.still = on;
+    if (on) this.ignite = 0;
     this.uniforms.uTwinkle.value = on ? 0 : 1;
     if (this.mode === 'idle') this.spin = this.idleSpin();
   }
@@ -674,6 +677,7 @@ export class Record {
   // before the directory. The first drop of a visit is a full turn; later
   // ones go straight there.
   drop(s, { along = false } = {}) {
+    this.ignite = 0;
     let delta = wrap(NEEDLE_ANGLE - s.a - this.rot);
     const travelling = along && this.mode === 'playing';
     const first = this.drops === 0 && !this.previewAligned;
@@ -720,6 +724,7 @@ export class Record {
 
   // Lift the needle back to its rest beyond the rim.
   lift({ quick = false } = {}) {
+    this.ignite = 0;
     if (this.anim) this.anim.resolve();
     this.canvas.style.opacity = '';
     this.mode = 'idle';
@@ -735,6 +740,10 @@ export class Record {
     this.anim.t = 1;
     this.anim.skip = true;
     this.update(0);
+  }
+
+  igniteOnAir() {
+    if (!this.reducedMotion && !this.still && !document.hidden) this.ignite = 1;
   }
 
   setLevel(v) {
@@ -944,6 +953,7 @@ export class Record {
   onVisibility() {
     if (document.hidden) {
       // Nothing to see: stop drawing, and let any turn land at once.
+      this.ignite = 0;
       this.renderer.setAnimationLoop(null);
       this.finishAnim();
     } else {
@@ -954,6 +964,8 @@ export class Record {
 
   update(dt) {
     const u = this.uniforms;
+    this.ignite = !this.reducedMotion && this.ignite > 0.005 ? this.ignite * Math.exp(-dt * 7.5) : 0;
+    u.uIgnite.value = this.ignite;
     u.uTime.value += dt;
     if (u.uOpen.value < 1) u.uOpen.value = Math.min(1, u.uOpen.value + dt / 3.2);
 
@@ -1055,13 +1067,13 @@ export class Record {
     const nl = this.needleLine.material.uniforms;
     nl.uLen.value = len;
     nl.uA.value = (0.32 + 0.43 * onRecord + 0.12 * u.uIntro.value) * u.uOpen.value;
-    const tipScale = 26 * px * (1 + u.uLevel.value * 0.5);
+    const tipScale = 26 * px * (1 + u.uLevel.value * 0.5) * (1 + this.ignite * 0.28);
     this.needleTip.scale.set(tipScale, tipScale, 1);
     this.needleTip.position.set(this.needleR, 0, 0.03);
     const tu = this.needleTip.material.uniforms;
     // At rest the tip is a small clear amber point (the needle you are asked to drop); playing, as before.
     tu.uA.value = (0.36 + 0.16 * u.uIntro.value + 0.44 * u.uPlayOn.value + u.uLevel.value * 0.35 * u.uPlayOn.value) * u.uOpen.value;
-    tu.uHot.value = this.post ? 1.4 * u.uPlayOn.value : 0;
+    tu.uHot.value = (this.post ? 1.4 * u.uPlayOn.value : 0) + this.ignite * 0.9;
     this.index.scale.set(0.035, 1.2 * px, 1);
     this.index.position.set(1.04, 0, 0.02);
     this.index.material.uniforms.uA.value = 0.5 * u.uOpen.value;
@@ -1100,7 +1112,7 @@ export class Record {
     this.timer.update(time);
     const dt = Math.min(0.05, this.timer.getDelta());
     const calm =
-      this.mode === 'playing' && !this.anim && this.hoverA < 0.01 && this.uniforms.uOpen.value >= 1;
+      this.mode === 'playing' && !this.anim && this.hoverA < 0.01 && this.uniforms.uOpen.value >= 1 && this.ignite === 0;
     this.perf.skip = calm && !this.perf.skip;
     this.update(dt);
     if (this.perf.skip) return;

@@ -63,7 +63,7 @@ const t = (key, ...args) => {
   return typeof v === 'function' ? v(...args) : v;
 };
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const incoming = new URLSearchParams(location.hash.slice(1));
 const sharedId = incoming.get('s') || location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
 let sharedStation = sharedId;
@@ -87,13 +87,16 @@ const state = {
   nightOnly: store.get('night', false),
   drift: store.get('drift', false),
   needleSound: store.get('needleSound', true),
-  still: store.get('still', reducedMotion),
+  still: store.get('still', motionPreference.matches),
   kept: store.get('kept', []),
   driftTimer: null,
+  westwardExplained: false,
+  statusTimer: null,
   seq: 0,
 };
 
-const record = new Record($('record'), { reducedMotion, still: state.still });
+const record = new Record($('record'), { reducedMotion: motionPreference.matches, still: state.still });
+motionPreference.addEventListener('change', event => { record.reducedMotion = event.matches; });
 const sharedLongitude = $('intro').dataset.longitude;
 if (sharedStation && sharedLongitude !== undefined) record.alignPreview(Number(sharedLongitude));
 
@@ -180,7 +183,17 @@ function playAnywhere() {
 }
 
 function setStatus(text) {
+  clearTimeout(state.statusTimer);
+  $('status').classList.remove('journey');
   $('status').textContent = text || '';
+}
+
+function manualWestward() {
+  const from = state.current;
+  go(chooseAlong(from >= 0 ? from : state.target), {
+    along: true,
+    fromPlace: from >= 0 ? placeOf(state.stations[from]) : '',
+  });
 }
 
 function renderNow() {
@@ -255,7 +268,7 @@ function setPaused(paused) {
 // the surface noise runs until the music arrives. The place is named only once
 // its music is actually playing. A station that gives nothing back is never
 // named: the needle lifts (or slides on) and the record moves on.
-async function go(index, { along = false, back = false, resume = false, retrySelection = null, light = false } = {}) {
+async function go(index, { along = false, back = false, resume = false, retrySelection = null, light = false, fromPlace = '' } = {}) {
   if (index < 0 || index === undefined) {
     if (state.stations.length) {
       showNow();
@@ -326,6 +339,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   state.failures = 0;
   state.retrySelection = null;
   connection.onAirSeq = seq;
+  const reveal = !resume || state.current !== index;
   state.current = index;
   state.heard.add(index);
   if (!back && state.history[state.history.length - 1] !== index) state.history.push(index);
@@ -334,8 +348,21 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   meter();
   $('now').classList.remove('arriving');
   const replacedShare = retrySelection === dropSharedReplacement && station.id !== sharedId;
-  setStatus(replacedShare ? sharedFailure + ' Playing ' + station.name + ' instead.' : '');
+  const toPlace = placeOf(station);
+  if (replacedShare) {
+    setStatus(sharedFailure + ' Playing ' + station.name + ' instead.');
+  } else if (fromPlace && fromPlace !== toPlace && !state.westwardExplained) {
+    state.westwardExplained = true;
+    setStatus(`West from ${fromPlace} to ${toPlace}.`);
+    $('status').classList.add('journey');
+    state.statusTimer = setTimeout(() => {
+      if (seq === state.seq) setStatus('');
+    }, 3500);
+  } else {
+    setStatus('');
+  }
   player.fadeIn();
+  if (reveal) record.igniteOnAir();
   const path = stationPath(station.id) + location.search;
   if (location.pathname + location.search + location.hash !== path) history.replaceState(history.state, '', path);
   document.title = placeOf(station) + ' — ' + station.name;
@@ -880,7 +907,7 @@ $('station-link').addEventListener('click', async () => {
     setStatus('Copy this station’s link from the address bar.');
   }
 });
-$('groove').addEventListener('click', () => go(chooseAlong(state.current >= 0 ? state.current : state.target), { along: true }));
+$('groove').addEventListener('click', manualWestward);
 $('anywhere').addEventListener('click', playAnywhere);
 $('toggle').addEventListener('click', togglePause);
 $('back').addEventListener('click', back);
@@ -976,7 +1003,7 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     openIndex({ search: true });
   } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'n') {
-    if (state.current >= 0) go(chooseAlong(state.current), { along: true });
+    if (state.current >= 0) manualWestward();
     else dropOpening();
   } else if (e.key === 'ArrowLeft') {
     back();

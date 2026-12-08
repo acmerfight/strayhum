@@ -113,6 +113,11 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
 ## Station postcards
 
+<p>
+  <a href="docs/shots/postcard-fip.png"><img src="docs/shots/postcard-fip.png" width="49%" alt="Fip, Paris. The needle rests on a northern, inner groove."></a>
+  <a href="docs/shots/postcard-la-2x4.png"><img src="docs/shots/postcard-la-2x4.png" width="49%" alt="La 2x4, Buenos Aires. The southern latitude lights an outer groove."></a>
+</p>
+
 After a station starts, the address bar carries its shareable path, `/s/<id>`.
 The Worker returns the station’s title, editorial note and Open Graph image in
 the initial HTML. Visitors press the needle to listen. Existing `#s=<id>` links

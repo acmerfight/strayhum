@@ -536,6 +536,16 @@ body.deck-snug .deck .vol input {
   margin: 12px 0 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) .status.journey {
+    animation: journey-fade 350ms ease-out 3150ms forwards;
+  }
+}
+
+@keyframes journey-fade {
+  to { opacity: 0; }
+}
+
 .controls {
   display: flex;
   align-items: center;

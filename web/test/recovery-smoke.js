@@ -102,6 +102,7 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
       // Drift should pass the closer ordinary station for the western pick. Default recovery
       // should be back on air at the available opener after the reconnect fails.
       await now.getByText(drift ? editorial : nextOpener, { exact: true }).waitFor();
+      assert.equal(await page.locator('#status').textContent(), '', 'automatic recovery has no manual journey hint');
       await page.waitForFunction(() => !window.stationAudio.paused && window.stationAudio.currentTime > 0);
     } else {
       await page.waitForFunction(() => !document.querySelector('#status').textContent &&

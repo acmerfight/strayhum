@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { verifyOnAir } from './on-air-smoke.js';
 import { verifyLandingRecovery, verifyRecovery } from './recovery-smoke.js';
 import { buildCatalog } from '../cn-catalog.js';
 
@@ -279,7 +280,10 @@ async function verifyRegion(browser, [region, openingPool, preferred]) {
       await page.close();
     }
   }
-  if (values.suite === 'stations') await verifyStationLink(browser, region, preferred);
+  if (values.suite === 'stations') {
+    await verifyStationLink(browser, region, preferred);
+    await verifyOnAir(browser, base, region);
+  }
   if (values.live || values.suite === 'stations') return;
   await verifyLandingRecovery(browser, base, region, tone);
   for (const scenario of ['same programme', 'ended with backup', 'failed backup', 'failed reconnect', 'repeated loss', 'drift']) {
