@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createServer as createHttpServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
+import { verifyGpuLifecycle } from './gpu-smoke.js';
 
 // Read the real trail shader's pixels on black, with other scene elements
 // excluded. Only this test advances listening time in large steps.
@@ -152,7 +153,9 @@ export async function verifyEmbers(browser, { mobile = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 800, height: 800 },
     ...(mobile && { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1', isMobile: true, hasTouch: true }) });
   try {
-    await page.goto(new URL('ember-harness.html', url).href);
+    const harness = new URL('ember-harness.html', url).href;
+    if (!mobile) await verifyGpuLifecycle(browser, harness);
+    await page.goto(harness);
     const r = await page.evaluate(readTrail);
     assert.ok(r.hasStar && r.noJump && r.staysWarm && r.uniformOnly, JSON.stringify(r));
     assert.ok(r.three.redPixels > 0 && r.five.redPixels > r.three.redPixels);

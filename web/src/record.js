@@ -283,6 +283,7 @@ function shaderMat(fragmentShader, uniforms = {}, extra = {}) {
 export class Record {
   constructor(canvas, { reducedMotion = false, still = false } = {}) {
     this.canvas = canvas;
+    this.contextLost = false;
     this.reducedMotion = reducedMotion;
     this.still = still;
     this.ignite = 0;
@@ -386,7 +387,22 @@ export class Record {
     this.makeLights();
     window.addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => this.onVisibility());
-    this.renderer.setAnimationLoop((t) => this.frame(t));
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      this.contextLost = true;
+      this.onVisibility();
+      this.dropPost();
+    });
+    // WebGLRenderer restores its own state first. Rebuild only the effect chain
+    // that was active, using the capabilities of the restored context.
+    canvas.addEventListener('webglcontextrestored', () => {
+      this.contextLost = false;
+      if (this.post) this.setupPost();
+      this.uniforms.uLand.value.needsUpdate = true;
+      this.resize();
+      this.onVisibility();
+    });
+    this.onVisibility();
   }
 
   on(name, fn) {
@@ -411,9 +427,10 @@ export class Record {
       uPlaying: { value: -1 },
       uListenProgress: { value: 0 },
       uEmberNow: { value: 0 },
-      uCore: { value: this.post ? 2.0 : 1 },
-      uHalo: { value: this.post ? 0.45 : 1 },
+      uCore: { value: 1 },
+      uHalo: { value: 1 },
     };
+    this.syncLightGain();
     const material = (vertexShader, fragmentShader) => new THREE.ShaderMaterial({
       uniforms: this.lightUniforms,
       vertexShader,
@@ -439,6 +456,7 @@ export class Record {
   setupPost() {
     const gl = this.renderer.getContext();
     this.post = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+    if (this.lightUniforms) this.syncLightGain();
     if (!this.post) return;
     const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: MOBILE ? 0 : 4 });
     this.composer = new EffectComposer(this.renderer, rt);
@@ -447,6 +465,23 @@ export class Record {
     this.composer.addPass(this.bloom);
     this.finish = new ShaderPass(finishShader);
     this.composer.addPass(this.finish);
+  }
+
+  syncLightGain() {
+    this.lightUniforms.uCore.value = this.post ? 2 : 1;
+    this.lightUniforms.uHalo.value = this.post ? 0.45 : 1;
+  }
+
+  dropPost() {
+    if (!this.composer) return;
+    // Three r187 leaves the high-pass material out of UnrealBloomPass.dispose().
+    this.bloom.materialHighPassFilter.dispose();
+    this.bloom.dispose();
+    this.finish.dispose();
+    this.composer.dispose();
+    this.bloom = null;
+    this.finish = null;
+    this.composer = null;
   }
 
   setSunSource(fn) {
@@ -712,8 +747,8 @@ export class Record {
         : { t: 0, duration, rot0: this.rot, delta, dir, motor, r0: this.needleR, r1: s.r, travelling, resolve };
     });
     this.turn = done;
-    // A hidden tab draws nothing, so land at once.
-    if (document.hidden) this.finishAnim();
+    // Playback can land even when the canvas cannot draw.
+    if (document.hidden || this.contextLost) this.finishAnim();
     return done;
   }
 
@@ -732,7 +767,7 @@ export class Record {
     if (this.lightUniforms) this.lightUniforms.uPlaying.value = -1;
     const short = this.reducedMotion || this.still;
     this.anim = { t: 0, duration: short ? 0 : quick ? 0.6 : 1.4, rot0: this.rot, delta: 0, r0: this.needleR, r1: NEEDLE_OUT, parking: true, resolve: () => {} };
-    if (document.hidden) this.finishAnim();
+    if (document.hidden || this.contextLost) this.finishAnim();
   }
 
   finishAnim() {
@@ -743,7 +778,7 @@ export class Record {
   }
 
   igniteOnAir() {
-    if (!this.reducedMotion && !this.still && !document.hidden) this.ignite = 1;
+    if (!this.reducedMotion && !this.still && !document.hidden && !this.contextLost) this.ignite = 1;
   }
 
   setLevel(v) {
@@ -751,6 +786,7 @@ export class Record {
   }
 
   resize() {
+    if (this.contextLost) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
     this.renderer.setPixelRatio(this.dpr);
@@ -951,7 +987,7 @@ export class Record {
   }
 
   onVisibility() {
-    if (document.hidden) {
+    if (document.hidden || this.contextLost) {
       // Nothing to see: stop drawing, and let any turn land at once.
       this.ignite = 0;
       this.renderer.setAnimationLoop(null);
@@ -1101,9 +1137,9 @@ export class Record {
         this.dpr = Math.max(1, this.dpr - 0.25);
         this.resize();
       } else if (this.composer) {
-        this.composer = null;
-        this.lightUniforms.uCore.value = 1;
-        this.lightUniforms.uHalo.value = 1;
+        this.dropPost();
+        this.post = false;
+        this.syncLightGain();
       }
     }
   }
