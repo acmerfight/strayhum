@@ -5,7 +5,9 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import landUrl from './assets/land.webp';
 import { emberProgress } from './listening.js';
-import { toDisc, placeOnDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
+import { placeOnDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
+import { TRAIL_SEGMENTS, densityWeights, lightBuffers } from './light-buffers.js';
+import LightWorker from './light-worker.js?worker&inline';
 
 // The Earth seen from above the North Pole, drawn in light: a record whose
 // grooves are the trails of live music stations turning with the planet.
@@ -19,9 +21,9 @@ const IDLE_SPIN = 0.045; // rad/s while nothing plays
 const NEEDLE_ANGLE = -0.62; // screen angle where the needle meets the record
 const NEEDLE_OUT = 1.1; // where the needle rests, just beyond the rim
 const NEEDLE_FAR = 2.4; // the thread runs in from beyond the screen
-const TRAIL_SEGMENTS = 14;
-const NATIVE_SEGMENTS = 7;
 const CENTER_R = 0.075;
+// Components per vertex of each light attribute (light-buffers.js); the rest have one.
+const ITEM_SIZE = { position: 3, aLatLon: 2, aFade: 2, aEmber: 2 };
 const MOBILE = matchMedia('(pointer: coarse)').matches;
 const MAX_DPR = MOBILE ? 1.5 : 2;
 // ?hq pins full quality (for review on slow software renderers).
@@ -273,29 +275,6 @@ function wrap(a) {
   return ((a % TAU) + TAU) % TAU;
 }
 
-// Each light's share of brightness: 1 when alone, falling a little faster
-// than the square root of how many others sit within a few pixels, so a city
-// of stations reads as brighter than a town without burning into one blob.
-function densityWeights(stations, cell = 0.012) {
-  const grid = new Map();
-  const key = (gx, gy) => gx * 100003 + gy;
-  const pos = stations.map((s) => {
-    const [x, y] = toDisc(s.lat, s.lon);
-    const gx = Math.floor(x / cell);
-    const gy = Math.floor(y / cell);
-    grid.set(key(gx, gy), (grid.get(key(gx, gy)) || 0) + 1);
-    return [gx, gy];
-  });
-  return Float32Array.from(pos, ([gx, gy]) => {
-    let n = 0;
-    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) n += grid.get(key(gx + dx, gy + dy)) || 0;
-    // Slightly steeper than a square root, so the densest cores (Central
-    // Europe) stay amber grains instead of a cream-white knot, while still
-    // reading brighter than a town.
-    return Math.pow(1 + (n - 1) / 4, -0.6);
-  });
-}
-
 function shaderMat(fragmentShader, uniforms = {}, extra = {}) {
   return new THREE.ShaderMaterial({ uniforms, vertexShader: passVert, fragmentShader, transparent: true, depthWrite: false, ...extra });
 }
@@ -394,6 +373,7 @@ export class Record {
     this.perf = { ema: 16, slow: 0, skip: false };
     this.bindPointer();
     this.resize();
+    this.startLightWorker();
     this.makeLights();
     window.addEventListener('resize', () => this.resize());
     document.addEventListener('visibilitychange', () => this.onVisibility());
@@ -520,77 +500,52 @@ export class Record {
     this.needle.add(this.index);
   }
 
+  // The lights' buffers are worked out off the main thread. Until they come
+  // back the record keeps showing, and numbering, the stations it showed
+  // before. Resolves true once these stations are on the record, false if
+  // newer ones were asked for first.
   setStations(stations) {
-    this.stations = stations;
-    const n = stations.length;
-    this.listenSeconds = new Float64Array(n);
-    this.listeningIndex = -1;
-    const pos = new Float32Array(n * 3);
-    const latlon = new Float32Array(n * 2);
-    const seed = new Float32Array(n);
-    const index = new Float32Array(n);
-    const mask = new Float32Array(n).fill(1);
-    const visited = new Float32Array(n);
+    this.pendingLights?.resolve(false);
+    return new Promise((resolve) => {
+      this.pendingLights = { build: ++this.lightBuild, stations, cell: this.densityCell(), resolve };
+      this.workOutLights(this.pendingLights);
+    });
+  }
 
-    this.weightCell = this.densityCell();
-    const weight = densityWeights(stations, this.weightCell);
-    const tWeight = new Float32Array(n * TRAIL_SEGMENTS * 2);
-    const tPos = new Float32Array(n * TRAIL_SEGMENTS * 2 * 3);
-    const tLatLon = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
-    const tSeed = new Float32Array(n * TRAIL_SEGMENTS * 2);
-    const tFade = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
-    const tMask = new Float32Array(n * TRAIL_SEGMENTS * 2).fill(1);
-    const tEmber = new Float32Array(n * TRAIL_SEGMENTS * 2 * 2);
+  workOutLights({ build, stations, cell }) {
+    const lat = Float64Array.from(stations, (s) => s.lat);
+    const lon = Float64Array.from(stations, (s) => s.lon);
+    if (this.lightWorker) this.lightWorker.postMessage({ build, lat, lon, cell }, [lat.buffer, lon.buffer]);
+    else queueMicrotask(() => this.showLights(build, lightBuffers(lat, lon, cell)));
+  }
 
-    // One pass of direct writes. Neighbouring segments share their end points,
-    // so each point along a trail is worked out once and written to both.
-    const trailX = new Float64Array(TRAIL_SEGMENTS + 1);
-    const trailY = new Float64Array(TRAIL_SEGMENTS + 1);
-    const trailF = new Float64Array(TRAIL_SEGMENTS + 1);
-    const perStation = TRAIL_SEGMENTS * 2;
-    for (let i = 0; i < n; i++) {
-      const s = stations[i];
-      const { x, y } = placeOnDisc(s);
-      const sd = Math.random();
-      const lat = (s.lat * Math.PI) / 180;
-      const lon = (s.lon * Math.PI) / 180;
-      pos[i * 3] = x;
-      pos[i * 3 + 1] = y;
-      pos[i * 3 + 2] = 0.01;
-      latlon[i * 2] = lat;
-      latlon[i * 2 + 1] = lon;
-      seed[i] = sd;
-      index[i] = i;
-      // Trail behind the light, along its own groove (the record turns counter-clockwise).
-      // Give the native star its own fixed endpoint. The ember continues
-      // along the same geometry, so landing never moves or stretches the star.
-      const nativeRatio = (0.05 + 0.2 * Math.pow(Math.random(), 2)) / 0.5;
-      const len = 0.5 / Math.max(0.35, s.r);
-      for (let p = 0; p <= TRAIL_SEGMENTS; p++) {
-        const f = p < NATIVE_SEGMENTS ? nativeRatio * (p / NATIVE_SEGMENTS)
-          : nativeRatio + (1 - nativeRatio) * (p - NATIVE_SEGMENTS) / (TRAIL_SEGMENTS - NATIVE_SEGMENTS);
-        const ang = s.a - len * f;
-        trailF[p] = f;
-        trailX[p] = s.r * Math.cos(ang);
-        trailY[p] = s.r * Math.sin(ang);
-      }
-      const first = i * perStation;
-      tSeed.fill(sd, first, first + perStation);
-      tWeight.fill(weight[i], first, first + perStation);
-      for (let k = 0; k < TRAIL_SEGMENTS; k++) {
-        for (let e = 0; e < 2; e++) {
-          const p = k + e;
-          const v = first + k * 2 + e;
-          tPos[v * 3] = trailX[p];
-          tPos[v * 3 + 1] = trailY[p];
-          tPos[v * 3 + 2] = 0.005;
-          tLatLon[v * 2] = lat;
-          tLatLon[v * 2 + 1] = lon;
-          tFade[v * 2] = trailF[p];
-          tFade[v * 2 + 1] = k < NATIVE_SEGMENTS ? p / NATIVE_SEGMENTS : -1;
-        }
-      }
+  // A browser that cannot run the worker works the lights out here instead.
+  startLightWorker() {
+    this.lightBuild = 0;
+    try {
+      this.lightWorker = new LightWorker();
+    } catch {
+      return;
     }
+    this.lightWorker.onmessage = ({ data }) => this.showLights(data.build, data.buffers);
+    this.lightWorker.onerror = (event) => {
+      event.preventDefault();
+      this.lightWorker.terminate();
+      this.lightWorker = null;
+      if (this.pendingLights) this.workOutLights(this.pendingLights);
+    };
+  }
+
+  showLights(build, { points, trails }) {
+    const pending = this.pendingLights;
+    if (pending?.build !== build) return;
+    this.pendingLights = null;
+    const { stations } = pending;
+    for (const s of stations) placeOnDisc(s);
+    this.stations = stations;
+    this.listenSeconds = new Float64Array(stations.length);
+    this.listeningIndex = -1;
+    this.weightCell = pending.cell;
 
     const u = this.lightUniforms;
     u.uSize.value = this.pointSize();
@@ -605,27 +560,20 @@ export class Record {
       old.geometry.dispose();
     }
 
-    const tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.BufferAttribute(tPos, 3));
-    tg.setAttribute('aLatLon', new THREE.BufferAttribute(tLatLon, 2));
-    tg.setAttribute('aSeed', new THREE.BufferAttribute(tSeed, 1));
-    tg.setAttribute('aFade', new THREE.BufferAttribute(tFade, 2));
-    tg.setAttribute('aMask', new THREE.BufferAttribute(tMask, 1));
-    tg.setAttribute('aWeight', new THREE.BufferAttribute(tWeight, 1));
-    tg.setAttribute('aEmber', new THREE.BufferAttribute(tEmber, 2).setUsage(THREE.DynamicDrawUsage));
+    const geometry = (arrays) => {
+      const g = new THREE.BufferGeometry();
+      for (const [name, array] of Object.entries(arrays)) g.setAttribute(name, new THREE.BufferAttribute(array, ITEM_SIZE[name] ?? 1));
+      return g;
+    };
+    const tg = geometry(trails);
+    tg.getAttribute('aEmber').setUsage(THREE.DynamicDrawUsage);
     this.trails = new THREE.LineSegments(tg, this.trailMaterial);
     this.disc.add(this.trails);
-
-    const pg = new THREE.BufferGeometry();
-    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    pg.setAttribute('aLatLon', new THREE.BufferAttribute(latlon, 2));
-    pg.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-    pg.setAttribute('aIndex', new THREE.BufferAttribute(index, 1));
-    pg.setAttribute('aMask', new THREE.BufferAttribute(mask, 1));
-    pg.setAttribute('aVisited', new THREE.BufferAttribute(visited, 1));
-    pg.setAttribute('aWeight', new THREE.BufferAttribute(weight, 1));
-    this.points = new THREE.Points(pg, this.pointMaterial);
+    this.points = new THREE.Points(geometry(points), this.pointMaterial);
     this.disc.add(this.points);
+    // The window may have changed size while the lights were worked out.
+    this.reweigh();
+    pending.resolve(true);
   }
 
   // The directory takes over lights already drawn from the same places, one

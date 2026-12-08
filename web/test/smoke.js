@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { verifyEmbers } from './ember-smoke.js';
-import { verifyLights } from './lights-smoke.js';
+import { verifyLateLights, verifyLights } from './lights-smoke.js';
 
 const target = process.argv[2];
 const server = target ? null : await preview({
@@ -43,6 +43,7 @@ try {
   if (!target) {
     await verifyEmbers(browser);
     await verifyLights(browser, url);
+    await verifyLateLights(browser, url);
   }
 } finally {
   await browser?.close();

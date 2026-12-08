@@ -146,11 +146,12 @@ export function lightsCatalog(catalog = rankedCatalog()) {
 }
 
 export function mainlandCatalog() {
-  let serving = false;
+  let serving = false, base = '/';
   return {
     name: 'mainland-catalog',
     configResolved(config) {
       serving = config.command === 'serve';
+      base = config.base;
     },
     resolveId(id) {
       return id === OPENING || id === LIGHTS ? `\0${id}` : null;
@@ -165,6 +166,23 @@ export function mainlandCatalog() {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: 'stations.json', source: buildCatalog() });
+    },
+    // The page asks for the lights only once its script has run. Announcing
+    // them in the HTML lets the browser fetch them alongside the script, at a
+    // priority below the styles, script and fonts the first paint needs. The
+    // attributes match that same-origin fetch(), so the response is reused.
+    transformIndexHtml: {
+      order: 'post',
+      handler(_html, { bundle }) {
+        if (!bundle) return;
+        const lights = Object.values(bundle).find(file => file.type === 'asset' && file.names?.includes('lights.json'));
+        if (!lights) throw new Error('The build emitted no lights file');
+        return [{
+          tag: 'link',
+          attrs: { rel: 'preload', href: base + lights.fileName, as: 'fetch', crossorigin: true, fetchpriority: 'low' },
+          injectTo: 'head',
+        }];
+      },
     },
     configureServer(server) {
       server.middlewares.use('/stations.json', (_request, response) => {

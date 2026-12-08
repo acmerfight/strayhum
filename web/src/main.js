@@ -996,6 +996,11 @@ let landDirectory;
 // Resolves once the directory is set up: true when it took over the drawn lights.
 const directoryLanded = new Promise((resolve) => (landDirectory = resolve));
 
+// Lights start only until the directory takes the record over; lightsDrawn
+// settles once lights already being worked out are on the record.
+let lightsOpen = true;
+let lightsDrawn = null;
+
 // The lights alone land long before the directory. They are drawn once the
 // record is still (a turn under way is never stalled), numbered as the
 // directory will number its stations.
@@ -1004,7 +1009,7 @@ async function drawLights(arriving, where) {
   if (!data) return;
   await record.settled();
   await new Promise((resolve) => setTimeout(resolve));
-  if (state.loaded) return;
+  if (!lightsOpen) return;
   let lights;
   try {
     lights = listeningLights(data, where);
@@ -1012,9 +1017,12 @@ async function drawLights(arriving, where) {
     return;
   }
   if (!lights.length) return;
-  record.setStations(lights);
-  state.lights = lights;
-  applyNightMask();
+  // The record numbers its points by these lights only once they are drawn.
+  lightsDrawn = record.setStations(lights).then((drawn) => {
+    if (!drawn) return;
+    state.lights = lights;
+    applyNightMask();
+  });
 }
 
 async function boot() {
@@ -1056,14 +1064,20 @@ async function boot() {
     }
   }
   const directory = listeningCatalog(catalog, openers, where);
+  // From here the directory takes the record over: no new lights start, and
+  // lights already being worked out are finished and taken over.
+  lightsOpen = false;
+  await lightsDrawn;
+  // The page numbers stations by the directory from the moment the record
+  // does: until its lights are drawn, a touched light is still a light.
+  const adopted = !!state.lights && sameLights(state.lights, directory.stations);
+  if (adopted) record.adoptStations(directory.stations);
+  else await record.setStations(directory.stations);
   Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
   if (!state.stations.length) {
     $('drop').disabled = true;
     $('intro').querySelector('.sub').textContent = 'No stations are available for this network right now.';
   }
-  const adopted = !!state.lights && sameLights(state.lights, state.stations);
-  if (adopted) record.adoptStations(state.stations);
-  else record.setStations(state.stations);
   state.lights = null;
   applyNightMask();
   landDirectory(adopted);

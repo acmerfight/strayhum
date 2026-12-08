@@ -10,7 +10,7 @@ async function readTrail() {
   const { Record } = await import('/src/record.js');
   const record = new Record(document.querySelector('canvas'), { reducedMotion: true, still: true });
   record.renderer.setAnimationLoop(null);
-  record.setStations([{ lat: 0, lon: 0 }, { lat: 50, lon: 120 }]);
+  await record.setStations([{ lat: 0, lon: 0 }, { lat: 50, lon: 120 }]);
   const renderer = record.renderer;
   const scene = record.scene.clone(false);
   scene.add(record.trails);
