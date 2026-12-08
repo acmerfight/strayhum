@@ -588,6 +588,41 @@
       "place": "Los Angeles",
       "role": "standard",
       "why": "A global new-music station with artist-led shows and premieres, anchored here at its Los Angeles studio."
+    },
+    {
+      "id": "9f6494ac-7fed-5243-a8b1-fa621a05e9c0",
+      "station": "Apple Music Country",
+      "place": "Nashville",
+      "role": "place",
+      "why": "Nashville songwriting, new artists and the overlooked country histories heard on Color Me Country."
+    },
+    {
+      "id": "eb1f34ea-2c49-51f1-9624-92098a3beb38",
+      "station": "Apple Música Uno",
+      "place": "Los Angeles",
+      "role": "standard",
+      "why": "La Oficial and ¡Dale Play! bring new música mexicana, reggaetón and Latin pop together."
+    },
+    {
+      "id": "c15c87f3-c3c0-51e9-97f0-1de663534d14",
+      "station": "Apple Music Club",
+      "place": "New York City",
+      "role": "standard",
+      "why": "Continuous DJ mixes with Tim Sweeney, NAINA and guests from club scenes around the world."
+    },
+    {
+      "id": "25c1f8a0-682b-5da1-896c-e7b3fc68f351",
+      "station": "Apple Music Chill",
+      "place": "Los Angeles",
+      "role": "quiet",
+      "why": "Downtempo and ambient selections include AMBER, curated by Brian Eno."
+    },
+    {
+      "id": "2ee3545d-7fbe-5283-9c38-ead7599ae72b",
+      "station": "Apple Music Hits",
+      "place": "Los Angeles",
+      "role": "everyday",
+      "why": "Artist-hosted retrospectives, including Huey Lewis on the music of the eighties."
     }
   ],
   "openers": [
@@ -630,6 +665,7 @@
     "3487079b-91b1-4fb8-b315-c4150e705b7a",
     "c31977d2-91a7-4695-a842-ad3967aaa51c",
     "cb9d0283-160c-40a6-8322-f59f90bc3975",
-    "cf9c2d0b-76b6-5cab-89b2-d95708ea0e84"
+    "cf9c2d0b-76b6-5cab-89b2-d95708ea0e84",
+    "9f6494ac-7fed-5243-a8b1-fa621a05e9c0"
   ]
 }

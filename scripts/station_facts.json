@@ -3513,5 +3513,90 @@
       "codec": "AAC"
     },
     "hls": true
+  },
+  "9f6494ac-7fed-5243-a8b1-fa621a05e9c0": {
+    "station": "Apple Music Country",
+    "name": "Apple Music Country",
+    "genre": "country",
+    "source": "https://music.apple.com/us/station/apple-music-country/ra.1498157166 (city marker represents an Apple Music Radio studio)",
+    "geonames_id": 4644585,
+    "url": "https://strayhum.com/live/apple-music-country.m3u8",
+    "countrycode": "US",
+    "tags": [
+      "country"
+    ],
+    "direct_check": {
+      "at": "2026-12-08T07:56:54.662Z",
+      "codec": "AAC"
+    },
+    "hls": true
+  },
+  "eb1f34ea-2c49-51f1-9624-92098a3beb38": {
+    "station": "Apple Música Uno",
+    "name": "Apple Música Uno",
+    "genre": "latin",
+    "source": "https://music.apple.com/us/station/apple-musica-uno/ra.1740613864 (city marker represents an Apple Music Radio studio)",
+    "geonames_id": 5368361,
+    "url": "https://strayhum.com/live/apple-musica-uno.m3u8",
+    "countrycode": "US",
+    "tags": [
+      "latin"
+    ],
+    "direct_check": {
+      "at": "2026-12-08T07:56:54.665Z",
+      "codec": "AAC"
+    },
+    "hls": true
+  },
+  "c15c87f3-c3c0-51e9-97f0-1de663534d14": {
+    "station": "Apple Music Club",
+    "name": "Apple Music Club",
+    "genre": "electronic",
+    "source": "https://music.apple.com/us/station/apple-music-club/ra.1740613859 (city marker represents an Apple Music Radio studio)",
+    "geonames_id": 5128581,
+    "url": "https://strayhum.com/live/apple-music-club.m3u8",
+    "countrycode": "US",
+    "tags": [
+      "electronic"
+    ],
+    "direct_check": {
+      "at": "2026-12-08T07:56:54.666Z",
+      "codec": "AAC"
+    },
+    "hls": true
+  },
+  "25c1f8a0-682b-5da1-896c-e7b3fc68f351": {
+    "station": "Apple Music Chill",
+    "name": "Apple Music Chill",
+    "genre": "ambient",
+    "source": "https://music.apple.com/us/station/apple-music-chill/ra.1740614260 (city marker represents an Apple Music Radio studio)",
+    "geonames_id": 5368361,
+    "url": "https://strayhum.com/live/apple-music-chill.m3u8",
+    "countrycode": "US",
+    "tags": [
+      "ambient"
+    ],
+    "direct_check": {
+      "at": "2026-12-08T07:56:54.666Z",
+      "codec": "AAC"
+    },
+    "hls": true
+  },
+  "2ee3545d-7fbe-5283-9c38-ead7599ae72b": {
+    "station": "Apple Music Hits",
+    "name": "Apple Music Hits",
+    "genre": "pop",
+    "source": "https://music.apple.com/us/station/apple-music-hits/ra.1498155548 (city marker represents an Apple Music Radio studio)",
+    "geonames_id": 5368361,
+    "url": "https://strayhum.com/live/apple-music-hits.m3u8",
+    "countrycode": "US",
+    "tags": [
+      "pop"
+    ],
+    "direct_check": {
+      "at": "2026-12-08T07:56:54.666Z",
+      "codec": "AAC"
+    },
+    "hls": true
   }
 }

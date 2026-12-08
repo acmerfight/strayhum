@@ -1,4 +1,4 @@
-import { appleMusicOne } from './apple-radio.js';
+import { appleRadio } from './apple-radio.js';
 import { share } from './share.js';
 import { regionalPage } from './region-page.js';
 import { relayRadio } from './relay.js';
@@ -50,7 +50,7 @@ export default {
       return regionalPage(home, region, request.method);
     }
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/og/')) return share(request, env, ctx, url, region);
-    if (url.pathname === '/live/apple-music-1.m3u8') return appleMusicOne(request);
+    if (url.pathname.startsWith('/live/apple-')) return appleRadio(request);
     if (url.pathname === '/live/fip.aac' || url.pathname.startsWith('/live/radio/')) return relayRadio(request);
     if (url.pathname === CATALOG) {
       return precompressed(request, env, url, 'private, no-cache', {
