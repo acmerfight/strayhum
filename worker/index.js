@@ -1,4 +1,5 @@
 import { share } from './share.js';
+import { regionalPage } from './region-page.js';
 import { relayRadio } from './relay.js';
 
 // stations.json carries a private hint about this visitor's edge, so no shared
@@ -44,11 +45,18 @@ async function precompressed(request, env, url, cacheControl, extraHeaders = {})
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/og/')) return share(request, env, ctx, url);
+    const region = env.CN_AUTOMATIC === 'on' && request.cf?.country === 'CN' ? 'cn' : 'global';
+    if (url.pathname === '/' && ['GET', 'HEAD'].includes(request.method)) {
+      // Fetch the common asset without the visitor's range or conditional headers.
+      const home = await env.ASSETS.fetch(url.origin + '/');
+      if (!home.ok) return home;
+      return regionalPage(home, region, request.method);
+    }
+    if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/og/')) return share(request, env, ctx, url, region);
     if (url.pathname === '/live/fip.aac' || url.pathname.startsWith('/live/radio/')) return relayRadio(request);
     if (url.pathname === CATALOG) {
       return precompressed(request, env, url, 'private, no-cache', {
-        'X-Strayhum-Region': env.CN_AUTOMATIC === 'on' && request.cf?.country === 'CN' ? 'cn' : 'global',
+        'X-Strayhum-Region': region,
       });
     }
     if (LAND.test(url.pathname)) return precompressed(request, env, url, IMMUTABLE);

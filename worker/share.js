@@ -1,3 +1,4 @@
+import { regionalPage } from './region-page.js';
 import { printCard } from './postcard.js';
 
 const SITE = 'https://strayhum.com';
@@ -26,7 +27,7 @@ async function stationFor(env, id) {
   return sheets.get(prefix)[id];
 }
 
-function stationPage(home, station, id) {
+function stationPage(home, station, id, region, method) {
   const { place, name, note, version } = station;
   const title = place + ' — ' + name;
   const url = SITE + '/s/' + id, image = SITE + '/og/' + id + '.png?v=' + version;
@@ -48,11 +49,7 @@ function stationPage(home, station, id) {
     content('#share-note', note);
     rewriter.on('#share-note', { element(el) { el.removeAttribute('hidden'); } });
   }
-  // These validators belong to the unmodified home document.
-  const response = new Response(home.body, home);
-  for (const key of ['ETag', 'Last-Modified', 'Content-Length']) response.headers.delete(key);
-  response.headers.set('Cache-Control', 'no-cache');
-  return rewriter.transform(response);
+  return regionalPage(home, region, method, rewriter);
 }
 
 async function stationImage(env, ctx, request, url, station, id) {
@@ -85,7 +82,7 @@ async function stationImage(env, ctx, request, url, station, id) {
   return response;
 }
 
-export async function share(request, env, ctx, url) {
+export async function share(request, env, ctx, url, region) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
   const page = PAGE.exec(url.pathname);
   const id = (page || IMAGE.exec(url.pathname))?.[1];
@@ -94,7 +91,5 @@ export async function share(request, env, ctx, url) {
   if (!page) return stationImage(env, ctx, request, url, station, id);
   const home = await env.ASSETS.fetch(SITE + '/');
   if (!home.ok) return home;
-  const html = stationPage(home, station, id);
-  if (request.method === 'HEAD') return new Response(null, { headers: html.headers });
-  return html;
+  return stationPage(home, station, id, region, request.method);
 }

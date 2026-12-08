@@ -23,6 +23,15 @@ class HomepageTest(unittest.TestCase):
         module = self.tag.replace(b" defer ", b' type="module" ').replace(b'"r":1', b'"r":1,"spa":2')
         self.assertTrue(self.matches(module + b"\n"))
 
+    def test_region_hint(self):
+        template = self.page.replace(b"<html>", b'<html data-edge-region="">')
+        for region in (b"cn", b"global"):
+            live = template.replace(b'=""', b'="' + region + b'"')
+            self.assertTrue(matches_release(template, live, ""))
+            self.assertTrue(matches_release(template, live.replace(b"</body>", self.tag + b"</body>"), self.token))
+        self.assertFalse(matches_release(template, template, ""))
+        self.assertFalse(matches_release(template, template.replace(b'=""', b'="unknown"'), ""))
+
     def test_reject_other_differences(self):
         for changed in [self.tag * 2, self.tag + b"<p></p>", self.tag.replace(b"></script>", b">text</script>"),
                         self.tag.replace(b" defer ", b' title="extra" '), self.tag.replace(b" defer ", b" defer defer "),

@@ -22,6 +22,8 @@ try {
     const path = station ? '/s/' + station.id : '/';
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200);
+    assert.match(await page.locator('html').getAttribute('data-edge-region'), /^(global|cn)$/);
+    assert.match(response.headers()['cache-control'], /private/);
     const meta = key => page.locator('meta[property="og:' + key + '"]').getAttribute('content');
     assert.equal(await meta('url'), site + path);
     assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path);
@@ -60,6 +62,22 @@ try {
     assert.equal((await page.request.get(origin + prefix + '00000000-0000-0000-0000-000000000000' + suffix)).status(), 404);
   }
   await crawler.close();
+
+  // The homepage can play an embedded opener even if the directory never sends headers.
+  const early = await browser.newPage({ reducedMotion: 'reduce' });
+  try {
+    const opener = stations.find(s => s.name === 'EthiOldies');
+    const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+    await early.addInitScript(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids)),
+      openers.filter(id => id !== opener.id));
+    await early.route('**/stations.json', () => {});
+    await early.route(opener.url, route => route.fulfill({ contentType: 'audio/wav',
+      headers: { 'Access-Control-Allow-Origin': '*' }, body: readFileSync(new URL('./fixtures/tone.wav', import.meta.url)) }));
+    await early.goto(origin, { waitUntil: 'domcontentloaded' });
+    await early.locator('#drop').click();
+    await early.waitForURL('**/s/' + opener.id, { waitUntil: 'commit' });
+    assert.equal(await early.locator('body.ready').count(), 0);
+  } finally { await early.close(); }
 
   const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });

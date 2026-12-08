@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createServer } from 'node:http';
 import { buildCatalog } from '../cn-catalog.js';
 import { listeningCatalog } from '../src/region.js';
 
@@ -41,19 +40,15 @@ export async function verifyLights(browser, base) {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(watchRecord);
-      // As on a slow network: the headers (and the region) arrive at once, the directory itself later.
-      let release;
-      const held = new Promise(resolve => (release = resolve));
-      const directory = createServer(async (_request, response) => {
-        response.writeHead(200, { 'Content-Type': 'application/json', 'X-Strayhum-Region': region });
-        response.flushHeaders();
-        await held;
-        response.end(body);
+      // Serve the region hint from HTML and hold even the catalog headers.
+      await page.route(base, async route => {
+        const home = await route.fetch();
+        const html = (await home.text()).replace('data-edge-region=""', `data-edge-region="${region}"`);
+        await route.fulfill({ response: home, body: html });
       });
-      await new Promise(resolve => directory.listen(0, '127.0.0.1', resolve));
-      page.once('close', () => directory.close());
-      await page.route('**/stations.json', route =>
-        route.continue({ url: `http://127.0.0.1:${directory.address().port}/stations.json` }));
+      let hold;
+      const pendingCatalog = new Promise(resolve => { hold = resolve; });
+      await page.route('**/stations.json', route => { hold(route); });
       const requested = [];
       await page.route(u => u.protocol === 'https:' && !u.href.includes('/lights-'), route => {
         requested.push(route.request().url());
@@ -77,7 +72,8 @@ export async function verifyLights(browser, base) {
       await page.waitForTimeout(300);
       assert.deepEqual(requested, [], 'the stream waits for the directory');
 
-      release();
+      const route = await pendingCatalog;
+      await route.fulfill({ contentType: 'application/json', body, headers: { 'X-Strayhum-Region': region } });
       const station = stations[light];
       assert.ok(station, 'the touched light is a listed station');
       await page.waitForFunction(id => location.pathname === '/s/' + encodeURIComponent(id), station.id, { timeout: 30000 });

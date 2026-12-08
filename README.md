@@ -127,8 +127,9 @@ The homepage has a static 1200 × 630 print. Both paths use local assets.
 
 新增电台、调整精选或首播、配置大陆音源及验收步骤，统一见[电台收录、推荐与大陆播放策略](docs/station-policy.md)。
 
-The catalog response carries a private `X-Strayhum-Region` header based on the
-website request's Cloudflare country code. A mainland exit gets the regional
+Cloudflare includes the listening region in the homepage and station share HTML, so
+the opening stations and lights can start before the catalog responds. Static previews
+and older pages fall back to the catalog's `X-Strayhum-Region` header. A mainland exit gets the regional
 selection. Use `/?region=cn` or `/?region=global` to override it, including
 when a proxy routes the website and the streams differently.
 
