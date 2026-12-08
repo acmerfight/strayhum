@@ -158,8 +158,15 @@ export const editorialSources = [
 
 export const relaySources = [fip, ...editorialSources];
 
+// Both KBS endpoints return fresh, signed URLs for the same radio channel.
+export const kbsCool = {
+  id: '2672e98d-b642-456e-8d77-e331ab4e007c',
+  direct: 'https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25',
+  url: 'https://pwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25',
+};
+
 // Broadcaster-hosted alternatives connect directly from the listener.
-export const regionalSources = [...relaySources,
+export const regionalSources = [...relaySources, kbsCool,
   { // Shanghai Dynamic 101 · Qingting channel 274
     id: "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
     direct: "https://lhttp-hw.qtfm.cn/live/274/64k.mp3",

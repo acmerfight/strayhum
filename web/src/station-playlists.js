@@ -1,12 +1,18 @@
+import { kbsCool } from '../../worker/relay-sources.js';
+
 // Keep renewable playlist addresses out of the station directory.
-export const kbsCoolApi = 'https://cfpwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25';
+export const kbsCoolApi = kbsCool.direct;
 export const sbsPowerApi = 'https://apis.sbs.co.kr/play-api/1.0/livestream/powerpc/powerfm?protocol=hls&ssl=Y';
 
+export function needsStationPlaylist(endpoint) {
+  return endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
+}
+
 export async function stationPlaylist(endpoint, fetchPlaylist = fetch) {
-  if (endpoint !== kbsCoolApi && endpoint !== sbsPowerApi) throw new Error('Unknown station playlist');
+  if (!needsStationPlaylist(endpoint)) throw new Error('Unknown station playlist');
   const response = await fetchPlaylist(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
   if (!response.ok) throw new Error('Station playlist unavailable');
-  const kbs = endpoint === kbsCoolApi;
+  const kbs = endpoint !== sbsPowerApi;
   const address = kbs
     ? (await response.json()).channel_item?.find(item => item.media_type === 'radio' && item.channel_code === '25')?.service_url
     : (await response.text()).trim();

@@ -21,6 +21,8 @@ test('select Cool FM radio audio when the KBS response also offers studio video'
   const radio = { media_type: 'radio', channel_code: '25', service_url: url };
   const video = { media_type: 'bora', channel_code: '25', service_url: 'https://example.com/video' };
   const response = items => async () => Response.json({ channel_item: items });
-  assert.equal(await stationPlaylist(kbsCoolApi, response([video, radio])), url);
-  await assert.rejects(stationPlaylist(kbsCoolApi, response([video])));
+  for (const endpoint of [kbsCoolApi, 'https://pwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25']) {
+    assert.equal(await stationPlaylist(endpoint, response([video, radio])), url);
+    await assert.rejects(stationPlaylist(endpoint, response([video])));
+  }
 });

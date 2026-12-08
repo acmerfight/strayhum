@@ -1,4 +1,3 @@
-import { kbsRadio } from './kbs-radio.js';
 import { appleRadio } from './apple-radio.js';
 import { share } from './share.js';
 import { regionalPage } from './region-page.js';
@@ -52,7 +51,6 @@ export default {
     }
     if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/og/')) return share(request, env, ctx, url, region);
     if (url.pathname.startsWith('/live/apple-')) return appleRadio(request);
-    if (url.pathname.startsWith('/live/radio/kbs-cool-fm/')) return kbsRadio(request);
     if (url.pathname === '/live/fip.aac' || url.pathname.startsWith('/live/radio/')) return relayRadio(request);
     if (url.pathname === CATALOG) {
       return precompressed(request, env, url, 'private, no-cache', {
