@@ -1,4 +1,4 @@
-import { kbsCoolApi, sbsPowerApi, stationPlaylist } from './station-playlists.js';
+import { needsStationPlaylist, stationPlaylist } from './station-playlists.js';
 import { ListeningClock } from './listening.js';
 
 // Live stream playback with a synthesized needle drop.
@@ -211,8 +211,7 @@ export class Player {
     this.token = token;
     let c = null;
     let slow = false;
-    const needsPlaylist = station.url === kbsCoolApi || station.url === sbsPowerApi;
-    const url = needsPlaylist ? await stationPlaylist(station.url) : station.url;
+    const url = needsStationPlaylist(station.url) ? await stationPlaylist(station.url) : station.url;
     if (this.token !== token) return null;
     const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
     if (this.token !== token) return null;
