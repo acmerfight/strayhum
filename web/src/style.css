@@ -370,6 +370,25 @@ body.deck-snug .deck .vol input {
   text-wrap: pretty;
 }
 
+.shared-intro .hero {
+  font-style: italic;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.shared-intro .sub { overflow-wrap: anywhere; }
+.shared-intro:has(.share-note:not([hidden])) .sub { margin-bottom: 5px; }
+.share-note {
+  max-width: 29em;
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+.station-link { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .station-row .station { flex: 1; }
+  .station-row .station-link { display: inline-block; flex: none; }
+}
 .act.drop {
   display: inline-flex;
   align-items: center;

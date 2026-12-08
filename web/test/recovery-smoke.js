@@ -171,7 +171,7 @@ export async function verifyLandingRecovery(browser, base, region, tone) {
     await page.waitForFunction(url => window.stationAudio.currentSrc === url && window.stationAudio.currentTime > 0, backup);
     assert.equal(await page.evaluate(() => window.labelAtLoss), 'Alpha');
     await now.getByText('Bravo', { exact: true }).waitFor({ timeout: 10000 });
-    assert.equal(new URL(page.url()).hash, '#s=Bravo');
+    assert.equal(new URL(page.url()).pathname, '/s/Bravo');
     assert.deepEqual(requests, [host + 'Alpha', host + 'Bravo', backup]);
     const history = () => page.evaluate(() => JSON.parse(sessionStorage.getItem('strayhum.anywhereHistory')));
     assert.deepEqual(await history(), ids);
@@ -199,7 +199,7 @@ export async function verifyLandingRecovery(browser, base, region, tone) {
       releaseBackup();
     }
     await now.getByText('Alpha', { exact: true }).waitFor();
-    assert.equal(new URL(page.url()).hash, '#s=Alpha');
+    assert.equal(new URL(page.url()).pathname, '/s/Alpha');
     assert.equal(await page.evaluate(() => window.stationAudio.currentSrc), host + 'Alpha');
     assert.deepEqual(await history(), [...ids, 'Bravo', 'Alpha']);
   } finally {

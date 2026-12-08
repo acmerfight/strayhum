@@ -1,0 +1,86 @@
+// Exercise the Worker routes as a crawler (without page JavaScript) and as a recipient.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { chromium } from 'playwright';
+import { buildCatalog } from '../cn-catalog.js';
+import { regionName } from '../src/find.js';
+
+const origin = new URL(process.argv[2]).origin;
+const site = 'https://strayhum.com';
+const catalog = JSON.parse(buildCatalog());
+const stations = catalog.rows.map(row => Object.fromEntries(catalog.fields.map((field, i) => [field, row[i]])));
+const notes = new Map(JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url))).picks.map(s => [s.id, s.why]));
+const meuh = stations.find(s => s.name === 'Radio Meuh') ?? stations.find(s => notes.has(s.id));
+const ordinary = stations.find(s => s.name.includes('"') && !notes.has(s.id));
+const southern = stations.find(s => s.lat < -30 && notes.has(s.id));
+const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
+try {
+  const crawler = await browser.newContext({ javaScriptEnabled: false, userAgent: 'Twitterbot/1.0' });
+  const page = await crawler.newPage();
+  const images = new Set();
+  for (const station of [null, meuh, southern, ordinary]) {
+    const path = station ? '/s/' + station.id : '/';
+    const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
+    assert.equal(response.status(), 200);
+    const meta = key => page.locator('meta[property="og:' + key + '"]').getAttribute('content');
+    assert.equal(await meta('url'), site + path);
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path);
+    assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+    const image = new URL(await meta('image'));
+    assert.equal(image.origin, site);
+    if (station) {
+      const place = station.city || regionName(station.cc), title = place + ' — ' + station.name;
+      assert.equal(await meta('title'), title);
+      assert.equal(await page.title(), title);
+      assert.equal(await meta('description'), notes.get(station.id) ?? 'Live music radio, on one record of light.');
+      assert.equal(await page.locator('#intro .hero').textContent(), place);
+      assert.equal(await page.locator('#intro .sub').textContent(), station.name);
+      assert.equal(await page.locator('#share-note').isVisible(), notes.has(station.id));
+      assert.equal(image.pathname, '/og/' + station.id + '.png');
+    }
+    const target = origin + image.pathname + image.search;
+    const png = await page.request.get(target);
+    assert.equal(png.status(), 200);
+    assert.equal(png.headers()['content-type'], 'image/png');
+    const bytes = await png.body();
+    assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], [1200, 630]);
+    // Decode the complete image; a valid header alone says nothing about damaged pixels.
+    const href = 'data:image/png;base64,' + bytes.toString('base64');
+    await page.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); }, href);
+    if (station) {
+      assert.match(png.headers()['cache-control'], /immutable/);
+      const check = await page.request.get(target, { headers: { 'If-None-Match': png.headers().etag } });
+      assert.equal(check.status(), 304);
+    }
+    images.add(href);
+  }
+  assert.equal(images.size, 4);
+  for (const prefix of ['/s/', '/og/']) {
+    const suffix = prefix === '/og/' ? '.png' : '';
+    assert.equal((await page.request.get(origin + prefix + '00000000-0000-0000-0000-000000000000' + suffix)).status(), 404);
+  }
+  await crawler.close();
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+    reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+  const listener = await phone.newPage();
+  const tone = readFileSync(new URL('./fixtures/tone.wav', import.meta.url));
+  const urls = new Set([meuh.url, catalog.cnSources?.[meuh.id]]);
+  const attempts = [];
+  await listener.route(url => urls.has(url.href), route => {
+    attempts.push(route.request().url());
+    return route.fulfill({ contentType: 'audio/wav', headers: { 'Access-Control-Allow-Origin': '*' }, body: tone });
+  });
+  const path = '/s/' + meuh.id;
+  await listener.goto(origin + path);
+  await listener.locator('body.ready').waitFor();
+  assert.deepEqual(attempts, []);
+  await listener.locator('#drop').click();
+  await listener.locator('#now:not(.arriving) #now-station').getByText(meuh.name, { exact: true }).waitFor();
+  assert.equal(listener.url(), origin + path);
+  await listener.locator('#station-link').click();
+  await listener.getByRole('button', { name: 'Copy station link' }).getByText('Copied').waitFor();
+  assert.equal(await listener.evaluate(() => navigator.clipboard.readText()), origin + path);
+  await listener.locator('#station-link').getByText('Link', { exact: true }).waitFor();
+  console.log('Crawler metadata, four decoded prints, cache validation, unknown IDs and mobile station sharing passed.');
+} finally { await browser.close(); }

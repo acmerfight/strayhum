@@ -80,7 +80,7 @@ export async function verifyLights(browser, base) {
       release();
       const station = stations[light];
       assert.ok(station, 'the touched light is a listed station');
-      await page.waitForFunction(id => location.hash === '#s=' + encodeURIComponent(id), station.id, { timeout: 30000 });
+      await page.waitForFunction(id => location.pathname === '/s/' + encodeURIComponent(id), station.id, { timeout: 30000 });
       assert.equal(requested.length, 1);
       assert.equal(requested[0], station.url);
       await page.locator('body.ready').waitFor();

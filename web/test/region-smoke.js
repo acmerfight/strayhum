@@ -219,12 +219,13 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     await page.evaluate(() => window.releaseCatalog());
     await page.locator('#now-station').getByText(shared.name, { exact: true }).waitFor();
     assert.equal(attempts[0], shared.id);
+    url.hash = '';
+    url.pathname = '/s/' + shared.id;
     assert.equal(page.url(), url.href);
     await page.locator('#index-toggle').click();
     await page.locator('#find-input').fill(saved.name);
     await page.locator('#find-list button').filter({ hasText: saved.name }).first().click();
-    await page.waitForFunction(hash => location.hash !== hash, url.hash);
-    assert.equal(new URL(page.url()).hash, '#s=' + saved.id);
+    await page.waitForFunction(id => location.pathname === '/s/' + id, saved.id);
     assert.equal(await page.evaluate(() => history.length), historyLength);
     await page.locator('#back').click();
     await page.waitForURL(url.href);
@@ -239,7 +240,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     assert.equal(page.url(), 'about:blank');
 
     // The same link can fail at the stream in global mode, or be absent in CN.
-    url.hash = 's=' + hidden.id;
+    url.pathname = '/s/' + hidden.id;
     await page.route(hidden.url, route => route.abort('failed'));
     const regionalOpeners = openers.filter(id => region === 'global' || verifiedIds.has(id));
     // Keep all openers inside the rolling window through the original station's attempt.
@@ -251,9 +252,11 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     await page.locator('#drop').click();
     await page.locator('#status').getByText('No music reached us from there. Moving on.').waitFor();
     assert.equal(page.url(), url.href);
-    await page.waitForFunction(hash => location.hash !== hash, url.hash);
+    await page.waitForFunction(path => location.pathname !== path, url.pathname);
     const replacement = attempts.at(-1);
-    assert.equal(new URL(page.url()).hash, '#s=' + replacement);
+    assert.equal(new URL(page.url()).pathname, '/s/' + replacement);
+    const notice = await page.locator('#status').textContent();
+    assert.ok(notice.includes(hidden.name) && notice.includes('instead.'));
     assert.ok(preferredEditorial.includes(replacement) && !regionalOpeners.includes(replacement));
   } finally {
     await page.close();

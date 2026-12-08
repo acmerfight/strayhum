@@ -9,7 +9,7 @@ const VENDOR = /node_modules[\\/](\.pnpm[\\/][^\\/]+[\\/]node_modules[\\/])?(thr
 export default defineConfig({
   // The Worker serves these brotli copies (worker/index.js).
   plugins: [mainlandCatalog(), precompress(/^(stations\.json|assets\/land-50m-[\w-]+\.json)$/)],
-  base: './',
+  base: '/',
   build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'vendor', test: VENDOR }] } } } },
   server: { host: '127.0.0.1', port: 5199, strictPort: true },
   preview: { host: '127.0.0.1', port: 5198, strictPort: true, allowedHosts: ['.trycloudflare.com'] },

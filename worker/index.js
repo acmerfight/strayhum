@@ -1,3 +1,4 @@
+import { share } from './share.js';
 import { relayRadio } from './relay.js';
 
 // stations.json carries a private hint about this visitor's edge, so no shared
@@ -41,8 +42,9 @@ async function precompressed(request, env, url, cacheControl, extraHeaders = {})
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname.startsWith('/s/') || url.pathname.startsWith('/og/')) return share(request, env, ctx, url);
     if (url.pathname === '/live/fip.aac' || url.pathname.startsWith('/live/radio/')) return relayRadio(request);
     if (url.pathname === CATALOG) {
       return precompressed(request, env, url, 'private, no-cache', {

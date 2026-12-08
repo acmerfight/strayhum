@@ -111,6 +111,18 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 - Streams that cannot be analysed give the needle a steady light, never a
   pretend pulse.
 
+## Station postcards
+
+After a station starts, the address bar carries its shareable path, `/s/<id>`.
+The Worker returns the station’s title, editorial note and Open Graph image in
+the initial HTML. Visitors press the needle to listen. Existing `#s=<id>` links
+still play, and a regional replacement is named when it actually starts.
+
+The build typesets the catalog into 256 sheets and engraves an unlit polar map.
+At `/og/<id>.png` the Worker rotates that map by longitude and inks the station’s
+latitude, needle and caption. Content-versioned PNGs are cached for a year.
+The homepage has a static 1200 × 630 print. Both paths use local assets.
+
 ## Mainland listening
 
 新增电台、调整精选或首播、配置大陆音源及验收步骤，统一见[电台收录、推荐与大陆播放策略](docs/station-policy.md)。

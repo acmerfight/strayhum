@@ -64,7 +64,11 @@ const t = (key, ...args) => {
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const incoming = new URLSearchParams(location.hash.slice(1));
-let sharedStation = incoming.get('s');
+const sharedId = incoming.get('s') || location.pathname.match(/^\/s\/([\w-]+)$/)?.[1];
+let sharedStation = sharedId;
+let sharedName = $('intro').classList.contains('shared-intro') ? $('intro').querySelector('.sub').textContent : '';
+let sharedFailure = '';
+const stationPath = id => '/s/' + encodeURIComponent(id);
 const state = {
   ...listeningCatalog({ fields: [], rows: [] }, []),
   loaded: false, // the whole directory has arrived (before it, only the openers)
@@ -334,10 +338,12 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   renderKept();
   meter();
   $('now').classList.remove('arriving');
-  setStatus('');
+  setStatus(retrySelection === dropSharedReplacement ? sharedFailure + ' Playing ' + station.name + ' instead.' : '');
   player.fadeIn();
-  const fragment = '#s=' + encodeURIComponent(station.id);
-  if (location.hash !== fragment) history.replaceState(history.state, '', fragment);
+  const path = stationPath(station.id) + location.search;
+  if (location.pathname + location.search + location.hash !== path) history.replaceState(history.state, '', path);
+  document.title = placeOf(station) + ' — ' + station.name;
+  $('station-link').textContent = 'Link';
   wake(); // the place has just been named: let it be seen before the page goes quiet
   updateMediaSession();
   scheduleDrift();
@@ -362,7 +368,8 @@ function dropOpening() {
   if (sharedStation) {
     const index = state.byId.get(sharedStation);
     if (index !== undefined) {
-      go(index, { retrySelection: dropOpening });
+      sharedFailure = (sharedName || state.stations[index].name) + ' couldn’t start here.';
+      go(index, { retrySelection: dropSharedReplacement });
     } else if (!state.loaded) {
       state.queued = 'opening';
       player.unlock();
@@ -370,18 +377,27 @@ function dropOpening() {
       sharedStation = null;
       player.unlock();
       showNow();
-      state.retrySelection = dropOpening;
+      sharedFailure = (sharedName || 'The shared station') + ' isn’t available here.';
+      state.retrySelection = dropSharedReplacement;
       miss(-1, ++state.seq, false);
     }
     return;
   }
+  dropFromPriority(dropOpening);
+}
+
+function dropSharedReplacement() {
+  dropFromPriority(dropSharedReplacement);
+}
+
+function dropFromPriority(retrySelection) {
   const index = chooseByPriority();
   if (index < 0 && !state.loaded) {
-    state.queued = 'opening';
+    state.queued = retrySelection === dropSharedReplacement ? 'shared-replacement' : 'opening';
     player.unlock();
     return;
   }
-  go(index, { retrySelection: dropOpening });
+  go(index, { retrySelection });
 }
 
 function recoverPlayback() {
@@ -566,7 +582,7 @@ function keptHint(text) {
 }
 
 function keptLink() {
-  return `${location.origin}${location.pathname}#kept=${visibleKeptIds().join(',')}`;
+  return `${location.origin}/#kept=${visibleKeptIds().join(',')}`;
 }
 
 // ---------- the index: one drawer for finding, keeping and preferences ----------
@@ -854,6 +870,20 @@ function meter() {
 }
 
 $('drop').addEventListener('click', dropOpening);
+let linkTimer;
+$('station-link').addEventListener('click', async () => {
+  const station = state.stations[state.current];
+  if (!station) return;
+  try {
+    await navigator.clipboard.writeText(location.origin + stationPath(station.id));
+    if (state.stations[state.current]?.id !== station.id) return;
+    $('station-link').textContent = 'Copied';
+    clearTimeout(linkTimer);
+    linkTimer = setTimeout(() => { $('station-link').textContent = 'Link'; }, 2000);
+  } catch {
+    setStatus('Copy this station’s link from the address bar.');
+  }
+});
 $('groove').addEventListener('click', () => go(chooseAlong(state.current >= 0 ? state.current : state.target), { along: true }));
 $('anywhere').addEventListener('click', playAnywhere);
 $('toggle').addEventListener('click', togglePause);
@@ -1015,6 +1045,17 @@ async function boot() {
     try { catalog = JSON.parse(new TextDecoder().decode(body)); }
     catch { /* Keep the regional openers if the directory was interrupted. */ }
   }
+  if (sharedStation && !$('intro').classList.contains('shared-intro')) {
+    // Legacy fragment links and the static preview only learn the name here.
+    const field = name => catalog.fields.indexOf(name);
+    const row = catalog.rows.find(row => row[field('id')] === sharedStation);
+    if (row) {
+      sharedName = row[field('name')];
+      $('intro').classList.add('shared-intro');
+      $('intro').querySelector('.hero').textContent = row[field('city')] || regionName(row[field('cc')]);
+      $('intro').querySelector('.sub').textContent = sharedName;
+    }
+  }
   const directory = listeningCatalog(catalog, openers, where);
   Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
   if (!state.stations.length) {
@@ -1046,6 +1087,7 @@ async function boot() {
   document.body.classList.add('ready');
   if (state.queued === 'opening') dropOpening();
   else if (state.queued === 'anywhere') playAnywhere();
+  else if (state.queued === 'shared-replacement') dropSharedReplacement();
   else if (state.queued === 'recovery') recoverPlayback();
 }
 
