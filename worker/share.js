@@ -45,10 +45,7 @@ function stationPage(home, station, id, region, method) {
   ]) attribute(selector, 'content', value);
   content('#intro .hero', place); content('#intro .sub', name);
   attribute('#intro', 'class', 'intro shared-intro');
-  if (note) {
-    content('#share-note', note);
-    rewriter.on('#share-note', { element(el) { el.removeAttribute('hidden'); } });
-  }
+  attribute('#intro', 'data-longitude', String(station.lon));
   return regionalPage(home, region, method, rewriter);
 }
 
@@ -67,8 +64,8 @@ async function stationImage(env, ctx, request, url, station, id) {
   const cached = await cache.match(key);
   if (cached) return new Response(cached.body, { headers });
   const [paper, land, sheet] = await Promise.all([
-    stock || asset(env, 'stock.bin').then(r => r.bytes()),
-    geography || asset(env, 'geography.bin').then(r => r.bytes()),
+    stock || asset(env, 'stock.rgb').then(r => r.bytes()),
+    geography || asset(env, 'disc.rgb').then(r => r.bytes()),
     asset(env, id.slice(0, 2) + '.bin', { Range: `bytes=${station.offset}-${station.offset + station.size - 1}` }),
   ]);
   stock = paper; geography = land;

@@ -466,7 +466,15 @@ export class Record {
     setInterval(() => this.uniforms.uSun.value.fromArray(fn()), 30000);
   }
 
+  alignPreview(longitude) {
+    if (!Number.isFinite(longitude)) return;
+    this.rot = NEEDLE_ANGLE - longitude * Math.PI / 180;
+    this.spin = 0;
+    this.previewAligned = true;
+  }
+
   idleSpin() {
+    if (this.previewAligned) return 0;
     if (this.still) return 0;
     return this.reducedMotion ? IDLE_SPIN * 0.3 : IDLE_SPIN;
   }
@@ -714,7 +722,8 @@ export class Record {
   drop(s, { along = false } = {}) {
     let delta = wrap(NEEDLE_ANGLE - s.a - this.rot);
     const travelling = along && this.mode === 'playing';
-    const first = this.drops === 0;
+    const first = this.drops === 0 && !this.previewAligned;
+    this.previewAligned = false;
     if (first && delta < 1.4) delta += TAU; // the first one is a real turn, never a snap
     // A station just past the needle (let go by hand, or carried there by the
     // Earth) is nudged back into place, not reached by going all the way round.
@@ -929,6 +938,7 @@ export class Record {
         this.emit('release', this.underNeedle());
         return;
       }
+      if (drag.moved >= 0.02) this.previewAligned = false;
       const wasClick = drag.moved < 0.02 && drag.slip < 0.03;
       if (!wasClick && this.mode === 'idle') this.spin = Math.max(-1.5, Math.min(1.5, drag.v));
       const start = drag.start;

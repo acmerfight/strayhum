@@ -1,3 +1,4 @@
+import { whereOf } from './where.js';
 import '@fontsource/cormorant-garamond/300.css';
 import '@fontsource/cormorant-garamond/300-italic.css';
 import '@fontsource/cormorant-garamond/400.css';
@@ -8,7 +9,7 @@ import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
 import { Record } from './record.js';
 import { Player } from './player.js';
-import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
+import { sunVector, isNight, placeOnDisc } from './geo.js';
 import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
 import { fold, regionName, placeAliases, brandName, findHits, groupByBrand } from './find.js';
 import { listeningCatalog, listeningLights, sameLights, carryOver } from './region.js';
@@ -93,6 +94,9 @@ const state = {
 };
 
 const record = new Record($('record'), { reducedMotion, still: state.still });
+const sharedLongitude = $('intro').dataset.longitude;
+if (sharedStation && sharedLongitude !== undefined) record.alignPreview(Number(sharedLongitude));
+
 const player = new Player();
 record.setSunSource(() => sunVector());
 player.setNeedleSound(state.needleSound);
@@ -125,15 +129,6 @@ function lightAt(s) {
     if (!Number.isNaN(h)) return h < 12 ? 'dawn' : 'dusk';
   }
   return isNight(s.lat, s.lon, sun) ? 'night' : 'daylight';
-}
-
-// Coordinates only when the directory gave the station's own; a station placed
-// from its stated city or region is shown at that level and no finer.
-function whereOf(s) {
-  const country = regionName(s.cc);
-  if (s.prec === 'r') return `${country} · across the region`;
-  if (s.prec === 'c') return country;
-  return `${s.city ? country + ' · ' : ''}${formatCoord(s.lat, s.lon)}`;
 }
 
 function placeOf(s) {
