@@ -10,7 +10,7 @@ import { Record } from './record.js';
 import { Player } from './player.js';
 import { sunVector, isNight, formatCoord, placeOnDisc } from './geo.js';
 import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
-import { fold, brandName, findHits, groupByBrand } from './find.js';
+import { fold, regionName, placeAliases, brandName, findHits, groupByBrand } from './find.js';
 import { listeningCatalog, listeningLights, sameLights, carryOver } from './region.js';
 import { openers } from '../../scripts/picks.json';
 import opening from 'virtual:opening';
@@ -92,14 +92,6 @@ const record = new Record($('record'), { reducedMotion, still: state.still });
 const player = new Player();
 record.setSunSource(() => sunVector());
 player.setNeedleSound(state.needleSound);
-
-function regionName(cc) {
-  try {
-    return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc;
-  } catch {
-    return cc;
-  }
-}
 
 function localHour(tz) {
   try {
@@ -606,6 +598,7 @@ function closeIndex() {
 
 // Find: the keyboard's way onto the record, and a way to go somewhere on purpose.
 // Matching and order live in find.js.
+let searchAliases;
 function renderFind() {
   const q = fold($('find-input').value.trim());
   const list = $('find-list');
@@ -622,7 +615,8 @@ function renderFind() {
     s.find ||= { place: placeOf(s), folded: { place: fold(placeOf(s)), country: fold(regionName(s.cc)), name: fold(s.name) } };
     return s.find;
   };
-  const hits = findHits(state.stations.length, q, labels, state.selection.picks);
+  searchAliases ??= placeAliases(state.stations);
+  const hits = findHits(state.stations.length, q, labels, state.selection.picks, searchAliases);
   const shown = groupByBrand(hits, (i) => state.stations[i].name).slice(0, 40);
   list.replaceChildren(
     ...shown.map((members) =>

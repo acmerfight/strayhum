@@ -110,8 +110,16 @@ async function verify(page, region, openingPool, preferred) {
   const expectedCount = region === 'cn' ? stations.length - unavailable.length : stations.length;
   assert.equal(await page.locator('#find-hint').textContent(), expectedCount.toLocaleString('en') + ' stations');
   const find = page.getByRole('searchbox');
-  await find.fill('Paris');
-  await page.locator('#find-list button').filter({ hasText: /Paris/i }).first().waitFor();
+  const results = page.locator('#find-list button');
+  for (const [english, chinese] of [['Paris', '巴黎'], ['Tokyo', '东京'], ['Japan', '日本'], ['Lyon', '里昂']]) {
+    await find.fill(english);
+    const expected = await results.allTextContents();
+    assert.ok(expected.length, english);
+    const hint = await page.locator('#find-hint').textContent();
+    await find.fill(chinese);
+    assert.deepEqual(await results.allTextContents(), expected, chinese);
+    assert.equal(await page.locator('#find-hint').textContent(), hint, chinese);
+  }
   await find.fill(hidden.name);
   assert.equal(await page.locator('#find-list button').count(), region === 'cn' ? 0 : 1);
   await find.fill('');

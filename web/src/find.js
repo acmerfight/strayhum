@@ -1,12 +1,52 @@
 // Find: how a typed query matches stations and in what order they are listed.
 // Pure, like choose.js, and checked by `pnpm test`.
 
+import places from './place-aliases.js';
+
 // Lower case without accents: "São Paulo" -> "sao paulo".
 export const fold = (s) =>
   s
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
+
+// Country labels and their translations use the same browser locale data.
+// Keep English labels on screen regardless of the language used to search.
+const englishNames = typeof Intl.DisplayNames === 'function' && new Intl.DisplayNames('en', { type: 'region' });
+export function regionName(code) {
+  return englishNames && /^[A-Z]{2}$/.test(code) ? englishNames.of(code) : code;
+}
+
+// Expand whole place queries in either language. A longer station name still
+// uses literal matching, even when it contains one of these aliases.
+export function placeAliases(stations) {
+  const groups = new Map();
+  function add(name, aliases) {
+    const key = fold(name);
+    const terms = groups.get(key) ?? new Set([key]);
+    for (const alias of aliases) terms.add(fold(alias));
+    groups.set(key, terms);
+  }
+  for (const [name, aliases] of Object.entries(places)) add(name, aliases);
+  if (englishNames) {
+    const territoryNames = { HK: 'Hong Kong', MO: 'Macao' };
+    const formats = ['zh-Hans', 'zh-Hant', 'zh-HK'].flatMap(locale =>
+      ['long', 'short'].map(style => new Intl.DisplayNames(locale, { type: 'region', style })));
+    const codes = new Set(stations.map(s => s.cc));
+    for (const code of codes) {
+      if (!/^[A-Z]{2}$/.test(code)) continue;
+      const name = regionName(code);
+      // The directory uses both the city and the full territory name for Hong Kong and Macao.
+      const key = territoryNames[code] ?? name;
+      add(key, [name, ...formats.map(format => format.of(code)).filter(term => /\p{Script=Han}/u.test(term))]);
+    }
+  }
+  const byTerm = new Map();
+  for (const terms of groups.values()) {
+    for (const term of terms) byTerm.set(term, terms);
+  }
+  return byTerm;
+}
 
 // A broadcaster's name without its channel: "M80 Rádio – 60s" -> "M80 Rádio".
 const BRAND_SPLIT = /\s+[-–—|:•·(]\s*/;
@@ -26,12 +66,18 @@ export function matchScore(f, q) {
 // Matching stations as [score, place, index], best first. Match quality
 // decides; among equal matches, picks come first, then by place name.
 // labels(i) -> { place, folded: { place, country, name } }
-export function findHits(count, q, labels, picks) {
+export function findHits(count, q, labels, picks, aliases) {
+  const terms = aliases?.get(q) ?? [q];
   const hits = [];
   for (let i = 0; i < count; i++) {
     const l = labels(i);
-    const sc = matchScore(l.folded, q);
-    if (sc >= 0) hits.push([sc, l.place, i]);
+    let best = Infinity;
+    for (const term of terms) {
+      const score = matchScore(l.folded, term);
+      if (score >= 0) best = Math.min(best, score);
+      if (best === 0) break;
+    }
+    if (Number.isFinite(best)) hits.push([best, l.place, i]);
   }
   return hits.sort((a, b) => a[0] - b[0] || picks.has(b[2]) - picks.has(a[2]) || a[1].localeCompare(b[1]));
 }
