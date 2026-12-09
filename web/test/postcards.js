@@ -9,16 +9,19 @@ const origin = new URL(process.argv[2]).origin;
 const site = 'https://strayhum.com';
 const catalog = JSON.parse(buildCatalog());
 const stations = catalog.rows.map(row => Object.fromEntries(catalog.fields.map((field, i) => [field, row[i]])));
-const notes = new Map(JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url))).picks.map(s => [s.id, s.why]));
-const meuh = stations.find(s => s.name === 'Radio Meuh') ?? stations.find(s => notes.has(s.id));
-const ordinary = stations.find(s => s.name.includes('"') && !notes.has(s.id));
-const southern = stations.find(s => s.lat < -30 && notes.has(s.id));
+const editorial = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+const meuh = stations.find(s => s.name === 'Radio Meuh');
+const ordinary = stations.find(s => s.name.includes('"') && !catalog.picks.includes(s.id));
+const southern = stations.find(s => s.lat < -30 && catalog.notes[s.id]);
+const withheldId = editorial.picks.find(p => p.note === '' && catalog.picks.includes(p.id))?.id;
+const examples = [null, meuh, southern, ordinary];
+if (withheldId) examples.push(stations.find(s => s.id === withheldId));
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
   const crawler = await browser.newContext({ javaScriptEnabled: false, userAgent: 'Twitterbot/1.0' });
   const page = await crawler.newPage();
   const images = new Set();
-  for (const station of [null, meuh, southern, ordinary]) {
+  for (const station of examples) {
     const path = station ? '/s/' + station.id : '/';
     const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200);
@@ -37,7 +40,7 @@ try {
       const place = station.city || regionName(station.cc), title = place + ' — ' + station.name;
       assert.equal(await meta('title'), title);
       assert.equal(await page.title(), title);
-      assert.equal(await meta('description'), notes.get(station.id) ?? 'Live music radio, on one record of light.');
+      assert.equal(await meta('description'), catalog.notes[station.id] ?? 'Live music radio, on one record of light.');
       assert.equal(await page.locator('#intro .hero').textContent(), place);
       assert.equal(await page.locator('#intro .sub').textContent(), station.name);
       assert.equal(await page.locator('#intro').getAttribute('data-longitude'), String(station.lon));
@@ -60,7 +63,7 @@ try {
     }
     images.add(href);
   }
-  assert.equal(images.size, 4);
+  assert.equal(images.size, examples.length);
   const manifestResponse = await page.request.get(origin + '/manifest.webmanifest');
   assert.equal(manifestResponse.status(), 200);
   const manifest = await manifestResponse.json();
@@ -83,7 +86,7 @@ try {
   const early = await browser.newPage({ reducedMotion: 'reduce' });
   try {
     const opener = stations.find(s => s.name === 'EthiOldies');
-    const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+    const { openers } = editorial;
     await early.addInitScript(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids)),
       openers.filter(id => id !== opener.id));
     await early.route('**/stations.json', () => {});
@@ -119,8 +122,12 @@ try {
   assert.equal(listener.url(), origin + path);
   assert.equal(await listener.locator('#status').textContent(), '');
   const label = listener.getByRole('button', { name: meuh.name, exact: true });
+  const underline = () => label.evaluate(el => getComputedStyle(el).textDecorationColor);
+  const restingColor = await underline();
+  assert.equal(await label.evaluate(el => getComputedStyle(el).textDecorationLine), 'underline');
   await label.tap();
-  assert.equal(await listener.locator('#now-note').innerText(), notes.get(meuh.id));
+  assert.notEqual(await underline(), restingColor);
+  assert.equal(await listener.locator('#now-note').innerText(), catalog.notes[meuh.id]);
   await listener.locator('#toggle').tap();
   assert.equal(await listener.locator('#now-note').isHidden(), true);
   assert.equal(await label.getAttribute('aria-expanded'), 'false');
@@ -128,5 +135,5 @@ try {
   await listener.getByRole('button', { name: 'Copy station link' }).getByText('Copied').waitFor();
   assert.equal(await listener.evaluate(() => navigator.clipboard.readText()), origin + path);
   await listener.locator('#station-link').getByText('Link', { exact: true }).waitFor();
-  console.log('Crawler metadata, four decoded prints, cache validation, unknown IDs and mobile station sharing passed.');
+  console.log('Crawler metadata, decoded prints, cache validation, unknown IDs and mobile station sharing passed.');
 } finally { await browser.close(); }

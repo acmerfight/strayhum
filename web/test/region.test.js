@@ -43,7 +43,11 @@ test('local indices preserve ID, evidence and editorial membership after removin
 test('curator notes follow regional picks in both the opening and full directories', () => {
   const catalog = JSON.parse(buildCatalog());
   const editorial = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
-  const expected = Object.fromEntries(editorial.picks.filter(s => s.why && catalog.picks.includes(s.id)).map(s => [s.id, s.why]));
+  const expected = {};
+  for (const pick of editorial.picks) {
+    const note = (pick.note ?? pick.why)?.trim();
+    if (catalog.picks.includes(pick.id) && note) expected[pick.id] = note;
+  }
   assert.deepEqual(catalog.notes, expected);
   const opening = openingCatalog(catalog, editorial.openers);
   assert.deepEqual(Object.keys(opening.notes).sort(), opening.picks.filter(id => expected[id]).sort());

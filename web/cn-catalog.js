@@ -112,8 +112,9 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   }).join('');
   const editorialIds = new Set(catalog.picks);
   const notes = Object.fromEntries(JSON.parse(readFileSync(picksUrl, 'utf8')).picks
-    .filter(pick => editorialIds.has(pick.id) && pick.why?.trim())
-    .map(pick => [pick.id, pick.why]));
+    .filter(pick => editorialIds.has(pick.id))
+    .map(pick => [pick.id, (pick.note ?? pick.why)?.trim()])
+    .filter(([, note]) => note));
   return {
     ...catalog,
     notes,

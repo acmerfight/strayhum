@@ -16,9 +16,8 @@ const read = (path) => readFileSync(new URL(path, import.meta.url));
 const dir = new URL('./dist/prints/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 const write = (name, bytes) => writeFileSync(new URL(name, dir), bytes);
-const catalog = JSON.parse(read('./public/stations.json'));
+const catalog = JSON.parse(read('./dist/stations.json'));
 const stations = catalog.rows.map((row) => Object.fromEntries(catalog.fields.map((f, i) => [f, row[i]])));
-const notes = new Map(JSON.parse(read('../scripts/picks.json')).picks.map((pick) => [pick.id, pick.why]));
 for (const [family, alias, weight, style] of [
   ['cormorant-garamond', 'City', 300, 'italic'],
   ['cormorant-garamond', 'Signature', 400, 'italic'],
@@ -231,7 +230,7 @@ for (const [prefix, rows] of buckets) {
   let offset = 0;
   for (const s of rows) {
     const block = deflateSync(label(s), { level: 3 });
-    const meta = { name: s.name, place: s.city || regionName(s.cc), lat: s.lat, lon: s.lon, note: notes.get(s.id) };
+    const meta = { name: s.name, place: s.city || regionName(s.cc), lat: s.lat, lon: s.lon, note: catalog.notes[s.id] };
     const version = createHash('sha256')
       .update(template)
       .update(JSON.stringify(meta))
