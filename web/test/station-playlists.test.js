@@ -28,7 +28,7 @@ test('select Cool FM radio audio when the KBS response also offers studio video'
 });
 
 test('TingFM lookup is fresh, anonymous and limited to the selected cloud radio programme', async () => {
-  const { tingStations } = await import('../../worker/relay-sources.js');
+  const { tingStations } = await import('../src/station-playlists.js');
   for (const { url, path, post } of tingStations) {
     const playlist = 'https://ytcast.radio.cn' + path;
     const reply = (streams, ID = post) => Response.json({ status: 1, data: { ID, streams } });
@@ -52,5 +52,24 @@ test('TingFM lookup is fresh, anonymous and limited to the selected cloud radio 
     await assert.rejects(stationPlaylist(url + '&unexpected=true', lookup));
     await assert.rejects(stationPlaylist(url, async () => Response.json({ status: 0, msg: 'unavailable' })));
     assert.equal(calls, 2);
+  }
+});
+
+test('both catalogs and the opening bundle resolve the same reviewed directory entry', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { buildCatalog, openingCatalog } = await import('../cn-catalog.js');
+  const { listeningCatalog } = await import('../src/region.js');
+  const { tingStations } = await import('../src/station-playlists.js');
+  const facts = JSON.parse(readFileSync(new URL('../../scripts/station_facts.json', import.meta.url)));
+  const ids = tingStations.map(s => s.id);
+  for (const catalog of [JSON.parse(buildCatalog()), openingCatalog()]) {
+    for (const edgeRegion of ['cn', 'global']) {
+      const view = listeningCatalog(catalog, ids, { edgeRegion });
+      for (const { id, url } of tingStations) {
+        assert.equal(facts[id].url, url);
+        assert.equal(view.stations[view.byId.get(id)].url, url);
+        assert.equal(catalog.cnSources?.[id], undefined);
+      }
+    }
   }
 });

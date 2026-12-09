@@ -225,7 +225,10 @@ def stream_key(url):
     # SHOUTcast spellings of one stream: "/;", "/stream;", "/;stream.mp3".
     path = re.sub(r"/*;.*$", "", parts.path).rstrip("/")
     query = ""
-    if not path or re.search(r"\.(php|aspx?|cgi|pl)$", path, re.I):
+    if host == "tingfm.net" and path == "/wp-json/query/wndt_streams":
+        # This path is shared by all stations. Only the post selects a channel.
+        query = next((pair for pair in parts.query.split("&") if pair.startswith("post_id=")), "")
+    elif not path or re.search(r"\.(php|aspx?|cgi|pl)$", path, re.I):
         pairs = parts.query.replace("&amp;", "&").split("&")
         query = "&".join(sorted(q for q in pairs if "=" in q and q.split("=")[0].lower() not in TRACKING))
     return f"{netloc}{path}?{query}"

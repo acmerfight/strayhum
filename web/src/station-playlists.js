@@ -1,8 +1,23 @@
-import { kbsCool, tingStations } from '../../worker/relay-sources.js';
+import { kbsCool } from '../../worker/relay-sources.js';
 
 // Keep renewable playlist addresses out of the station directory.
 export const kbsCoolApi = kbsCool.direct;
 export const sbsPowerApi = 'https://apis.sbs.co.kr/play-api/1.0/livestream/powerpc/powerfm?protocol=hls&ssl=Y';
+
+// Resolve only these two listings in the browser. The signed playlist and
+// audio stay between the listener and the broadcaster's CDN.
+export const tingStations = [
+  { // Guangdong Music FM 99.3
+    id: '2a196f5e-1a14-4f97-b1e3-c4b67d092cfe',
+    post: 112, path: '/63/radios/20489/index_20489.m3u8',
+  },
+  { // Shanghai Dynamic 101 FM 101.7
+    id: "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
+    post: 223, path: '/64/radios/21311/index_21311.m3u8',
+  },
+].map(station => ({
+  ...station, url: `https://tingfm.net/wp-json/query/wndt_streams?post_id=${station.post}&in_web=true`,
+}));
 
 // Non-commercial directory integration. Only accept the reviewed programme;
 // no signed URLs are persisted or served by the Worker.

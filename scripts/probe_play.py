@@ -20,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from pathlib import Path
 from urllib.parse import urljoin, urlsplit, urlunsplit
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -120,6 +121,22 @@ def repairs(url):
 
 
 def probe(sid, url, budget):
+    if url.startswith("https://tingfm.net/wp-json/query/wndt_streams?"):
+        # Resolve through the same allowlist as the browser. Never persist
+        # the signed address as a correction to the permanent directory URL.
+        started = time.monotonic()
+        try:
+            result = subprocess.run(
+                ["node", "--input-type=module", "-e",
+                 "import {stationPlaylist} from './web/src/station-playlists.js';"
+                 "process.stdout.write(await stationPlaylist(process.argv[1]));", url],
+                cwd=Path(__file__).resolve().parents[1], capture_output=True, timeout=budget, check=True)
+            resolved = result.stdout.decode().strip()
+            remaining = max(1, int(budget - (time.monotonic() - started)))
+            r = fetch_hls(resolved, remaining)
+        except (OSError, subprocess.SubprocessError):
+            r = {"why": "station lookup failed", "status": "000", "type": "", "bytes": 0, "first": 0}
+        return {"id": sid, "ok": r["why"] is None, **r, "fix": None, "budget": budget, "at": int(time.time())}
     if ".m3u8" in url.lower():
         r = fetch_hls(url, budget)
         return {"id": sid, "ok": r["why"] is None, **r, "fix": None, "budget": budget, "at": int(time.time())}
