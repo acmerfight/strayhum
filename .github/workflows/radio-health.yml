@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: radio-health-${{ github.ref }}
+  group: radio-soak-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   check:
@@ -39,24 +39,20 @@ jobs:
       - name: Measure media clocks
         env:
           REGION: global
-          SECONDS_TARGET: ${{ inputs.duration || '60' }}
+          SECONDS_TARGET: ${{ inputs.duration || '300' }}
           JOBS: '12'
           CHANNEL: chrome
           IDS: ${{ inputs.ids }}
         run: |
           curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt || echo 'Unverified egress' > location.txt
           cat location.txt
-          env CONTROL=1 JOBS=1 SECONDS=10 node web/test/audit-radio.js > control.jsonl &
-          control_pid=$!
           env SECONDS="$SECONDS_TARGET" node web/test/audit-radio.js > results.jsonl
-          wait "$control_pid"
           jq -s '{total:length, passed:map(select(.ok))|length, harness:map(select(.error=="harness"))|length}' results.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: transport
           path: |
-            control.jsonl
             location.txt
             results.jsonl
           retention-days: 14

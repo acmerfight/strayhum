@@ -14,6 +14,105 @@ const catalog = JSON.parse(buildCatalog());
 const ids = IDS && new Set(IDS.split(','));
 const queue = [
  [
+  "436",
+  "436",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=436&in_web=true"
+ ],
+ [
+  "16611",
+  "16611",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16611&in_web=true"
+ ],
+ [
+  "11552",
+  "11552",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11552&in_web=true"
+ ],
+ [
+  "16472",
+  "16472",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16472&in_web=true"
+ ],
+ [
+  "11410",
+  "11410",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11410&in_web=true"
+ ],
+ [
+  "20202",
+  "20202",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=20202&in_web=true"
+ ],
+ [
+  "11521",
+  "11521",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11521&in_web=true"
+ ],
+ [
+  "7458",
+  "7458",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=7458&in_web=true"
+ ],
+ [
+  "16458",
+  "16458",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16458&in_web=true"
+ ],
+ [
   "off17",
   "off17",
   "",
@@ -23,6 +122,17 @@ const queue = [
   null,
   null,
   "https://brtv-radiolive.rbc.cn/alive/fm974.m3u8"
+ ],
+ [
+  "17",
+  "17",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=17&in_web=true"
  ],
  [
   "off69",
@@ -58,37 +168,37 @@ const queue = [
   "https://satellitepull.cnr.cn/live/wxhainyygb/playlist.m3u8"
  ],
  [
-  "off330",
-  "off330",
+  "off243",
+  "off243",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live02.jxtvcn.com.cn/live-jxtvcn/jxtv_yygb.m3u8"
+  "https://radio.pull.hebtv.com/live/hebyy.m3u8"
  ],
  [
-  "off4041",
-  "off4041",
+  "off490",
+  "off490",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://satellitepull.cnr.cn/live/wxnxyygb/playlist.m3u8"
+  "https://lzlive.vojs.cn/2wtSfrS/92/live.m3u8"
  ],
  [
-  "off103",
-  "off103",
+  "off64",
+  "off64",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live1b.kxm.xmtv.cn/aac_xmyybf_1b/playlist.m3u8"
+  "https://satellitepull.cnr.cn/live/wxahyygb/playlist.m3u8"
  ],
  [
   "off226",
@@ -100,17 +210,6 @@ const queue = [
   null,
   null,
   "https://satellitepull.cnr.cn/live/wx32hubyygb/playlist.m3u8"
- ],
- [
-  "off243",
-  "off243",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://radio.pull.hebtv.com/live/hebyy.m3u8"
  ],
  [
   "off341",
@@ -135,17 +234,6 @@ const queue = [
   "https://satellitepull.cnr.cn/live/wx32nmgyygb/playlist.m3u8"
  ],
  [
-  "off490",
-  "off490",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://lzlive.vojs.cn/2wtSfrS/92/live.m3u8"
- ],
- [
   "off758",
   "off758",
   "",
@@ -157,301 +245,15 @@ const queue = [
   "https://stream3.xiancity.cn/4/sd/live.m3u8"
  ],
  [
-  "off64",
-  "off64",
+  "off4041",
+  "off4041",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://satellitepull.cnr.cn/live/wxahyygb/playlist.m3u8"
- ],
- [
-  "off428",
-  "off428",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://stream3.hljtv.com/hljrdyy/playlist.m3u8"
- ],
- [
-  "off664",
-  "off664",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://stream2.qhbtv.com/jtyy/playlist.m3u8"
- ],
- [
-  "off717",
-  "off717",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://stream.bbrtv.com/hls/rCjJ4Y1MR/rCjJ4Y1MR_live.m3u8"
- ],
- [
-  "17",
-  "17",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=17&in_web=true"
- ],
- [
-  "58",
-  "58",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=58&in_web=true"
- ],
- [
-  "69",
-  "69",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=69&in_web=true"
- ],
- [
-  "121",
-  "121",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=121&in_web=true"
- ],
- [
-  "153",
-  "153",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=153&in_web=true"
- ],
- [
-  "206",
-  "206",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=206&in_web=true"
- ],
- [
-  "252",
-  "252",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=252&in_web=true"
- ],
- [
-  "330",
-  "330",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=330&in_web=true"
- ],
- [
-  "377",
-  "377",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=377&in_web=true"
- ],
- [
-  "386",
-  "386",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=386&in_web=true"
- ],
- [
-  "412",
-  "412",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=412&in_web=true"
- ],
- [
-  "507",
-  "507",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=507&in_web=true"
- ],
- [
-  "598",
-  "598",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=598&in_web=true"
- ],
- [
-  "622",
-  "622",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=622&in_web=true"
- ],
- [
-  "627",
-  "627",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=627&in_web=true"
- ],
- [
-  "970",
-  "970",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=970&in_web=true"
- ],
- [
-  "4041",
-  "4041",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=4041&in_web=true"
- ],
- [
-  "11112",
-  "11112",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11112&in_web=true"
- ],
- [
-  "11418",
-  "11418",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11418&in_web=true"
- ],
- [
-  "13532",
-  "13532",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=13532&in_web=true"
- ],
- [
-  "14137",
-  "14137",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=14137&in_web=true"
- ],
- [
-  "16476",
-  "16476",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16476&in_web=true"
- ],
- [
-  "16711",
-  "16711",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16711&in_web=true"
+  "https://satellitepull.cnr.cn/live/wxnxyygb/playlist.m3u8"
  ],
  [
   "57",
@@ -465,6 +267,17 @@ const queue = [
   "https://tingfm.net/wp-json/query/wndt_streams?post_id=57&in_web=true"
  ],
  [
+  "58",
+  "58",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=58&in_web=true"
+ ],
+ [
   "103",
   "103",
   "",
@@ -476,279 +289,37 @@ const queue = [
   "https://tingfm.net/wp-json/query/wndt_streams?post_id=103&in_web=true"
  ],
  [
-  "159",
-  "159",
+  "598",
+  "598",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=159&in_web=true"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=598&in_web=true"
  ],
  [
-  "226",
-  "226",
+  "11418",
+  "11418",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=226&in_web=true"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11418&in_web=true"
  ],
  [
-  "243",
-  "243",
+  "970",
+  "970",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=243&in_web=true"
- ],
- [
-  "258",
-  "258",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=258&in_web=true"
- ],
- [
-  "341",
-  "341",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=341&in_web=true"
- ],
- [
-  "351",
-  "351",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=351&in_web=true"
- ],
- [
-  "446",
-  "446",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=446&in_web=true"
- ],
- [
-  "490",
-  "490",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=490&in_web=true"
- ],
- [
-  "534",
-  "534",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=534&in_web=true"
- ],
- [
-  "580",
-  "580",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=580&in_web=true"
- ],
- [
-  "617",
-  "617",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=617&in_web=true"
- ],
- [
-  "758",
-  "758",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=758&in_web=true"
- ],
- [
-  "789",
-  "789",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=789&in_web=true"
- ],
- [
-  "950",
-  "950",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=950&in_web=true"
- ],
- [
-  "976",
-  "976",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=976&in_web=true"
- ],
- [
-  "1078",
-  "1078",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=1078&in_web=true"
- ],
- [
-  "1281",
-  "1281",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=1281&in_web=true"
- ],
- [
-  "10983",
-  "10983",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=10983&in_web=true"
- ],
- [
-  "11029",
-  "11029",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11029&in_web=true"
- ],
- [
-  "16488",
-  "16488",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16488&in_web=true"
- ],
- [
-  "16674",
-  "16674",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=16674&in_web=true"
- ],
- [
-  "64",
-  "64",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=64&in_web=true"
- ],
- [
-  "428",
-  "428",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=428&in_web=true"
- ],
- [
-  "662",
-  "662",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=662&in_web=true"
- ],
- [
-  "664",
-  "664",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=664&in_web=true"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=970&in_web=true"
  ],
  [
   "717",
@@ -762,125 +333,48 @@ const queue = [
   "https://tingfm.net/wp-json/query/wndt_streams?post_id=717&in_web=true"
  ],
  [
-  "11116",
-  "11116",
+  "377",
+  "377",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11116&in_web=true"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=377&in_web=true"
  ],
  [
-  "11247",
-  "11247",
+  "789",
+  "789",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://tingfm.net/wp-json/query/wndt_streams?post_id=11247&in_web=true"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=789&in_web=true"
  ],
  [
-  "xm341",
-  "xm341",
+  "351",
+  "351",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/867/64.m3u8?transcode=ts"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=351&in_web=true"
  ],
  [
-  "xm617",
-  "xm617",
+  "330",
+  "330",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/799/64.m3u8?transcode=ts"
- ],
- [
-  "xm758",
-  "xm758",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/1442/64.m3u8?transcode=ts"
- ],
- [
-  "xm1281",
-  "xm1281",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/493/64.m3u8?transcode=ts"
- ],
- [
-  "xm64",
-  "xm64",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/136/64.m3u8?transcode=ts"
- ],
- [
-  "xm428",
-  "xm428",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/379/64.m3u8?transcode=ts"
- ],
- [
-  "xm717",
-  "xm717",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/301/64.m3u8?transcode=ts"
- ],
- [
-  "xm11116",
-  "xm11116",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/1664/64.m3u8?transcode=ts"
- ],
- [
-  "xm11247",
-  "xm11247",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/2806/64.m3u8?transcode=ts"
+  "https://tingfm.net/wp-json/query/wndt_streams?post_id=330&in_web=true"
  ]
 ];
 if (!queue.length || (ids && ids.size !== queue.length)) throw Error('Check audit IDs');
@@ -949,7 +443,6 @@ async function trial([id,,,,,,,,direct]) {
   console.log(JSON.stringify(result));
 }
 try {
-  if (process.env.CONTROL) queue.splice(0, queue.length, ...[["f82a41ce-251d-459a-bee9-4e2efd5c3982", "", "", "CN", null, null, null, null, "https://lhttp.qtfm.cn/live/332/64k.mp3"], ["0c2da55a-4ea0-45a6-b3a9-b8281dca1b2f", "", "", "CN", null, null, null, null, "https://lhttp-hw.qtfm.cn/live/267/64k.mp3"], ["c05ff130-8e23-43fa-b44b-d9c4da056041", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/273/64k.mp3?app_id=web"], ["c177b5ee-8500-11e9-aa30-52543be04c81", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/1271/64k.mp3"], ["1e40e0e6-43e9-4f34-9c44-b00d81b1d6fa", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/1149/64k.mp3"], ["e62533b7-b404-433e-a388-26c5fc519002", "", "", "CN", null, null, null, null, "https://lhttp.qtfm.cn/live/1947/64k.mp3"], ["3e52700f-c0ed-4c30-b53b-ae1912a2164b", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/2803/64k.mp3"], ["ff4cde12-7513-11e9-af37-52543be04c81", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/2779/64k.mp3"], ["47881417-36f8-4fe0-ab6a-c6e5cf2d1a58", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/1185/64k.mp3"], ["e6738a6d-977d-46b6-a2a6-11dff5f6109f", "", "", "CN", null, null, null, null, "https://lhttp.qtfm.cn/live/1929/64k.mp3"], ["1697206a-f8d9-466b-8d65-7223966bff4a", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/4601/64k.mp3"], ["9fed76be-4d4f-4956-a766-7eae9647f025", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/4581/64k.mp3"]]);
   await Promise.all(Array.from({length:Math.min(queue.length,jobs)},async (_,i) => {
     await wait(i*350);
     while (queue.length) { await trial(queue.shift()); await wait(350); }
