@@ -1,30 +1,6 @@
 [
-  {
-    "id": "1842f",
-    "url": "https://play-radio-stream3.hndt.com/now/UzPxbRaT/playlist.m3u8"
-  },
-  {
-    "id": "400f",
-    "url": "https://stream3.hndt.com/now/MdOpB4zP/playlist.m3u8"
-  },
-  {
-    "id": "1254f",
-    "url": "https://live.funhillrm.com/4/sd/live.m3u8"
-  },
-  {
-    "id": "435f",
-    "url": "https://satellitepull.cnr.cn/live/wx32gzyygb/playlist.m3u8"
-  },
-  {
-    "id": "912f",
-    "url": "https://live.shaoxing.com.cn/audio/s10001-xq3/index.m3u8"
-  },
-  {
-    "id": "1045f",
-    "url": "https://stream.appwuhan.com/yypdzb/sd/live.m3u8"
-  },
-  {
-    "id": "2281f",
-    "url": "https://play.3xgd.com/fm/qct.m3u8"
-  }
+{"id":"400master","url":"https://stream.hndt.com/live/gudian/playlist.m3u8"},
+{"id":"1842q","url":"https://lhttp-hw.qtfm.cn/live/20210757/64k.mp3"},
+{"id":"3369q","url":"https://lhttp.qtfm.cn/live/5021801/64k.mp3"},
+{"id":"372hw","url":"https://lhttp-hw.qtfm.cn/live/647/64k.mp3"}
 ]
