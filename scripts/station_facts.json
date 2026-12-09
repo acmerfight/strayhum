@@ -4108,10 +4108,22 @@
     "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500161/64k.mp3"
   },
   "3d3c045f-84c4-4058-ab51-b4ffac53ca44": {
-    "station": "大连少儿广播",
-    "excluded": true,
-    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
-    "excluded_url": "https://lhttp.qtfm.cn/live/1084/64k.mp3"
+    "station": "大连少儿音乐广播",
+    "name": "大连少儿音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=560&in_web=true",
+    "geonames_id": 1814087,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1814087/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 辽宁 / 音乐 / 1265 · https://tingfm.com/radio/560 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:17.564Z",
+      "codec": "AAC"
+    }
   },
   "a6c531c9-74a0-4f92-b122-f4b3ffab4563": {
     "station": "Auto FM汽车联播网",
@@ -4695,9 +4707,17 @@
   },
   "4d6f68f8-8574-4a4b-9ab0-453b39738bd3": {
     "station": "嘉兴音乐广播",
-    "excluded": true,
-    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
-    "excluded_url": "https://lhttp.qingting.fm/live/1136/64k.mp3"
+    "name": "嘉兴音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=477&in_web=true",
+    "geonames_id": 1805953,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1805953/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 浙江 / 音乐 / 925 · https://tingfm.com/radio/477 · reports/yunting-music-2026-12-09.tsv"
   },
   "2c7eaadc-2ea4-471b-8095-964e5d6e1d03": {
     "station": "天台人民广播电台",
@@ -5891,5 +5911,546 @@
     "countrycode": "CL",
     "geonames_id": 3879627,
     "location_source": "https://radio7tazasdemolina.cl/"
+  },
+  "2f380320-0fdf-4225-8498-810c65879867": {
+    "station": "江苏音乐广播",
+    "name": "江苏音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=489&in_web=true",
+    "geonames_id": 1799962,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1799962/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 江苏 / 音乐 / 415 · https://tingfm.com/radio/489 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:36:31.959Z",
+      "codec": "AAC"
+    }
+  },
+  "61f4b617-2dfc-5b72-bd70-1906f9d74210": {
+    "station": "淮安汽车音乐广播",
+    "name": "淮安汽车音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11097&in_web=true",
+    "geonames_id": 1797873,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1797873/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 江苏 / 音乐 / 1711 · https://tingfm.com/radio/11097 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:35.863Z",
+      "codec": "AAC"
+    }
+  },
+  "151db960-d13e-4627-a5e7-229bb95a19a8": {
+    "station": "丽水交通音乐广播",
+    "name": "丽水交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=13657&in_web=true",
+    "geonames_id": 1803245,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1803245/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 浙江 / 音乐 / 1325 · https://tingfm.com/radio/13657 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:36.252Z",
+      "codec": "AAC"
+    }
+  },
+  "5e19d89f-20a5-419a-bc23-e1a00efd6b9a": {
+    "station": "沧州交通音乐广播",
+    "name": "沧州交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=269&in_web=true",
+    "geonames_id": 1816080,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1816080/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 河北 / 音乐 / 782 · https://tingfm.com/radio/269 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:45.970Z",
+      "codec": "AAC"
+    }
+  },
+  "61e3dd70-ac19-48c4-ac54-92e9d33b4626": {
+    "station": "顺义人民广播电台",
+    "name": "顺义人民广播电台",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16355&in_web=true",
+    "geonames_id": 2034754,
+    "hls": true,
+    "location_source": "https://www.geonames.org/2034754/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 北京 / 音乐 / 2432 · https://tingfm.com/radio/16355 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:46.069Z",
+      "codec": "AAC"
+    }
+  },
+  "363361a3-302b-5b83-8b42-c490a3bf8899": {
+    "station": "东莞交通音乐广播",
+    "name": "东莞交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=125&in_web=true",
+    "geonames_id": 1812545,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1812545/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 广东 / 音乐 / 1849 · https://tingfm.com/radio/125 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:46.896Z",
+      "codec": "AAC"
+    }
+  },
+  "c2879273-e2e8-5ec1-b727-b8f93e7dd139": {
+    "station": "惠州音乐广播FM907",
+    "name": "惠州音乐广播FM907",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=13599&in_web=true",
+    "geonames_id": 1806776,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1806776/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 广东 / 音乐 / 1846 · https://tingfm.com/radio/13599 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:48.033Z",
+      "codec": "AAC"
+    }
+  },
+  "cee5c21e-8c2d-5cbb-8254-bed2819e779d": {
+    "station": "汕头音乐广播",
+    "name": "汕头音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16543&in_web=true",
+    "geonames_id": 1795940,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1795940/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 广东 / 音乐 / 1076 · https://tingfm.com/radio/16543 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:55.574Z",
+      "codec": "AAC"
+    }
+  },
+  "045413e8-89f9-4398-804b-7fd4903022b4": {
+    "station": "芜湖音乐故事广播",
+    "name": "芜湖音乐故事广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=1259&in_web=true",
+    "geonames_id": 1791236,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1791236/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 安徽 / 音乐 / 940 · https://tingfm.com/radio/1259 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:56.693Z",
+      "codec": "AAC"
+    }
+  },
+  "6621d0a4-395e-4d1e-8821-f40622bd5429": {
+    "station": "兰州交通音乐广播",
+    "name": "兰州交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=753&in_web=true",
+    "geonames_id": 1804430,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1804430/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 甘肃 / 音乐 / 1143 · https://tingfm.com/radio/753 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:57.875Z",
+      "codec": "AAC"
+    }
+  },
+  "09d9dd85-0630-4315-ad2c-da8333bf32e5": {
+    "station": "钦州海豚之声",
+    "name": "钦州海豚之声",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16679&in_web=true",
+    "geonames_id": 1797551,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1797551/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 广西 / 音乐 / 1373 · https://tingfm.com/radio/16679 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:26:58.398Z",
+      "codec": "AAC"
+    }
+  },
+  "875b72cc-5f94-5147-84f2-be0f0494b23b": {
+    "station": "梧州交通音乐广播",
+    "name": "梧州交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16681&in_web=true",
+    "geonames_id": 1790840,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1790840/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 广西 / 音乐 / 1651 · https://tingfm.com/radio/16681 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:36:32.203Z",
+      "codec": "AAC"
+    }
+  },
+  "ed7933a8-7e80-4e95-a0b8-401db45c4ff7": {
+    "station": "魅力881河南音乐广播",
+    "name": "魅力881河南音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=588&in_web=true",
+    "geonames_id": 1784658,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1784658/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 河南 / 音乐 / 395 · https://tingfm.com/radio/588 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:07.332Z",
+      "codec": "AAC"
+    }
+  },
+  "8bcd92c2-ab19-4ff3-b9cf-9edf29211219": {
+    "station": "哈尔滨音乐广播",
+    "name": "哈尔滨音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=730&in_web=true",
+    "geonames_id": 2037013,
+    "hls": true,
+    "location_source": "https://www.geonames.org/2037013/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 黑龙江 / 音乐 / 835 · https://tingfm.com/radio/730 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:08.658Z",
+      "codec": "AAC"
+    }
+  },
+  "ada157bf-dc7d-47c9-8fa9-ab4eaa4267b2": {
+    "station": "赣州交通音乐广播",
+    "name": "赣州交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16558&in_web=true",
+    "geonames_id": 1810638,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1810638/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 江西 / 音乐 / 971 · https://tingfm.com/radio/16558 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:15.400Z",
+      "codec": "AAC"
+    }
+  },
+  "538757cd-3cbd-4f26-92f9-c331e2a46454": {
+    "station": "宜春交通音乐广播",
+    "name": "宜春交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16563&in_web=true",
+    "geonames_id": 1786746,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1786746/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 江西 / 音乐 / 1635 · https://tingfm.com/radio/16563 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:17.028Z",
+      "codec": "AAC"
+    }
+  },
+  "408aa71a-a4ae-4192-a6e2-1ffaca81d64f": {
+    "station": "营口音乐之声",
+    "name": "营口音乐之声",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=20142&in_web=true",
+    "geonames_id": 2033370,
+    "hls": true,
+    "location_source": "https://www.geonames.org/2033370/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 辽宁 / 音乐 / 812 · https://tingfm.com/radio/20142 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:19.321Z",
+      "codec": "AAC"
+    }
+  },
+  "9c1ca726-d843-4f02-aa75-b43d0408882d": {
+    "station": "FM100.1包头汽车音乐广播",
+    "name": "FM100.1包头汽车音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=1083&in_web=true",
+    "geonames_id": 2038432,
+    "hls": true,
+    "location_source": "https://www.geonames.org/2038432/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 内蒙古 / 音乐 / 1299 · https://tingfm.com/radio/1083 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:25.992Z",
+      "codec": "AAC"
+    }
+  },
+  "e7a5c02e-f993-41ad-82ed-def42020c814": {
+    "station": "银川交通音乐广播",
+    "name": "银川交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16511&in_web=true",
+    "geonames_id": 1786657,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1786657/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 宁夏 / 音乐 / 1293 · https://tingfm.com/radio/16511 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:26.654Z",
+      "codec": "AAC"
+    }
+  },
+  "6c5edef4-6a79-4ec7-84f7-b8430bcd0e4f": {
+    "station": "山东经典音乐广播",
+    "name": "山东经典音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=990&in_web=true",
+    "geonames_id": 1805753,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1805753/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 山东 / 音乐 / 703 · https://tingfm.com/radio/990 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:28.392Z",
+      "codec": "AAC"
+    }
+  },
+  "b9122011-21f1-4a11-937c-642dbab29635": {
+    "station": "山东音乐广播",
+    "name": "山东音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=989&in_web=true",
+    "geonames_id": 1805753,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1805753/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 山东 / 音乐 / 702 · https://tingfm.com/radio/989 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:29.623Z",
+      "codec": "AAC"
+    }
+  },
+  "b4b27599-0813-40de-9212-f04108182ce3": {
+    "station": "潍坊经济广播",
+    "name": "潍坊经济广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=639&in_web=true",
+    "geonames_id": 1791681,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1791681/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 山东 / 音乐 / 1979 · https://tingfm.com/radio/639 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:36.748Z",
+      "codec": "AAC"
+    }
+  },
+  "7373cb57-a2e4-5b20-a225-427b1f2f8863": {
+    "station": "淄博交通音乐广播",
+    "name": "淄博交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11430&in_web=true",
+    "geonames_id": 1785286,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1785286/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 山东 / 音乐 / 1395 · https://tingfm.com/radio/11430 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:37.759Z",
+      "codec": "AAC"
+    }
+  },
+  "b0a9d1cc-dd57-4c87-9953-19b6873315a4": {
+    "station": "临汾音乐广播",
+    "name": "临汾音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11500&in_web=true",
+    "geonames_id": 1803567,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1803567/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 山西 / 音乐 / 1959 · https://tingfm.com/radio/11500 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:38.553Z",
+      "codec": "AAC"
+    }
+  },
+  "8e5128e0-0db7-406b-81c4-554594b936c3": {
+    "station": "延安交通音乐广播",
+    "name": "延安交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11519&in_web=true",
+    "geonames_id": 1787765,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1787765/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 陕西 / 音乐 / 713 · https://tingfm.com/radio/11519 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:38.816Z",
+      "codec": "AAC"
+    }
+  },
+  "e07fb62f-19cf-4395-9294-2bd0d50e2221": {
+    "station": "成都潮台88.7",
+    "name": "成都潮台88.7",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11238&in_web=true",
+    "geonames_id": 1815286,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1815286/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 四川 / 音乐 / 2400 · https://tingfm.com/radio/11238 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:36:32.446Z",
+      "codec": "AAC"
+    }
+  },
+  "f1a9186a-c686-4691-a47f-20783c8536ca": {
+    "station": "新疆音乐广播",
+    "name": "新疆音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=409&in_web=true",
+    "geonames_id": 1529102,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1529102/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 新疆 / 音乐 / 1158 · https://tingfm.com/radio/409 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:47.948Z",
+      "codec": "AAC"
+    }
+  },
+  "cc589f96-86e5-4611-901d-a75cbb4d851d": {
+    "station": "克拉玛依融媒FM97.1音乐广播",
+    "name": "克拉玛依融媒FM97.1音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=417&in_web=true",
+    "geonames_id": 1529401,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1529401/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 新疆 / 音乐 / 2033 · https://tingfm.com/radio/417 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:49.289Z",
+      "codec": "AAC"
+    }
+  },
+  "652dfbb1-06d3-4546-ad18-47925b22d6b0": {
+    "station": "伊犁交通音乐广播",
+    "name": "伊犁交通音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=419&in_web=true",
+    "geonames_id": 1529435,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1529435/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 新疆 / 音乐 / 1954 · https://tingfm.com/radio/419 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:27:49.366Z",
+      "codec": "AAC"
+    }
+  },
+  "8e879af8-6ae7-4f00-89a2-a498c4aa023e": {
+    "station": "伊犁之声汽车音乐电台",
+    "name": "伊犁之声汽车音乐电台",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=14114&in_web=true",
+    "geonames_id": 1529435,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1529435/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 新疆兵团 / 音乐 / 1887 · https://tingfm.com/radio/14114 · reports/yunting-music-2026-12-09.tsv",
+    "direct_check": {
+      "at": "2026-12-09T09:39:00.805Z",
+      "codec": "AAC"
+    },
+    "region_label": "Ili"
   }
 }

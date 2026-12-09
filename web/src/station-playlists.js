@@ -576,6 +576,166 @@ export const tingStations = [
     post: 16361,
     path: '/89/radios/21222/index_21222.m3u8',
   },
+  { // 嘉兴音乐广播
+    id: '4d6f68f8-8574-4a4b-9ab0-453b39738bd3',
+    post: 477,
+    path: '/84/radios/20929/index_20929.m3u8',
+  },
+  { // 江苏音乐广播
+    id: '2f380320-0fdf-4225-8498-810c65879867',
+    post: 489,
+    path: '/60/radios/20415/index_20415.m3u8',
+  },
+  { // 淮安汽车音乐广播
+    id: '61f4b617-2dfc-5b72-bd70-1906f9d74210',
+    post: 11097,
+    path: '/76/radios/21711/index_21711.m3u8',
+  },
+  { // 丽水交通音乐广播
+    id: '151db960-d13e-4627-a5e7-229bb95a19a8',
+    post: 13657,
+    path: '/90/radios/21325/index_21325.m3u8',
+  },
+  { // 沧州交通音乐广播
+    id: '5e19d89f-20a5-419a-bc23-e1a00efd6b9a',
+    post: 269,
+    path: '/84/radios/20782/index_20782.m3u8',
+  },
+  { // 顺义人民广播电台
+    id: '61e3dd70-ac19-48c4-ac54-92e9d33b4626',
+    post: 16355,
+    path: '/89/radios/22432/index_22432.m3u8',
+  },
+  { // 东莞交通音乐广播
+    id: '363361a3-302b-5b83-8b42-c490a3bf8899',
+    post: 125,
+    path: '/77/radios/21849/index_21849.m3u8',
+  },
+  { // 惠州音乐广播FM907
+    id: 'c2879273-e2e8-5ec1-b727-b8f93e7dd139',
+    post: 13599,
+    path: '/87/radios/21846/index_21846.m3u8',
+  },
+  { // 汕头音乐广播
+    id: 'cee5c21e-8c2d-5cbb-8254-bed2819e779d',
+    post: 16543,
+    path: '/90/radios/21076/index_21076.m3u8',
+  },
+  { // 芜湖音乐故事广播
+    id: '045413e8-89f9-4398-804b-7fd4903022b4',
+    post: 1259,
+    path: '/87/radios/20940/index_20940.m3u8',
+  },
+  { // 兰州交通音乐广播
+    id: '6621d0a4-395e-4d1e-8821-f40622bd5429',
+    post: 753,
+    path: '/87/radios/21143/index_21143.m3u8',
+  },
+  { // 钦州海豚之声
+    id: '09d9dd85-0630-4315-ad2c-da8333bf32e5',
+    post: 16679,
+    path: '/77/radios/21373/index_21373.m3u8',
+  },
+  { // 梧州交通音乐广播
+    id: '875b72cc-5f94-5147-84f2-be0f0494b23b',
+    post: 16681,
+    path: '/90/radios/21651/index_21651.m3u8',
+  },
+  { // 魅力881河南音乐广播
+    id: 'ed7933a8-7e80-4e95-a0b8-401db45c4ff7',
+    post: 588,
+    path: '/59/radios/21346/index_21346.m3u8',
+  },
+  { // 哈尔滨音乐广播
+    id: '8bcd92c2-ab19-4ff3-b9cf-9edf29211219',
+    post: 730,
+    path: '/73/radios/20835/index_20835.m3u8',
+  },
+  { // 赣州交通音乐广播
+    id: 'ada157bf-dc7d-47c9-8fa9-ab4eaa4267b2',
+    post: 16558,
+    path: '/57/radios/20971/index_20971.m3u8',
+  },
+  { // 宜春交通音乐广播
+    id: '538757cd-3cbd-4f26-92f9-c331e2a46454',
+    post: 16563,
+    path: '/85/radios/21635/index_21635.m3u8',
+  },
+  { // 大连少儿音乐广播
+    id: '3d3c045f-84c4-4058-ab51-b4ffac53ca44',
+    post: 560,
+    path: '/69/radios/21265/index_21265.m3u8',
+  },
+  { // 营口音乐之声
+    id: '408aa71a-a4ae-4192-a6e2-1ffaca81d64f',
+    post: 20142,
+    path: '/65/radios/20812/index_20812.m3u8',
+  },
+  { // FM100.1包头汽车音乐广播
+    id: '9c1ca726-d843-4f02-aa75-b43d0408882d',
+    post: 1083,
+    path: '/59/radios/21299/index_21299.m3u8',
+  },
+  { // 银川交通音乐广播
+    id: 'e7a5c02e-f993-41ad-82ed-def42020c814',
+    post: 16511,
+    path: '/85/radios/21293/index_21293.m3u8',
+  },
+  { // 山东经典音乐广播
+    id: '6c5edef4-6a79-4ec7-84f7-b8430bcd0e4f',
+    post: 990,
+    path: '/71/radios/20703/index_20703.m3u8',
+  },
+  { // 山东音乐广播
+    id: 'b9122011-21f1-4a11-937c-642dbab29635',
+    post: 989,
+    path: '/71/radios/20702/index_20702.m3u8',
+  },
+  { // 潍坊经济广播
+    id: 'b4b27599-0813-40de-9212-f04108182ce3',
+    post: 639,
+    path: '/82/radios/21979/index_21979.m3u8',
+  },
+  { // 淄博交通音乐广播
+    id: '7373cb57-a2e4-5b20-a225-427b1f2f8863',
+    post: 11430,
+    path: '/64/radios/21395/index_21395.m3u8',
+  },
+  { // 临汾音乐广播
+    id: 'b0a9d1cc-dd57-4c87-9953-19b6873315a4',
+    post: 11500,
+    path: '/90/radios/21959/index_21959.m3u8',
+  },
+  { // 延安交通音乐广播
+    id: '8e5128e0-0db7-406b-81c4-554594b936c3',
+    post: 11519,
+    path: '/65/radios/20713/index_20713.m3u8',
+  },
+  { // 成都潮台88.7
+    id: 'e07fb62f-19cf-4395-9294-2bd0d50e2221',
+    post: 11238,
+    path: '/65/radios/22400/index_22400.m3u8',
+  },
+  { // 新疆音乐广播
+    id: 'f1a9186a-c686-4691-a47f-20783c8536ca',
+    post: 409,
+    path: '/64/radios/21158/index_21158.m3u8',
+  },
+  { // 克拉玛依融媒FM97.1音乐广播
+    id: 'cc589f96-86e5-4611-901d-a75cbb4d851d',
+    post: 417,
+    path: '/57/radios/22033/index_22033.m3u8',
+  },
+  { // 伊犁交通音乐广播
+    id: '652dfbb1-06d3-4546-ad18-47925b22d6b0',
+    post: 419,
+    path: '/74/radios/21954/index_21954.m3u8',
+  },
+  { // 伊犁之声汽车音乐电台
+    id: '8e879af8-6ae7-4f00-89a2-a498c4aa023e',
+    post: 14114,
+    path: '/74/radios/21887/index_21887.m3u8',
+  },
 ].map(station => ({
   ...station, url: `https://tingfm.net/wp-json/query/wndt_streams?post_id=${station.post}&in_web=true`,
 }));
