@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: [routes]
-        shard: [0, 1, 2, 3]
+        shard: [0]
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -31,11 +31,11 @@ jobs:
           CHANNEL: chrome
           MODE: ${{ matrix.mode }}
           SHARD: ${{ matrix.shard }}
-          SHARDS: '4'
+          SHARDS: '1'
           JOBS: '6'
         run: |
           curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt
-          node web/test/other-check.js > results.jsonl
+          node web/test/fixed-check.js > results.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
