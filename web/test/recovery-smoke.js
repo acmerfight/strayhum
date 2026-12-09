@@ -2,6 +2,12 @@
 // media. A small regional catalog lets one outage reach all three tiers.
 import assert from 'node:assert/strict';
 
+async function openKept(page, base, ids) {
+  await page.addInitScript(saved => localStorage.setItem('strayhum.kept', JSON.stringify(saved)), ids);
+  await page.goto(base, { waitUntil: 'domcontentloaded' });
+  await page.locator('#index-toggle').click();
+}
+
 export async function verifyRecovery(browser, base, region, { openers, tone }, scenario) {
   const brokenBackup = scenario === 'failed backup';
   const endedWithBackup = scenario === 'ended with backup';
@@ -43,9 +49,7 @@ export async function verifyRecovery(browser, base, region, { openers, tone }, s
         constructor(...args) { super(...args); window.stationAudio = this; }
       };
     }, { drift, recent });
-    const url = new URL(base);
-    url.hash = 'kept=' + original;
-    await page.goto(url.href, { waitUntil: 'domcontentloaded' });
+    await openKept(page, base, [original]);
     await page.locator('#kept-list button.pick').click();
     const now = page.locator('#now:not(.arriving) #now-station');
     await now.getByText(original, { exact: true }).waitFor();
@@ -162,7 +166,7 @@ export async function verifyLandingRecovery(browser, base, region, tone) {
         }
       };
     }, host + 'Bravo');
-    await page.goto(new URL('#kept=Alpha,Bravo', base).href, { waitUntil: 'domcontentloaded' });
+    await openKept(page, base, ids);
     const button = name => page.locator('#kept-list button.pick').filter({ hasText: name });
     await button('Alpha').click();
     const now = page.locator('#now:not(.arriving) #now-station');

@@ -546,13 +546,9 @@ function stationButton(i, onPick, { lead = 'place', channels = 1, name = null } 
   return li;
 }
 
-function visibleKeptIds() {
-  return state.kept.filter(id => state.byId.has(id));
-}
-
 function renderKept() {
   if (!state.loaded) return; // kept places may lie anywhere in the directory
-  const ids = visibleKeptIds();
+  const ids = state.kept.filter(id => state.byId.has(id));
   const list = $('kept-list');
   list.replaceChildren(
     ...ids
@@ -569,7 +565,7 @@ function renderKept() {
           li.querySelector('.k-place').prepend(dot);
         }
         const remove = document.createElement('button');
-        remove.className = 'mini remove';
+        remove.className = 'remove';
         remove.textContent = 'Remove';
         remove.setAttribute('aria-label', `Remove ${placeOf(state.stations[i])}`);
         remove.addEventListener('click', () => unkeep(state.stations[i].id));
@@ -582,7 +578,6 @@ function renderKept() {
   // The way in says, faintly, that something is kept inside.
   $('index-count').hidden = n === 0;
   $('index-count').textContent = String(n);
-  document.querySelector('.kept .kept-tools').hidden = n === 0;
 }
 
 function unkeep(id) {
@@ -591,25 +586,7 @@ function unkeep(id) {
   renderKept();
   if (state.current >= 0) renderNow();
   scheduleDrift();
-  document.querySelector('.kept .pick, .kept .mini')?.focus();
-}
-
-function mergeKept(ids) {
-  const fresh = ids.filter((id) => typeof id === 'string' && state.byId.has(id) && !state.kept.includes(id));
-  state.kept = [...state.kept, ...fresh];
-  store.set('kept', state.kept);
-  renderKept();
-  return fresh.length;
-}
-
-function keptHint(text) {
-  $('kept-hint').textContent = text;
-  clearTimeout(keptHint.timer);
-  keptHint.timer = setTimeout(() => ($('kept-hint').textContent = ''), 8000);
-}
-
-function keptLink() {
-  return `${location.origin}/#kept=${visibleKeptIds().join(',')}`;
+  (document.querySelector('.kept .pick') ?? $('index-toggle')).focus();
 }
 
 // ---------- the index: one drawer for finding, keeping and preferences ----------
@@ -956,40 +933,6 @@ $('needle-sound').addEventListener('change', (e) => {
   store.set('needleSound', state.needleSound);
   player.setNeedleSound(state.needleSound);
 });
-$('kept-link').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(keptLink());
-    keptHint('Link copied. Open it anywhere to bring these places along.');
-  } catch {
-    keptHint(keptLink());
-  }
-});
-$('kept-export').addEventListener('click', () => {
-  const places = visibleKeptIds().map(id => {
-    const s = state.stations[state.byId.get(id)];
-    return { id, place: placeOf(s), country: s.cc, station: s.name };
-  });
-  const blob = new Blob([JSON.stringify({ strayhum: 1, kept: places }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'strayhum-kept.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-$('kept-import').addEventListener('change', async (e) => {
-  const file = e.target.files?.[0];
-  if (!file) return;
-  try {
-    const data = JSON.parse(await file.text());
-    const list = Array.isArray(data) ? data : data.kept || [];
-    const n = mergeKept(list.map((x) => (typeof x === 'string' ? x : x.id)));
-    keptHint(n ? `${n} place${n === 1 ? '' : 's'} added.` : 'Nothing new in that file.');
-  } catch {
-    keptHint('That file is not a strayhum list.');
-  }
-  e.target.value = '';
-});
-
 document.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'Escape') {
@@ -1110,20 +1053,6 @@ async function boot() {
   state.lights = null;
   applyNightMask();
   landDirectory(adopted);
-  // A shared list of kept places arrives in the address: #kept=id,id,…
-  const kept = incoming.get('kept');
-  if (kept) {
-    const n = mergeKept(kept.split(','));
-    const remaining = new URLSearchParams(location.hash.slice(1));
-    remaining.delete('kept');
-    const url = new URL(location.href);
-    url.hash = remaining.toString();
-    if (url.href !== location.href) history.replaceState(history.state, '', url);
-    if (n) {
-      openIndex();
-      keptHint(`${n} place${n === 1 ? '' : 's'} added to what you kept.`);
-    }
-  }
   renderStatic();
   if (indexOpen()) renderFind();
   document.body.classList.add('ready');

@@ -74,12 +74,12 @@ async function verify(page, region, openingPool, preferred) {
 
   if (!values.live) await verifySelectionHistory(page, openingPool, preferred);
 
-  // A stored global favorite survives a region change. Only locally available
-  // IDs appear in Find and Kept, including IDs arriving through a shared link.
-  const oldFavorite = unavailable.find(s => s.id !== hidden.id);
-  await page.evaluate(id => localStorage.setItem('strayhum.kept', JSON.stringify([id])), oldFavorite.id);
+  // Region filtering keeps unavailable favorites stored. An old list link
+  // must neither add another station nor open the drawer.
+  const favorites = [hidden.id, saved.id];
+  await page.evaluate(ids => localStorage.setItem('strayhum.kept', JSON.stringify(ids)), favorites);
   await page.goto('about:blank');
-  url.hash = 'kept=' + [hidden.id, saved.id].join(',');
+  url.hash = 'kept=' + openingPool.find(id => !favorites.includes(id));
   await page.addInitScript(() => {
     window.Audio = class extends Audio {
       constructor(...args) { super(...args); window.stationAudio = this; }
@@ -102,12 +102,14 @@ async function verify(page, region, openingPool, preferred) {
     headers: { 'Access-Control-Allow-Origin': '*' }, body: tone }));
   await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   await page.locator('body.ready').waitFor();
-  const visibleCount = region === 'cn' ? 1 : 3;
+  assert.ok(await page.locator('#index').isHidden());
+  await page.locator('#index-toggle').click();
+  assert.equal(await page.locator('.kept-tools, #kept-hint, .kept input[type=file]').count(), 0);
+  const visibleCount = region === 'cn' ? 1 : 2;
   assert.equal(await page.locator('#kept-list button.pick').count(), visibleCount);
   assert.equal(await page.locator('#kept-count').textContent(), String(visibleCount));
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('strayhum.kept')));
-  assert.ok(stored.includes(oldFavorite.id));
-  assert.equal(stored.includes(hidden.id), region === 'global');
+  assert.deepEqual(stored, favorites);
   const expectedCount = region === 'cn' ? stations.length - unavailable.length : stations.length;
   assert.equal(await page.locator('#find-hint').textContent(), expectedCount.toLocaleString('en') + ' stations');
   const find = page.getByRole('searchbox');
@@ -139,6 +141,14 @@ async function verify(page, region, openingPool, preferred) {
   await page.waitForFunction(before => window.emberProgress > before, beforePause);
   await page.locator('#keep').click();
   assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'false');
+  await page.locator('#keep').click();
+  assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'true');
+  await page.locator('#index-toggle').click();
+  await page.locator('#kept-list li').filter({ hasText: saved.name }).locator('.remove').click();
+  assert.equal(await page.locator('#keep').getAttribute('aria-pressed'), 'false');
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('strayhum.kept'))), [hidden.id]);
+  assert.equal(await page.locator('.kept .empty').isVisible(), region === 'cn');
+  await page.keyboard.press('Escape');
   // Once a playing stream ends, try the same URL once. If that connection
   // fails in default mode, the player should select a fresh opener.
   await page.unroute(saved.url);

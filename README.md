@@ -85,9 +85,9 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 - The Index (`/` opens it at the search field) has two parts. Find searches
   city, country and station and is the keyboard route onto the record; while
   you type, the drawer is all results. A broadcaster's channels at one place
-  are one row. Below it are the
-  places you kept (copy as a link, export, import; the Index shows a faint
-  count), then Listening: Night only, Drift west, Needle sound and Hold still.
+  are one row. Kept lists places saved in this browser, with a faint count
+  on the Index button. Listening follows with Night only, Drift west,
+  Needle sound and Hold still.
 - Hold still stops the turning and twinkling (on by default with reduced
   motion). With it or reduced motion, dropping the needle never spins the
   record: it dims, is set to the station, and comes back.
