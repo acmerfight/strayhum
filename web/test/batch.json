@@ -1,0 +1,826 @@
+[
+  {
+    "id": "3453",
+    "channel": "3453",
+    "title": "江宁综合广播",
+    "province": "320000",
+    "category": "5",
+    "path": "/67/radios/13453/index_13453.m3u8"
+  },
+  {
+    "id": "1175",
+    "channel": "1175",
+    "title": "南京活力广播",
+    "province": "320000",
+    "category": "5",
+    "path": "/84/radios/11175/index_11175.m3u8"
+  },
+  {
+    "id": "1339",
+    "channel": "1339",
+    "title": "昆山人民广播电台",
+    "province": "320000",
+    "category": "5",
+    "path": "/77/radios/11339/index_11339.m3u8"
+  },
+  {
+    "id": "2268",
+    "channel": "2268",
+    "title": "海门交通音乐电台",
+    "province": "320000",
+    "category": "5",
+    "path": "/89/radios/12268/index_12268.m3u8"
+  },
+  {
+    "id": "2495",
+    "channel": "2495",
+    "title": "淮阴人民广播电台",
+    "province": "320000",
+    "category": "5",
+    "path": "/72/radios/12495/index_12495.m3u8"
+  },
+  {
+    "id": "2492",
+    "channel": "2492",
+    "title": "徐州铜山经典942音乐广播",
+    "province": "320000",
+    "category": "5",
+    "path": "/55/radios/12492/index_12492.m3u8"
+  },
+  {
+    "id": "886",
+    "channel": "886",
+    "title": "盐城经典调频",
+    "province": "320000",
+    "category": "5",
+    "path": "/80/radios/10886/index_10886.m3u8"
+  },
+  {
+    "id": "880",
+    "channel": "880",
+    "title": "盐城音乐广播",
+    "province": "320000",
+    "category": "5",
+    "path": "/80/radios/10880/index_10880.m3u8"
+  },
+  {
+    "id": "3419",
+    "channel": "3419",
+    "title": "杭州华语之声",
+    "province": "330000",
+    "category": "5",
+    "path": "/128/radios/13638/index_13638.m3u8"
+  },
+  {
+    "id": "897",
+    "channel": "897",
+    "title": "1052LoveRadio",
+    "province": "330000",
+    "category": "5",
+    "path": "/83/radios/10897/index_10897.m3u8"
+  },
+  {
+    "id": "1569",
+    "channel": "1569",
+    "title": "嵊州电台FM100.3  ",
+    "province": "330000",
+    "category": "5",
+    "path": "/83/radios/11569/index_11569.m3u8"
+  },
+  {
+    "id": "2160",
+    "channel": "2160",
+    "title": "临海人民广播电台",
+    "province": "330000",
+    "category": "5",
+    "path": "/62/radios/12160/index_12160.m3u8"
+  },
+  {
+    "id": "912",
+    "channel": "912",
+    "title": "绍兴音乐广播",
+    "province": "330000",
+    "category": "5",
+    "path": "/85/radios/10912/index_10912.m3u8"
+  },
+  {
+    "id": "3293",
+    "channel": "3293",
+    "title": "黄岩电台",
+    "province": "330000",
+    "category": "5",
+    "path": "/88/radios/13293/index_13293.m3u8"
+  },
+  {
+    "id": "3430",
+    "channel": "3430",
+    "title": "都市965汽车音乐广播",
+    "province": "420000",
+    "category": "5",
+    "path": "/133/radios/13700/index_13700.m3u8"
+  },
+  {
+    "id": "3308",
+    "channel": "3308",
+    "title": "魅力FM106.4城市生活音乐广播",
+    "province": "420000",
+    "category": "5",
+    "path": "/86/radios/13308/index_13308.m3u8"
+  },
+  {
+    "id": "1045",
+    "channel": "1045",
+    "title": "武汉音乐广播",
+    "province": "420000",
+    "category": "5",
+    "path": "/75/radios/11045/index_11045.m3u8"
+  },
+  {
+    "id": "1028",
+    "channel": "1028",
+    "title": "孝感交通音乐广播",
+    "province": "420000",
+    "category": "5",
+    "path": "/88/radios/11028/index_11028.m3u8"
+  },
+  {
+    "id": "2281",
+    "channel": "2281",
+    "title": "宜昌魅力930",
+    "province": "420000",
+    "category": "5",
+    "path": "/71/radios/22281/index_22281.m3u8"
+  },
+  {
+    "id": "3369",
+    "channel": "3369",
+    "title": "张家口986音乐广播",
+    "province": "130000",
+    "category": "5",
+    "path": "/133/radios/13436/index_13436.m3u8"
+  },
+  {
+    "id": "3397",
+    "channel": "3397",
+    "title": "久久金曲 FM99.9",
+    "province": "130000",
+    "category": "5",
+    "path": "/129/radios/13568/index_13568.m3u8"
+  },
+  {
+    "id": "3402",
+    "channel": "3402",
+    "title": "欢乐调频",
+    "province": "130000",
+    "category": "5",
+    "path": "/131/radios/13582/index_13582.m3u8"
+  },
+  {
+    "id": "766",
+    "channel": "766",
+    "title": "保定1058飞扬调频",
+    "province": "130000",
+    "category": "5",
+    "path": "/82/radios/10766/index_10766.m3u8"
+  },
+  {
+    "id": "1497",
+    "channel": "1497",
+    "title": "任丘人民广播电台",
+    "province": "130000",
+    "category": "5",
+    "path": "/57/radios/11497/index_11497.m3u8"
+  },
+  {
+    "id": "1823",
+    "channel": "1823",
+    "title": "邢台爱在104",
+    "province": "130000",
+    "category": "5",
+    "path": "/87/radios/11823/index_11823.m3u8"
+  },
+  {
+    "id": "1824",
+    "channel": "1824",
+    "title": "霸州汽车音乐广播",
+    "province": "130000",
+    "category": "5",
+    "path": "/87/radios/11824/index_11824.m3u8"
+  },
+  {
+    "id": "3275",
+    "channel": "3275",
+    "title": "年代965",
+    "province": "130000",
+    "category": "5",
+    "path": "/74/radios/13275/index_13275.m3u8"
+  },
+  {
+    "id": "1219",
+    "channel": "1219",
+    "title": "保定经典964",
+    "province": "130000",
+    "category": "5",
+    "path": "/85/radios/11219/index_11219.m3u8"
+  },
+  {
+    "id": "3292",
+    "channel": "3292",
+    "title": "经典913",
+    "province": "130000",
+    "category": "5",
+    "path": "/84/radios/13292/index_13292.m3u8"
+  },
+  {
+    "id": "1213",
+    "channel": "1213",
+    "title": "沧州1058汽车音乐广播",
+    "province": "130000",
+    "category": "5",
+    "path": "/59/radios/11213/index_11213.m3u8"
+  },
+  {
+    "id": "1214",
+    "channel": "1214",
+    "title": "沧州音乐广播FM103.6",
+    "province": "130000",
+    "category": "5",
+    "path": "/85/radios/11214/index_11214.m3u8"
+  },
+  {
+    "id": "1542",
+    "channel": "1542",
+    "title": "承德旅游生活广播",
+    "province": "130000",
+    "category": "5",
+    "path": "/82/radios/11542/index_11542.m3u8"
+  },
+  {
+    "id": "781",
+    "channel": "781",
+    "title": "邯郸音乐广播",
+    "province": "130000",
+    "category": "5",
+    "path": "/67/radios/10781/index_10781.m3u8"
+  },
+  {
+    "id": "3303",
+    "channel": "3303",
+    "title": "1079音乐有话说",
+    "province": "130000",
+    "category": "5",
+    "path": "/73/radios/13303/index_13303.m3u8"
+  },
+  {
+    "id": "1254",
+    "channel": "1254",
+    "title": "北京969经典调频",
+    "province": "110000",
+    "category": "5",
+    "path": "/76/radios/11254/index_11254.m3u8"
+  },
+  {
+    "id": "3465",
+    "channel": "3465",
+    "title": "高要综合广播",
+    "province": "440000",
+    "category": "5",
+    "path": "/65/radios/13465/index_13465.m3u8"
+  },
+  {
+    "id": "2199",
+    "channel": "2199",
+    "title": "花都广播电台",
+    "province": "440000",
+    "category": "5",
+    "path": "/89/radios/12199/index_12199.m3u8"
+  },
+  {
+    "id": "2200",
+    "channel": "2200",
+    "title": "恩平FM97.7",
+    "province": "440000",
+    "category": "5",
+    "path": "/89/radios/12200/index_12200.m3u8"
+  },
+  {
+    "id": "2331",
+    "channel": "2331",
+    "title": "深圳电台湾区之声1043",
+    "province": "440000",
+    "category": "5",
+    "path": "/89/radios/12331/index_12331.m3u8"
+  },
+  {
+    "id": "3294",
+    "channel": "3294",
+    "title": "兴宁市融媒体中心综合广播",
+    "province": "440000",
+    "category": "5",
+    "path": "/88/radios/13294/index_13294.m3u8"
+  },
+  {
+    "id": "1632",
+    "channel": "1632",
+    "title": "天长人民广播电台",
+    "province": "340000",
+    "category": "5",
+    "path": "/90/radios/11632/index_11632.m3u8"
+  },
+  {
+    "id": "1864",
+    "channel": "1864",
+    "title": "颍上FM962",
+    "province": "340000",
+    "category": "5",
+    "path": "/88/radios/11864/index_11864.m3u8"
+  },
+  {
+    "id": "2161",
+    "channel": "2161",
+    "title": "怀远之声",
+    "province": "340000",
+    "category": "5",
+    "path": "/62/radios/12161/index_12161.m3u8"
+  },
+  {
+    "id": "3467",
+    "channel": "3467",
+    "title": "重庆南川970",
+    "province": "500000",
+    "category": "5",
+    "path": "/65/radios/13467/index_13467.m3u8"
+  },
+  {
+    "id": "2207",
+    "channel": "2207",
+    "title": "开州区广播电视台广播节目",
+    "province": "500000",
+    "category": "5",
+    "path": "/64/radios/12207/index_12207.m3u8"
+  },
+  {
+    "id": "372",
+    "channel": "372",
+    "title": "重庆音乐广播",
+    "province": "500000",
+    "category": "5",
+    "path": "/60/radios/10372/index_10372.m3u8"
+  },
+  {
+    "id": "1512",
+    "channel": "1512",
+    "title": "永安广播电视台综合广播",
+    "province": "350000",
+    "category": "5",
+    "path": "/82/radios/11512/index_11512.m3u8"
+  },
+  {
+    "id": "2324",
+    "channel": "2324",
+    "title": "陇南综合广播",
+    "province": "620000",
+    "category": "5",
+    "path": "/89/radios/12324/index_12324.m3u8"
+  },
+  {
+    "id": "1390",
+    "channel": "1390",
+    "title": "天水音乐文艺广播",
+    "province": "620000",
+    "category": "5",
+    "path": "/77/radios/11390/index_11390.m3u8"
+  },
+  {
+    "id": "1080",
+    "channel": "1080",
+    "title": "桂林飞扬调频",
+    "province": "450000",
+    "category": "5",
+    "path": "/84/radios/11080/index_11080.m3u8"
+  },
+  {
+    "id": "3451",
+    "channel": "3451",
+    "title": "凯里人民广播电台",
+    "province": "520000",
+    "category": "5",
+    "path": "/133/radios/13506/index_13506.m3u8"
+  },
+  {
+    "id": "1658",
+    "channel": "1658",
+    "title": "黔西南综合广播",
+    "province": "520000",
+    "category": "5",
+    "path": "/86/radios/11658/index_11658.m3u8"
+  },
+  {
+    "id": "435",
+    "channel": "435",
+    "title": "贵州音乐广播",
+    "province": "520000",
+    "category": "5",
+    "path": "/61/radios/10435/index_10435.m3u8"
+  },
+  {
+    "id": "400",
+    "channel": "400",
+    "title": "天籁古典",
+    "province": "410000",
+    "category": "5",
+    "path": "/60/radios/12806/index_12806.m3u8"
+  },
+  {
+    "id": "1244",
+    "channel": "1244",
+    "title": "快乐903私家车广播",
+    "province": "410000",
+    "category": "5",
+    "path": "/85/radios/11244/index_11244.m3u8"
+  },
+  {
+    "id": "1522",
+    "channel": "1522",
+    "title": "南阳好朋友892汽车音乐电台",
+    "province": "410000",
+    "category": "5",
+    "path": "/86/radios/11522/index_11522.m3u8"
+  },
+  {
+    "id": "2097",
+    "channel": "2097",
+    "title": "登封生活广播",
+    "province": "410000",
+    "category": "5",
+    "path": "/89/radios/12097/index_12097.m3u8"
+  },
+  {
+    "id": "2277",
+    "channel": "2277",
+    "title": "新密人民广播电台FM92.8",
+    "province": "410000",
+    "category": "5",
+    "path": "/90/radios/12277/index_12277.m3u8"
+  },
+  {
+    "id": "1023",
+    "channel": "1023",
+    "title": "河南影视广播·My Radio",
+    "province": "410000",
+    "category": "5",
+    "path": "/81/radios/11023/index_11023.m3u8"
+  },
+  {
+    "id": "1247",
+    "channel": "1247",
+    "title": "郑州文体旅游广播",
+    "province": "410000",
+    "category": "5",
+    "path": "/76/radios/11247/index_11247.m3u8"
+  },
+  {
+    "id": "1243",
+    "channel": "1243",
+    "title": "安阳生活广播",
+    "province": "410000",
+    "category": "5",
+    "path": "/88/radios/11243/index_11243.m3u8"
+  },
+  {
+    "id": "1835",
+    "channel": "1835",
+    "title": "好音乐102.3",
+    "province": "410000",
+    "category": "5",
+    "path": "/57/radios/11835/index_11835.m3u8"
+  },
+  {
+    "id": "1842",
+    "channel": "1842",
+    "title": "国风国潮FM105.9",
+    "province": "410000",
+    "category": "5",
+    "path": "/84/radios/11842/index_11842.m3u8"
+  },
+  {
+    "id": "1839",
+    "channel": "1839",
+    "title": "三门峡交通文艺广播",
+    "province": "410000",
+    "category": "5",
+    "path": "/80/radios/11839/index_11839.m3u8"
+  },
+  {
+    "id": "3464",
+    "channel": "3464",
+    "title": "北安综合广播",
+    "province": "230000",
+    "category": "5",
+    "path": "/65/radios/13464/index_13464.m3u8"
+  },
+  {
+    "id": "3364",
+    "channel": "3364",
+    "title": "Easy Fm",
+    "province": "430000",
+    "category": "5",
+    "path": "/129/radios/13412/index_13412.m3u8"
+  },
+  {
+    "id": "3446",
+    "channel": "3446",
+    "title": "衡阳FM105.6音乐电台",
+    "province": "430000",
+    "category": "5",
+    "path": "/69/radios/13446/index_13446.m3u8"
+  },
+  {
+    "id": "1794",
+    "channel": "1794",
+    "title": "靖州人民广播电台",
+    "province": "430000",
+    "category": "5",
+    "path": "/87/radios/11794/index_11794.m3u8"
+  },
+  {
+    "id": "2022",
+    "channel": "2022",
+    "title": "长沙925音乐台",
+    "province": "430000",
+    "category": "5",
+    "path": "/67/radios/12022/index_12022.m3u8"
+  },
+  {
+    "id": "1531",
+    "channel": "1531",
+    "title": "长沙音乐广播",
+    "province": "430000",
+    "category": "5",
+    "path": "/67/radios/11531/index_11531.m3u8"
+  },
+  {
+    "id": "1961",
+    "channel": "1961",
+    "title": "江源广播",
+    "province": "220000",
+    "category": "5",
+    "path": "/83/radios/11961/index_11961.m3u8"
+  },
+  {
+    "id": "1274",
+    "channel": "1274",
+    "title": "长春UFM880",
+    "province": "220000",
+    "category": "5",
+    "path": "/85/radios/11274/index_11274.m3u8"
+  },
+  {
+    "id": "1827",
+    "channel": "1827",
+    "title": "庄河广播",
+    "province": "210000",
+    "category": "5",
+    "path": "/87/radios/11827/index_11827.m3u8"
+  },
+  {
+    "id": "3462",
+    "channel": "3462",
+    "title": "兴和县广播电视台综合广播FM87.9",
+    "province": "150000",
+    "category": "5",
+    "path": "/66/radios/13462/index_13462.m3u8"
+  },
+  {
+    "id": "996",
+    "channel": "996",
+    "title": "临沂音乐广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/83/radios/10996/index_10996.m3u8"
+  },
+  {
+    "id": "997",
+    "channel": "997",
+    "title": "临沂私家车广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/83/radios/10997/index_10997.m3u8"
+  },
+  {
+    "id": "1593",
+    "channel": "1593",
+    "title": "金乡之声",
+    "province": "370000",
+    "category": "5",
+    "path": "/86/radios/11593/index_11593.m3u8"
+  },
+  {
+    "id": "2382",
+    "channel": "2382",
+    "title": "莱西市广播电视台广播节目",
+    "province": "370000",
+    "category": "5",
+    "path": "/90/radios/12382/index_12382.m3u8"
+  },
+  {
+    "id": "3305",
+    "channel": "3305",
+    "title": "FM92.8历城音乐广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/87/radios/13305/index_13305.m3u8"
+  },
+  {
+    "id": "980",
+    "channel": "980",
+    "title": "滨州交通音乐广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/89/radios/10980/index_10980.m3u8"
+  },
+  {
+    "id": "981",
+    "channel": "981",
+    "title": "滨州文艺广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/89/radios/10981/index_10981.m3u8"
+  },
+  {
+    "id": "977",
+    "channel": "977",
+    "title": "德州交通音乐广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/69/radios/12342/index_12342.m3u8"
+  },
+  {
+    "id": "2179",
+    "channel": "2179",
+    "title": "潍坊音乐广播",
+    "province": "370000",
+    "category": "5",
+    "path": "/82/radios/12179/index_12179.m3u8"
+  },
+  {
+    "id": "1582",
+    "channel": "1582",
+    "title": "动感955",
+    "province": "370000",
+    "category": "5",
+    "path": "/70/radios/11582/index_11582.m3u8"
+  },
+  {
+    "id": "3426",
+    "channel": "3426",
+    "title": "晋城音乐广播魅力1021",
+    "province": "140000",
+    "category": "5",
+    "path": "/131/radios/13654/index_13654.m3u8"
+  },
+  {
+    "id": "560",
+    "channel": "560",
+    "title": "唐诗电台",
+    "province": "610000",
+    "category": "5",
+    "path": "/70/radios/10560/index_10560.m3u8"
+  },
+  {
+    "id": "1806",
+    "channel": "1806",
+    "title": "安康交通旅游音乐广播",
+    "province": "610000",
+    "category": "5",
+    "path": "/88/radios/11806/index_11806.m3u8"
+  },
+  {
+    "id": "1919",
+    "channel": "1919",
+    "title": "渭南交通广播",
+    "province": "610000",
+    "category": "5",
+    "path": "/89/radios/11920/index_11920.m3u8"
+  },
+  {
+    "id": "1107",
+    "channel": "1107",
+    "title": "宜宾私家车广播",
+    "province": "510000",
+    "category": "5",
+    "path": "/84/radios/11107/index_11107.m3u8"
+  },
+  {
+    "id": "2214",
+    "channel": "2214",
+    "title": "西昌人民广播电台",
+    "province": "510000",
+    "category": "5",
+    "path": "/89/radios/12214/index_12214.m3u8"
+  },
+  {
+    "id": "2401",
+    "channel": "2401",
+    "title": "城市96.5",
+    "province": "510000",
+    "category": "5",
+    "path": "/65/radios/12401/index_12401.m3u8"
+  },
+  {
+    "id": "1600",
+    "channel": "1600",
+    "title": "年代音乐1022",
+    "province": "510000",
+    "category": "5",
+    "path": "/62/radios/11600/index_11600.m3u8"
+  },
+  {
+    "id": "1545",
+    "channel": "1545",
+    "title": "德阳经济生活广播",
+    "province": "510000",
+    "category": "5",
+    "path": "/72/radios/11545/index_11545.m3u8"
+  },
+  {
+    "id": "1782",
+    "channel": "1782",
+    "title": "乐山音乐交通广播",
+    "province": "510000",
+    "category": "5",
+    "path": "/69/radios/11782/index_11782.m3u8"
+  },
+  {
+    "id": "2300",
+    "channel": "2300",
+    "title": "乌鲁木齐旅游音乐广播",
+    "province": "650000",
+    "category": "5",
+    "path": "/78/radios/12300/index_12300.m3u8"
+  },
+  {
+    "id": "3324",
+    "channel": "3324",
+    "title": "石榴花音乐联盟-FM102.5",
+    "province": "650000",
+    "category": "5",
+    "path": "/57/radios/13324/index_13324.m3u8"
+  },
+  {
+    "id": "3328",
+    "channel": "3328",
+    "title": "石榴花音乐联盟-FM95.8",
+    "province": "650000",
+    "category": "5",
+    "path": "/55/radios/13328/index_13328.m3u8"
+  },
+  {
+    "id": "3325",
+    "channel": "3325",
+    "title": "石榴花音乐联盟-FM101.8",
+    "province": "650000",
+    "category": "5",
+    "path": "/57/radios/13325/index_13325.m3u8"
+  },
+  {
+    "id": "3327",
+    "channel": "3327",
+    "title": "石榴花音乐联盟-FM107.5",
+    "province": "650000",
+    "category": "5",
+    "path": "/57/radios/13327/index_13327.m3u8"
+  },
+  {
+    "id": "3330",
+    "channel": "3330",
+    "title": "石榴花音乐联盟-FM106.7",
+    "province": "650000",
+    "category": "5",
+    "path": "/55/radios/13330/index_13330.m3u8"
+  },
+  {
+    "id": "3326",
+    "channel": "3326",
+    "title": "石榴花音乐联盟-FM96.6",
+    "province": "650000",
+    "category": "5",
+    "path": "/57/radios/13326/index_13326.m3u8"
+  },
+  {
+    "id": "3331",
+    "channel": "3331",
+    "title": "石榴花音乐联盟-FM107.8",
+    "province": "650000",
+    "category": "5",
+    "path": "/57/radios/13331/index_13331.m3u8"
+  },
+  {
+    "id": "3329",
+    "channel": "3329",
+    "title": "石榴花音乐联盟-FM94.9",
+    "province": "650000",
+    "category": "5",
+    "path": "/55/radios/13329/index_13329.m3u8"
+  }
+]
