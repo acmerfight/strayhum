@@ -5,7 +5,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 
 const directory = 'https://www.radio.cn/pc-portal/erji/radioStation.html';
 export const stations = JSON.parse(readFileSync(new URL('./yunting-stations.json', import.meta.url)))
-  .map(([id, province, channel, title, path]) => ({id, province, channel, title, path}));
+  .map(([id, province, channel, title, path, category = '0']) => ({id, province, channel, title, path, category}));
 
 export function playlist(station, data) {
   if (!Array.isArray(data)) return null;
@@ -23,6 +23,14 @@ export function playlist(station, data) {
 }
 
 export async function visit(browser, targets, onStation) {
+  // A province's “all” view can omit stations visible in a specific category.
+  for (const category of new Set(targets.map(s => s.category))) {
+    await visitCategory(browser, category, targets.filter(s => s.category === category), onStation);
+  }
+}
+
+async function visitCategory(browser, category, targets, onStation) {
+  if (!/^\d+$/.test(category)) throw Error('Invalid Yunting category');
   const page = await browser.newPage();
   try {
     await page.route('**/*', route => {
@@ -33,6 +41,9 @@ export async function visit(browser, targets, onStation) {
       return allowed ? route.continue() : route.abort();
     });
     await page.goto(directory, {waitUntil:'domcontentloaded'});
+    if (category !== '0') {
+      await page.locator(`[onclick*="chooseType('${category}')"]`).click({timeout:12000});
+    }
     for (const province of new Set(targets.map(s => s.province))) {
       if (!/^\d{6}$/.test(province)) throw Error('Invalid Yunting province');
       const option = page.locator(`[onclick*="chooseLocal('${province}')"]`);
@@ -43,7 +54,7 @@ export async function visit(browser, targets, onStation) {
             const u = new URL(r.url());
             return r.request().method() === 'GET' && u.origin === 'https://ytmsout.radio.cn' &&
               u.pathname === '/web/appBroadcast/list' && u.searchParams.get('provinceCode') === province &&
-              u.searchParams.get('categoryId') === '0';
+              u.searchParams.get('categoryId') === category;
           }, {timeout:12000}),
           option.click({timeout:12000}),
         ]);

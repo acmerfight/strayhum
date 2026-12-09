@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { stations, inspect, visit } from './yunting-origin.js';
 
-const ids = new Set(process.argv.slice(2));
+const requested = process.argv.slice(2);
+const ids = new Set(requested.length ? requested : (process.env.IDS || '').split(',').map(s => s.trim()).filter(Boolean));
 const targets = ids.size ? stations.filter(s => ids.has(s.id)) : stations;
 if (!targets.length || (ids.size && ids.size !== targets.length)) throw Error('Unknown Yunting station ID');
 const browser = await chromium.launch({

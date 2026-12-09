@@ -47,6 +47,7 @@ jobs:
         if: inputs.audit == 'yunting'
         env:
           CHANNEL: chrome
+          IDS: ${{ inputs.ids }}
         run: |
           curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt
           cat location.txt
