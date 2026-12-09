@@ -91,6 +91,17 @@ const queue = [
   "https://live1b.kxm.xmtv.cn/aac_xmyybf_1b/playlist.m3u8"
  ],
  [
+  "off226",
+  "off226",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://satellitepull.cnr.cn/live/wx32hubyygb/playlist.m3u8"
+ ],
+ [
   "off243",
   "off243",
   "",
@@ -102,6 +113,28 @@ const queue = [
   "https://radio.pull.hebtv.com/live/hebyy.m3u8"
  ],
  [
+  "off341",
+  "off341",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://satellitepull.cnr.cn/live/wxsxxyygb/playlist.m3u8"
+ ],
+ [
+  "off351",
+  "off351",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://satellitepull.cnr.cn/live/wx32nmgyygb/playlist.m3u8"
+ ],
+ [
   "off490",
   "off490",
   "",
@@ -111,6 +144,61 @@ const queue = [
   null,
   null,
   "https://lzlive.vojs.cn/2wtSfrS/92/live.m3u8"
+ ],
+ [
+  "off758",
+  "off758",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://stream3.xiancity.cn/4/sd/live.m3u8"
+ ],
+ [
+  "off64",
+  "off64",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://satellitepull.cnr.cn/live/wxahyygb/playlist.m3u8"
+ ],
+ [
+  "off428",
+  "off428",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://stream3.hljtv.com/hljrdyy/playlist.m3u8"
+ ],
+ [
+  "off664",
+  "off664",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://stream2.qhbtv.com/jtyy/playlist.m3u8"
+ ],
+ [
+  "off717",
+  "off717",
+  "",
+  "CN",
+  null,
+  null,
+  null,
+  null,
+  "https://stream.bbrtv.com/hls/rCjJ4Y1MR/rCjJ4Y1MR_live.m3u8"
  ],
  [
   "17",
@@ -696,268 +784,103 @@ const queue = [
   "https://tingfm.net/wp-json/query/wndt_streams?post_id=11247&in_web=true"
  ],
  [
-  "xm17",
-  "xm17",
+  "xm341",
+  "xm341",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/95/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/867/64.m3u8?transcode=ts"
  ],
  [
-  "xm58",
-  "xm58",
+  "xm617",
+  "xm617",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/55/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/799/64.m3u8?transcode=ts"
  ],
  [
-  "xm69",
-  "xm69",
+  "xm758",
+  "xm758",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/141/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/1442/64.m3u8?transcode=ts"
  ],
  [
-  "xm153",
-  "xm153",
+  "xm1281",
+  "xm1281",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/966/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/493/64.m3u8?transcode=ts"
  ],
  [
-  "xm206",
-  "xm206",
+  "xm64",
+  "xm64",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/530/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/136/64.m3u8?transcode=ts"
  ],
  [
-  "xm252",
-  "xm252",
+  "xm428",
+  "xm428",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/504/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/379/64.m3u8?transcode=ts"
  ],
  [
-  "xm377",
-  "xm377",
+  "xm717",
+  "xm717",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/904/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/301/64.m3u8?transcode=ts"
  ],
  [
-  "xm386",
-  "xm386",
+  "xm11116",
+  "xm11116",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/906/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/1664/64.m3u8?transcode=ts"
  ],
  [
-  "xm598",
-  "xm598",
+  "xm11247",
+  "xm11247",
   "",
   "CN",
   null,
   null,
   null,
   null,
-  "https://live.ximalaya.com/radio-first-page-app/live/475/64.m3u8?transcode=ts"
- ],
- [
-  "xm4041",
-  "xm4041",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/1878/64.m3u8?transcode=ts"
- ],
- [
-  "xm11112",
-  "xm11112",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/1504/64.m3u8?transcode=ts"
- ],
- [
-  "xm11418",
-  "xm11418",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/642/64.m3u8?transcode=ts"
- ],
- [
-  "xm57",
-  "xm57",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/54/64.m3u8?transcode=ts"
- ],
- [
-  "xm159",
-  "xm159",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/2802/64.m3u8?transcode=ts"
- ],
- [
-  "xm243",
-  "xm243",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/494/64.m3u8?transcode=ts"
- ],
- [
-  "xm490",
-  "xm490",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/538/64.m3u8?transcode=ts"
- ],
- [
-  "xm534",
-  "xm534",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/65/64.m3u8?transcode=ts"
- ],
- [
-  "xm580",
-  "xm580",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/886/64.m3u8?transcode=ts"
- ],
- [
-  "xm789",
-  "xm789",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/257/64.m3u8?transcode=ts"
- ],
- [
-  "xm976",
-  "xm976",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/1845/64.m3u8?transcode=ts"
- ],
- [
-  "xm10983",
-  "xm10983",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/329/64.m3u8?transcode=ts"
- ],
- [
-  "xm11029",
-  "xm11029",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/742/64.m3u8?transcode=ts"
- ],
- [
-  "xm112",
-  "xm112",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/74/64.m3u8?transcode=ts"
- ],
- [
-  "xm223",
-  "xm223",
-  "",
-  "CN",
-  null,
-  null,
-  null,
-  null,
-  "https://live.ximalaya.com/radio-first-page-app/live/53/64.m3u8?transcode=ts"
+  "https://live.ximalaya.com/radio-first-page-app/live/2806/64.m3u8?transcode=ts"
  ]
 ];
 if (!queue.length || (ids && ids.size !== queue.length)) throw Error('Check audit IDs');
@@ -1026,6 +949,7 @@ async function trial([id,,,,,,,,direct]) {
   console.log(JSON.stringify(result));
 }
 try {
+  if (process.env.CONTROL) queue.splice(0, queue.length, ...[["f82a41ce-251d-459a-bee9-4e2efd5c3982", "", "", "CN", null, null, null, null, "https://lhttp.qtfm.cn/live/332/64k.mp3"], ["0c2da55a-4ea0-45a6-b3a9-b8281dca1b2f", "", "", "CN", null, null, null, null, "https://lhttp-hw.qtfm.cn/live/267/64k.mp3"], ["c05ff130-8e23-43fa-b44b-d9c4da056041", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/273/64k.mp3?app_id=web"], ["c177b5ee-8500-11e9-aa30-52543be04c81", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/1271/64k.mp3"], ["1e40e0e6-43e9-4f34-9c44-b00d81b1d6fa", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/1149/64k.mp3"], ["e62533b7-b404-433e-a388-26c5fc519002", "", "", "CN", null, null, null, null, "https://lhttp.qtfm.cn/live/1947/64k.mp3"], ["3e52700f-c0ed-4c30-b53b-ae1912a2164b", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/2803/64k.mp3"], ["ff4cde12-7513-11e9-af37-52543be04c81", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/2779/64k.mp3"], ["47881417-36f8-4fe0-ab6a-c6e5cf2d1a58", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/1185/64k.mp3"], ["e6738a6d-977d-46b6-a2a6-11dff5f6109f", "", "", "CN", null, null, null, null, "https://lhttp.qtfm.cn/live/1929/64k.mp3"], ["1697206a-f8d9-466b-8d65-7223966bff4a", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/4601/64k.mp3"], ["9fed76be-4d4f-4956-a766-7eae9647f025", "", "", "CN", null, null, null, null, "https://lhttp.qingting.fm/live/4581/64k.mp3"]]);
   await Promise.all(Array.from({length:Math.min(queue.length,jobs)},async (_,i) => {
     await wait(i*350);
     while (queue.length) { await trial(queue.shift()); await wait(350); }

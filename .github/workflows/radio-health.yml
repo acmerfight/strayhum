@@ -46,13 +46,17 @@ jobs:
         run: |
           curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt || echo 'Unverified egress' > location.txt
           cat location.txt
+          env CONTROL=1 JOBS=1 SECONDS=10 node web/test/audit-radio.js > control.jsonl &
+          control_pid=$!
           env SECONDS="$SECONDS_TARGET" node web/test/audit-radio.js > results.jsonl
+          wait "$control_pid"
           jq -s '{total:length, passed:map(select(.ok))|length, harness:map(select(.error=="harness"))|length}' results.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: transport
           path: |
+            control.jsonl
             location.txt
             results.jsonl
           retention-days: 14
