@@ -351,6 +351,231 @@ export const tingStations = [
     post: 20202,
     path: '/81/radios/21583/index_21583.m3u8',
   },
+  { // 苏州交通广播
+    id: 'd09dc899-4d3e-47f1-abca-6553b0cefa06',
+    post: 535,
+    path: '/70/radios/20698/index_20698.m3u8',
+  },
+  { // 大庆交通广播
+    id: '79ab918a-043f-466c-bd60-bc7604fc49ad',
+    post: 435,
+    path: '/74/radios/12466/index_12466.m3u8',
+  },
+  { // 绵阳交通广播
+    id: '7c324c51-e328-4401-91b0-241ea01909f0',
+    post: 11032,
+    path: '/78/radios/12306/index_12306.m3u8',
+  },
+  { // 宿迁交通广播
+    id: '54227eea-2472-44bd-a8ad-92127f41128a',
+    post: 11003,
+    path: '/78/radios/21321/index_21321.m3u8',
+  },
+  { // 常州交通广播
+    id: '12885e21-63c8-4707-9a28-26baeb5f83f7',
+    post: 528,
+    path: '/78/radios/21607/index_21607.m3u8',
+  },
+  { // 东营生活广播 FM96.9
+    id: '4621dc9c-f4aa-44d0-a347-fbbe213cc7b9',
+    post: 16576,
+    path: '/88/radios/21577/index_21577.m3u8',
+  },
+  { // 枣庄交通文艺广播
+    id: 'bb0dcca9-0248-480d-92b6-34374f2af47e',
+    post: 651,
+    path: '/70/radios/21001/index_21001.m3u8',
+  },
+  { // 海宁大潮之声 FM96
+    id: '5b94045f-e088-460b-9480-e181219d777e',
+    post: 16501,
+    path: '/73/radios/21629/index_21629.m3u8',
+  },
+  { // 邯郸交通广播
+    id: 'ecd818c7-08e0-406e-b506-44e2ffe26c33',
+    post: 264,
+    path: '/89/radios/20775/index_20775.m3u8',
+  },
+  { // 长春城市生活广播 FM106.3
+    id: '04dde234-7c54-11ea-8a3b-52543be04c81',
+    post: 11554,
+    path: '/83/radios/20830/index_20830.m3u8',
+  },
+  { // 泉州交通广播 FM90.4
+    id: '6b2860e0-8253-4cf6-a834-4da7d0af7804',
+    post: 1016,
+    path: '/69/radios/21205/index_21205.m3u8',
+  },
+  { // 周口综合广播
+    id: '183c03ce-2f2f-4908-8783-90be6b817284',
+    post: 16393,
+    path: '/86/radios/21519/index_21519.m3u8',
+  },
+  { // 包头交通广播
+    id: '51ff0c65-86bf-444d-abc4-9bd3318ee4b7',
+    post: 363,
+    path: '/78/radios/20804/index_20804.m3u8',
+  },
+  { // 宜昌音乐广播 FM100.6
+    id: '3f8bbb0a-3764-468b-a717-2e70ac9e3112',
+    post: 13844,
+    path: '/75/radios/21033/index_21033.m3u8',
+  },
+  { // 南宁交通广播 FM107.4
+    id: '4996a5dd-0eaa-4268-a35d-6251ea0d80b9',
+    post: 11256,
+    path: '/82/radios/21090/index_21090.m3u8',
+  },
+  { // 阳泉交通广播
+    id: '0b95579d-fdce-44e0-8262-006c83b01da1',
+    post: 16597,
+    path: '/90/radios/20799/index_20799.m3u8',
+  },
+  { // 四川城市之音
+    id: '7dcaf0ff-6dbc-4881-a2d7-48731adcad26',
+    post: 164,
+    path: '/62/radios/20450/index_20450.m3u8',
+  },
+  { // 上海戏曲广播
+    id: '739a3d6b-5c50-472f-8f0a-6f2d6158a19b',
+    post: 55,
+    path: '/69/radios/21314/index_21314.m3u8',
+  },
+  { // 徐州音乐广播 FM91.9
+    id: 'f4e04ea4-c270-44b9-9bf7-5ed72cd587b3',
+    post: 11220,
+    path: '/76/radios/21503/index_21503.m3u8',
+  },
+  { // 宿迁汽车音乐台
+    id: 'e243ceba-015e-4f06-9c0e-c1fc67f368b6',
+    post: 16416,
+    path: '/78/radios/21323/index_21323.m3u8',
+  },
+  { // 吴江综合广播 FM89.1
+    id: 'e9cdb8b4-8f6b-46aa-8438-459c613e4715',
+    post: 20023,
+    path: '/80/radios/21624/index_21624.m3u8',
+  },
+  { // 衡阳综合广播 FM98.9
+    id: '69b063aa-fd65-45dc-9047-b1a50cd46ffc',
+    post: 11072,
+    path: '/79/radios/21417/index_21417.m3u8',
+  },
+  { // 宿州交通音乐广播 FM96.1
+    id: 'd20646c9-df84-4fbf-a418-6936abb21af5',
+    post: 11102,
+    path: '/86/radios/21335/index_21335.m3u8',
+  },
+  { // 潍坊城市之声 FM100.8
+    id: '079b1fb9-3cfa-4d63-b0c2-80b728bcb194',
+    post: 11251,
+    path: '/79/radios/11774/index_11774.m3u8',
+  },
+  { // 靖江交通音乐广播
+    id: '4c48f89d-f88c-41d0-8d7d-bd8f024b20fc',
+    post: 11412,
+    path: '/67/radios/20432/index_20432.m3u8',
+  },
+  { // 济宁交通文艺广播
+    id: '01ddf936-2eba-4ecb-ae73-abbbf59bc6d3',
+    post: 11429,
+    path: '/78/radios/21237/index_21237.m3u8',
+  },
+  { // 衡水文艺广播 FM96.1
+    id: '4b54d874-1337-441b-8348-e3a87d46e809',
+    post: 13459,
+    path: '/60/radios/20389/index_20389.m3u8',
+  },
+  { // 江西潮台969
+    id: '44fbcc1f-c631-4607-ba0e-0cd178d36de0',
+    post: 13684,
+    path: '/64/radios/21235/index_21235.m3u8',
+  },
+  { // 杭州交通广播 FM91.8
+    id: '078035fb-1bb2-44bd-87d7-1044b18b9e67',
+    post: 16489,
+    path: '/81/radios/20924/index_20924.m3u8',
+  },
+  { // 济宁生活广播 FM107
+    id: '63c5d94b-2acb-42a6-b961-fa4250a5a4ee',
+    post: 16571,
+    path: '/74/radios/21011/index_21011.m3u8',
+  },
+  { // 太原老年之声广播
+    id: 'ac2453f0-fb06-4f69-8580-c5fddff042e9',
+    post: 16598,
+    path: '/82/radios/21227/index_21227.m3u8',
+  },
+  { // 山西文艺广播 FM101.5
+    id: '14ca09aa-9291-4ebc-b0f9-0ff427a93f1b',
+    post: 583,
+    path: '/71/radios/20636/index_20636.m3u8',
+  },
+  { // 太原交通广播 FM107
+    id: 'ba4e687f-d644-4db7-acd8-64c02e8b9137',
+    post: 585,
+    path: '/72/radios/20797/index_20797.m3u8',
+  },
+  { // 周口交通广播 FM89.3
+    id: '8b6a9237-6669-4a2b-968f-3a65c9dc99b4',
+    post: 609,
+    path: '/89/radios/21015/index_21015.m3u8',
+  },
+  { // 烟台音乐广播 FM105.9
+    id: 'd063d8b6-e0cc-45e5-a94d-76a917286d88',
+    post: 622,
+    path: '/77/radios/21377/index_21377.m3u8',
+  },
+  { // 青海经济生活广播
+    id: '45241a46-ec21-4f0d-998d-4b4fb82f7313',
+    post: 665,
+    path: '/70/radios/20617/index_20617.m3u8',
+  },
+  { // 海南国际旅游岛之声
+    id: '4e8a35e1-0081-4bbb-9908-9537e7cafb03',
+    post: 1075,
+    path: '/69/radios/21099/index_21099.m3u8',
+  },
+  { // 长沙新闻广播 FM105
+    id: '6cca27c2-7ce8-4b12-b908-f54f7c70fc95',
+    post: 1036,
+    path: '/out/CSXWGB-H/index.m3u8',
+  },
+  { // 台州音乐广播 FM100.1
+    id: '6270f3ce-e90d-45bf-9a3c-a8bd992a275f',
+    post: 16481,
+    path: '/87/radios/20906/index_20906.m3u8',
+  },
+  { // 合肥文艺广播 FM87.6
+    id: '8e4e5c5d-2aac-4a3c-9cea-10b56ad644f8',
+    post: 16709,
+    path: '/81/radios/21277/index_21277.m3u8',
+  },
+  { // 重庆永川之声 FM100.7
+    id: '05575706-4776-42e1-a760-2ca2f8dd5def',
+    post: 11222,
+    path: '/85/radios/21451/index_21451.m3u8',
+  },
+  { // 南阳交通广播
+    id: '24053de2-301c-47ad-80b8-3c3f0fbfe9c6',
+    post: 601,
+    path: '/77/radios/21408/index_21408.m3u8',
+  },
+  { // 南昌交通广播 FM95.1
+    id: '1d1d39a0-9653-471f-af01-45a390e74308',
+    post: 724,
+    path: '/67/radios/20975/index_20975.m3u8',
+  },
+  { // 广州GZFM88.0
+    id: '1b3f96d9-d1f8-11e9-a861-52543be04c81',
+    post: 791,
+    path: '/71/radios/20729/index_20729.m3u8',
+  },
+  { // 邯郸都市生活广播
+    id: '7b19084a-18f8-4c9f-8b2b-190a23274570',
+    post: 16361,
+    path: '/89/radios/21222/index_21222.m3u8',
+  },
 ].map(station => ({
   ...station, url: `https://tingfm.net/wp-json/query/wndt_streams?post_id=${station.post}&in_web=true`,
 }));
