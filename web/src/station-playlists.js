@@ -736,6 +736,46 @@ export const tingStations = [
     post: 14114,
     path: '/74/radios/21887/index_21887.m3u8',
   },
+  { // 临海人民广播电台
+    id: '89fc2191-e11f-4007-a206-28ef2a1033bf',
+    post: 11144,
+    path: '/62/radios/22160/index_22160.m3u8',
+  },
+  { // 宜昌魅力930
+    id: '2f89772b-0ec5-5853-aadb-d8fd658128d5',
+    post: 11250,
+    path: '/71/radios/12281/index_12281.m3u8',
+  },
+  { // 保定经典964
+    id: '239166b8-b833-57ef-8cba-316c099a4e11',
+    post: 16360,
+    path: '/85/radios/21219/index_21219.m3u8',
+  },
+  { // 北京969经典调频
+    id: '6c208291-5890-5cf0-9b6f-016c2d133f58',
+    post: 946,
+    path: '/76/radios/21254/index_21254.m3u8',
+  },
+  { // 郑州文体旅游广播
+    id: '75e8a270-df28-419e-9c1d-4e4b91bd229b',
+    post: 13518,
+    path: '/76/radios/21247/index_21247.m3u8',
+  },
+  { // 长春UFM880
+    id: 'e18a1d86-7c54-11ea-8a3b-52543be04c81',
+    post: 16638,
+    path: '/85/radios/21274/index_21274.m3u8',
+  },
+  { // 德阳经济生活广播
+    id: '1d7d4de8-c2f1-47fe-81c8-7cadd6c1e0e2',
+    post: 11450,
+    path: '/72/radios/21545/index_21545.m3u8',
+  },
+  { // 渭南交通广播
+    id: '46b06bb7-69e7-57bd-82d8-f672909d99b8',
+    post: 16658,
+    path: '/89/radios/21920/index_21920.m3u8',
+  },
 ].map(station => ({
   ...station, url: `https://tingfm.net/wp-json/query/wndt_streams?post_id=${station.post}&in_web=true`,
 }));
