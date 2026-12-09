@@ -8,7 +8,7 @@ import { verifyOnAir } from './on-air-smoke.js';
 import { verifyLandingRecovery, verifyRecovery } from './recovery-smoke.js';
 import { buildCatalog } from '../cn-catalog.js';
 
-const { fields, rows, picks, cnPlayback, cnDeferred = [], cnSources = {} } = JSON.parse(buildCatalog());
+const { fields, rows, picks, cnPlayback, cnDeferred = [], cnSources = {}, backups = {} } = JSON.parse(buildCatalog());
 const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
 const stations = rows.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
 const streams = new Map(stations.map(s => [s.url, s]));
@@ -46,7 +46,9 @@ async function verify(page, region, openingPool, preferred) {
   const seen = [];
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  await page.route(u => streams.has(u.href), route => route.abort('failed'));
+  const fallback = backups[region] ?? {};
+  const backupUrls = new Set(Object.values(fallback).map(line => line.url));
+  await page.route(u => streams.has(u.href) || backupUrls.has(u.href), route => route.abort('failed'));
   await page.goto(url.href, { waitUntil: 'domcontentloaded' });
   await page.locator('body.ready').waitFor();
   // Select the last opener through the homepage and let actual retries run.
@@ -57,6 +59,9 @@ async function verify(page, region, openingPool, preferred) {
     }, { capture: true, once: true });
   }, 1 - 0.5 / openingPool.length);
   const thirdRequest = page.waitForRequest(req => {
+    // A retry of the same programme may also be another directory entry
+    // (e.g. Radio Paradise AAC). Only count a new station selection.
+    if (seen.length && fallback[seen.at(-1)]?.url === req.url()) return false;
     const station = streams.get(req.url());
     if (station && seen.at(-1) !== station.id) seen.push(station.id);
     return seen.length === 3;
