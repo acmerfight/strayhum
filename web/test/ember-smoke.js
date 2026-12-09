@@ -168,6 +168,12 @@ async function verifyHandoff(page, url) {
     !window.cancelled.hasAttribute('src')));
   await freeze();
   await page.waitForFunction(() => window.player.current !== window.original && !window.original.el.hasAttribute('src'));
+  const gainChange = await page.evaluate(() => {
+    const before = window.original.graph.level.gain.value;
+    const after = window.player.current.graph.level.gain.value;
+    return Math.abs(20 * Math.log10(after / before));
+  });
+  assert.ok(gainChange < 0.5, 'the same signal keeps its level across a handoff');
   const credit = await page.evaluate(() => window.credit);
   await page.waitForFunction(previous => window.credit > previous, credit);
   assert.ok(await page.evaluate(() => window.player.current.clock === window.arc &&

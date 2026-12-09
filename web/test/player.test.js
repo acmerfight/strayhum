@@ -185,3 +185,27 @@ test('slow landings ramp directly to full gain in one second', () => {
   player.fadeIn(1, { quick: true });
   assert.deepEqual(points, [[0, 10], [1, 11]]);
 });
+
+test('stopping fades audible audio and cancels a switch queued during the fade', async t => {
+  const { player, elements } = controlledPlayer(t);
+  const first = player.connect(station);
+  elements[0].dispatchEvent(new Event('playing'));
+  const c = await first;
+  player.ctx.currentTime = 10;
+  const points = [];
+  c.graph.fade.gain = {
+    value: 0.7,
+    cancelScheduledValues() {},
+    setValueAtTime: (...point) => points.push(point),
+    linearRampToValueAtTime: (...point) => points.push(point),
+  };
+  const switching = player.connect({ id: 'other', url: 'https://radio.test/other' });
+  assert.equal(player.current, null);
+  assert.ok(c.listen.signal.aborted);
+  assert.deepEqual(points, [[0.7, 10], [0, 10.06]]);
+  assert.ok(!c.el.released);
+  player.stop();
+  assert.equal(await switching, null);
+  assert.ok(c.el.released && c.graph.source.disconnected);
+  assert.equal(elements.length, 1);
+});

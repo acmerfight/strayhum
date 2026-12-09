@@ -45,6 +45,7 @@ const ATTEMPT_MS = 6500;
 const BACKUP_DELAY_MS = 2200;
 const STALL_HEDGE_MS = 3000;
 const HANDOFF_SECONDS = 0.4;
+const STOP_FADE_SECONDS = 0.06;
 const STALL_MS = 10000; // playback clock frozen this long = lost
 const SILENCE_MS = 18000; // measured silence this long = dead air
 const SILENCE_RMS = 0.001; // about -60 dBFS
@@ -60,6 +61,7 @@ export class Player {
     this.hints = new Map();
     this.pending = null;
     this.retiring = null;
+    this.stopping = null;
     this.buf = new Float32Array(1024);
     this.needleSound = true;
     this.cue = null;
@@ -232,6 +234,11 @@ export class Player {
   async start(station, first, second, stalled = null) {
     const token = new AbortController();
     this.token = token;
+    // Finish the old station's de-click ramp before opening the next stream.
+    if (this.stopping) {
+      await this.stopping;
+      if (this.token !== token) return null;
+    }
     const primary = this.openLine(station, first, token);
     let winner, delayTimer;
     try {
@@ -417,17 +424,17 @@ export class Player {
     previous.clock = null;
     // The two media clocks have unrelated origins, even for the same show.
     next.clock.sample(next.el.currentTime, performance.now() / 1000, false);
+    if (previous.graph && next.graph) {
+      next.ema = previous.ema;
+      next.graph.level.gain.setValueAtTime(previous.graph.level.gain.value, this.ctx.currentTime);
+    }
     this.retiring = previous;
     this.ramp(previous, 0, HANDOFF_SECONDS);
     this.ramp(next, 1, HANDOFF_SECONDS);
-    previous.release = setTimeout(() => this.finishHandoff(), HANDOFF_SECONDS * 1000);
-  }
-
-  finishHandoff() {
-    if (!this.retiring) return;
-    clearTimeout(this.retiring.release);
-    this.dispose(this.retiring);
-    this.retiring = null;
+    previous.release = setTimeout(() => {
+      this.dispose(previous);
+      this.retiring = null;
+    }, HANDOFF_SECONDS * 1000);
   }
 
   fadeIn(seconds = 2.4, { recovery = false, quick = false } = {}) {
@@ -612,11 +619,36 @@ export class Player {
 
   stop() {
     this.cancelPending();
-    this.finishHandoff();
     const c = this.current;
     if (!c) return;
     this.endListening(c);
     this.current = null;
-    this.dispose(c);
+    const outgoing = [c];
+    if (this.retiring) {
+      clearTimeout(this.retiring.release);
+      outgoing.push(this.retiring);
+      this.retiring = null;
+    }
+    const fading = [];
+    for (const line of outgoing) {
+      if (line.graph && this.ctx.state === 'running' && line.graph.fade.gain.value > 0 &&
+          this.volume && !line.el.paused && !line.el.ended && !line.el.muted && !line.lost) {
+        clearInterval(line.tick);
+        line.listen.abort();
+        this.ramp(line, 0, STOP_FADE_SECONDS);
+        fading.push(line);
+      } else {
+        this.dispose(line);
+      }
+    }
+    if (!fading.length) return;
+    // Leave a little headroom for the audio render thread to reach zero.
+    this.stopping = new Promise(resolve => {
+      setTimeout(() => {
+        for (const line of fading) this.dispose(line);
+        this.stopping = null;
+        resolve();
+      }, STOP_FADE_SECONDS * 1000 + 20);
+    });
   }
 }
