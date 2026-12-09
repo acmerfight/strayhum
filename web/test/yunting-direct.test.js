@@ -1,9 +1,11 @@
+import { tingStations } from '../src/radio-sources.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createResolver } from '../src/yunting.js';
-import { yuntingStations, needsStationPlaylist, stationPlaylist } from '../src/station-playlists.js';
+import { yuntingStations } from '../src/radio-sources.js';
+import { needsStationPlaylist, stationPlaylist } from '../src/station-playlists.js';
 
 const config = key => new Response("var key = '" + key + "'");
 const entry = (s, serial) => ({ contentId: Number(s.channel), title: s.title,

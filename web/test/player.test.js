@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { tingStations } from '../src/radio-sources.js';
 import { Player } from '../src/player.js';
 
 test('normal drops bring the programme in early and reconnections keep their shorter ramp', () => {
@@ -211,7 +212,6 @@ test('stopping fades audible audio and cancels a switch queued during the fade',
 });
 
 test('only an unusable cloud manifest gets one fresh lookup, never an access denial', async t => {
-  const { tingStations } = await import('../src/station-playlists.js');
   const station = tingStations[0];
   const { player, elements } = controlledPlayer(t);
   const stream = 'https://ytcast.radio.cn' + station.path + '?key=test&time=';

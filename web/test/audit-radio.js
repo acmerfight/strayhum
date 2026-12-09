@@ -23,7 +23,9 @@ if (process.env.INCLUDE_BACKUPS === '1') {
     if (backupUrl) queue.push({id, url:backupUrl, line:'backup'});
   }
 }
-const files = new Map(['../src/player.js','../src/yunting.js','../src/listening.js','../src/station-playlists.js',
+const files = new Map([
+  '../src/player.js','../src/listening.js','../src/station-playlists.js',
+  '../src/radio-sources.js','../src/yunting-url.js','../src/yunting.js',
   '../../worker/relay-sources.js','../node_modules/hls.js/dist/hls.light.min.mjs'].map(file =>
   [file.endsWith('.mjs') ? '/hls.mjs' : '/' + file.replace(/^(\.\.\/)+/, ''), readFileSync(new URL(file, import.meta.url))]));
 for (const name of ['legacy', '_md', '_u64', 'utils']) {

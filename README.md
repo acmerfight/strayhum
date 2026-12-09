@@ -27,7 +27,7 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
 
 - The page does not wait for the catalog: the opening stations are bundled
   with it (`virtual:opening`, built from `scripts/picks.json`), so the needle
-  can drop as soon as the catalog's headers say which region you are in, and a
+  can drop as soon as the page knows the listening region, and a
   tap before that is kept and played, not lost. The catalog is set up after
   the turn under way has landed, so it never stalls the ritual.
 - The stream connects while the record turns. When the needle lands, surface
@@ -56,7 +56,8 @@ Design choices here follow `reports/strayhum 大师级体验优化调研.md`.
   choosing the music). The intro’s “Drop the needle” button draws uniformly
   from the stations listed in `openers`. Night only narrows that list to
   stations where it is night. If the stream fails to start, the next attempt
-  draws from the remaining eligible openers. Touching the resting needle
+  draws from the remaining eligible openers, then other picks and finally
+  the rest of the directory if the earlier groups are empty. Touching the resting needle
   uses the same opening list. Anywhere draws from three disjoint groups in the
   current region: 50% openers, 40% other editorial picks, 10% other stations.
   Each eligible station in the selected group has an equal chance. Empty
@@ -139,71 +140,32 @@ and older pages fall back to the catalog's `X-Strayhum-Region` header. A mainlan
 selection. Use `/?region=cn` or `/?region=global` to override it, including
 when a proxy routes the website and the streams differently.
 
-### Directory and editorial membership
+### Directory and stream selection
 
-中国大陆的每一份名单，都是对应全球名单中通过北京直连测试的电台子集。这条规则覆盖完整目录、精选和首播，按大陆用户实际播放的完整 URL 核验，包括电台直连和获准的本站转发。
+Global station IDs define the directory, editorial picks and opening list.
+Mainland listeners get a subset of each. A verified short check admits a station
+to the mainland directory. Picks and openers need at least one clean minute.
+Recent slow starts or stalls can further restrict mainland recommendations
+for stations based in mainland China. A high score alone never makes a pick.
 
-The global catalog is the source of every station. For each mainland list,
-start from the **corresponding global list**, apply reviewed mainland removals,
-and keep stations whose selected URL meets the Beijing playback threshold.
+- [Evidence](web/cn-evidence.js) groups Beijing checks by the complete stable
+  endpoint. [The catalog build](web/cn-catalog.js) applies removals, selects
+  regional routes and binds each backup to its exact primary.
+- [The regional directory](web/src/region.js) filters rows before assigning
+  indices for the map, Find, saved places and shared links. A manual region
+  override changes membership. When it differs from the edge region, the
+  player keeps global primaries and gets no regional backups.
+- [Reviewed sources](web/src/radio-sources.js) identify the programme and
+  allowed playlist path. [The resolver](web/src/station-playlists.js) looks
+  up expiring URLs only when connecting. TingFM and Yunting directory lookups
+  leave audio delivery to the broadcaster’s CDN.
+- [The player](web/src/player.js) can switch lines for the same programme
+  without counting a new station selection. If that fails, the next station
+  comes from the active regional directory.
 
-| List | Global source | Minimum Beijing evidence | Global / mainland (2026-12-07) |
-| --- | --- | --- | --- |
-| Entire directory | All rows of `web/public/stations.json` | Rank ≥1 (audible sample or verified browser playback) | 15,200 / 12,708 |
-| Editorial picks | Global catalog's pick IDs | Rank ≥3 (a clean minute in at least one trial) | 67 / 60 |
-| Opening stations | Global opening IDs in `scripts/picks.json` among the editorial picks | Rank ≥3 | 30 / 28 |
-
-The mainland defaults to the global stream. An approved alternate needs two
-clean Beijing trials and a recorded unsuccessful minute on the exact global
-URL. If the global URL has already passed twice, switching requires its two
-latest trials to fail and two later clean alternate trials. Global mode and
-overseas previews keep the global URL. See the [station policy](docs/station-policy.md)
-for the selection rules and the steps to add or change a station.
-
-The Worker serves only the fixed relay routes in `worker/relay-sources.js`
-to a Cloudflare mainland exit. FIP retains its original relay path.
-New paths include an upstream URL fingerprint. A changed upstream needs a
-new path and fresh playback measurements. The [December editorial audit](reports/mainland-editorial-relays-2026-12-06.md)
-records direct and relayed outcomes, including failed attempts.
-
-Membership follows IDs and the exact tested stream URL. The counts are a dated
-snapshot. A new or changed stream needs evidence for its current URL. Removing
-a global station drops it from every mainland list. Removing it from global
-openers or picks also removes the corresponding mainland membership.
-
-The build combines two independent Beijing evidence sets by exact stream URL.
-`scripts/cn-playback.tsv` records positive short checks (1 for decoded sound,
-2 for verified browser playback). Keep each positive observation, even if a
-later browser or minute check fails. Append repeat minute measurements to
-`scripts/cn-minute-trials.jsonl` with their UTC test time and exact URL.
-Historical observations remain available. Reviewed mainland removals in
-`scripts/cn-exclusions.json` override those observations for a specific station
-ID and global URL. See the [December 7 editorial audit](reports/station-playback-2026-12-07.md) and the [8,192-station noneditorial sample](reports/noneditorial-playback-2026-12-07.md).
-
-In a minute trial, `media`, `start` and `gap` are seconds. Two audible samples
-qualify the URL for the directory even if playback stops early. Eight seconds
-of advancing playback earn rank 2, with an audible signal when measurable.
-`loud: null` on advancing native playback means the browser could not read the
-waveform. `finished` records that both real and media time reached 60 seconds
-on the same uninterrupted connection. Rank 3 requires a finished trial with
-a longest observed stall below one second and sound when measurable. Two
-distinct clean trials earn rank 4, or rank 5/6 when two starts take at most
-10/8 seconds respectively. Only the rank 3 threshold determines membership
-in either editorial list.
-
-On 2026-12-06 the old snapshot was rebuilt from the short checks and retained
-minute trials. It had omitted audible samples after browser failures and reset
-short successes to zero after unsuccessful minute trials. The Beijing Telecom
-recheck of CNR MusicRadio recorded 60.12 and 60.10 seconds of playback, with
-253/253 and 264/264 audible observations. Its rows use the same URL join and
-thresholds as every other station.
-
-`web/src/region.js` filters the rows first, then assigns indices for the map,
-Find, saved places, imports, shared links and every playback action. Missing
-or malformed evidence produces an empty mainland directory. Stored favorites
-outside the active directory remain saved for when they are available again.
-Both modes use the same player, uniform opening draw and retry logic. All
-fallbacks draw from the active directory.
+The [station policy](docs/station-policy.md) includes current counts, exceptions,
+evidence thresholds, test procedures and examples. [The December audit](reports/china-radio-2026-12-09.md)
+records the source changes behind the current directory.
 
 The build also emits a hashed `lights.json`: every row's position and the
 mainland evidence, about 44 KB on the wire against about 720 KB for the
@@ -249,11 +211,13 @@ regional entry point during a release.
 
 - `web/`: the site (Vite + three.js). `pnpm install && pnpm dev`, then open
   http://127.0.0.1:5199. `pnpm build` writes a static site to `web/dist/`.
-  `pnpm test` checks the choosing and Find rules in a second, no browser.
+  `pnpm test` checks the directory, selection, search and player rules without a browser.
   Where to change what, in `web/src/`:
   - `choose.js`: how the record chooses for you (first drop, Anywhere, the
     groove), with its numbers named at the top.
   - `find.js`: how Find matches and orders stations.
+  - `radio-sources.js`: reviewed TingFM and Yunting channel identities.
+  - `station-playlists.js`: resolve dynamic endpoints and verify the returned programme.
   - `player.js`: connecting, HLS, loudness, noticing a lost stream.
   - `record.js`: the record itself (drawing, turning, the needle, touch).
   - `geo.js`: projection, sun, night.

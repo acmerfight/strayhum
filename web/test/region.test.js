@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCatalog, lightsCatalog, openingCatalog, playbackRanks, recentHealth, recheckedAlternates } from '../cn-catalog.js';
+import { playbackEvidence, playbackRanks } from '../cn-evidence.js';
+import { buildCatalog, lightsCatalog, openingCatalog } from '../cn-catalog.js';
 import { listeningCatalog, listeningLights, sameLights, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
@@ -378,17 +379,35 @@ test('each editorial relay is bound to its tested upstream and accepts only its 
 });
 
 
-test('two consecutive direct failures need two subsequent clean alternate trials before overriding proven direct playback', () => {
-  const source = { direct: 'https://radio.example/global', url: 'https://radio.example/alternate' };
-  const trial = (url, second, gap) => ({ url, at: new Date(second * 1000).toISOString(), media: 60, finished: true, gap, loud: 5 });
-  const bad1 = trial(source.direct, 1, 2), bad2 = trial(source.direct, 2, 1);
-  const good1 = trial(source.url, 3, 0), good2 = trial(source.url, 4, 0);
-  const useAlternate = trials => recheckedAlternates([source], trials).has(source.url);
-  assert.equal(useAlternate([good2, bad1, good1, bad2]), true);
+test('a first alternate needs both an observed failure and two clean trials on the exact replacement', () => {
+  const direct = 'https://radio.example/main', url = 'https://radio.example/other';
+  const clean = { url, start: 4, media: 60, wall: 60, finished: true, gap: 0, loud: 3 };
+  const one = { ...clean, at: '2026-12-01T00:00:00Z' };
+  const two = { ...clean, at: '2026-12-02T00:00:00Z' };
+  const failed = { ...one, url: direct, gap: 1 };
+  const allowed = trials => playbackEvidence('', trials).canUseAlternate({ direct, url });
+  assert.equal(allowed([one, two]), false);
+  assert.equal(allowed([failed, one]), false);
+  assert.equal(allowed([failed, one, { ...two, url: url + '?v=2' }]), false);
+  assert.equal(allowed([failed, one, two]), true);
+});
+
+test('paired rechecks do not transfer between stations sharing the same alternate', () => {
+  const a = 'https://radio.example/a', b = 'https://radio.example/b', url = 'https://radio.example/backup';
+  const trial = (url, second, gap = 0) => ({ url, at: new Date(second * 1000).toISOString(),
+    start: 2, media: 60, wall: 60, finished: true, gap, loud: 5 });
+  const proven = [trial(a, 1), trial(a, 2), trial(b, 1), trial(b, 2)];
+  const bad1 = trial(a, 3, 2), bad2 = trial(a, 4, 1);
+  const good1 = trial(url, 5), good2 = trial(url, 6);
+  const useAlternate = (trials, direct = a) =>
+    playbackEvidence('', [...proven, ...trials]).canUseAlternate({ direct, url });
+  const paired = [good2, bad1, good1, bad2, trial(b, 3, 2)];
+  assert.equal(useAlternate(paired), true);
+  assert.equal(useAlternate(paired, b), false);
   assert.equal(useAlternate([good1, good2, bad1]), false);
   assert.equal(useAlternate([bad1, bad2, good2]), false);
-  assert.equal(useAlternate([bad1, bad2, good1, trial(source.url, 0, 0)]), false);
-  assert.equal(useAlternate([bad1, bad2, good1, good2, trial(source.direct, 5, 0)]), false);
+  assert.equal(useAlternate([bad1, bad2, good1, trial(url, 0)]), false);
+  assert.equal(useAlternate([bad1, bad2, good1, good2, trial(a, 7)]), false);
 });
 
 test('a verified relay cannot admit an untested global URL to the mainland directory', () => {
@@ -485,6 +504,7 @@ test('runtime backup lines require the correct exit, editorial membership and ex
 
 
 test('recent mainland checks follow the selected URL and recover after two good minutes', () => {
+  const recentHealth = (trials, url) => playbackEvidence('', trials).recentHealth(url);
   const url = 'https://radio.example/a';
   const check = (hour, start) => ({
     url, at: new Date(hour * 3600000).toISOString(), start,

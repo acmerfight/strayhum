@@ -1,6 +1,7 @@
 import { regionalSources as measuredSources } from '../worker/relay-sources.js';
 import { readFileSync } from 'node:fs';
-import { tingStations } from './src/station-playlists.js';
+import { tingStations } from './src/radio-sources.js';
+import { playbackEvidence } from './cn-evidence.js';
 
 const verifiedPairs = new Map(tingStations.filter(s => s.direct || s.mainlandDirect).map(s => [s.id, s]));
 
@@ -11,86 +12,6 @@ const exclusionsUrl = new URL('../scripts/cn-exclusions.json', import.meta.url);
 const picksUrl = new URL('../scripts/picks.json', import.meta.url);
 const OPENING = 'virtual:opening';
 const LIGHTS = 'virtual:lights';
-
-function cleanMinute({ finished, media, gap, loud }) {
-  return finished && media >= 60 && gap !== null && gap < 1 && (loud === null || loud >= 2);
-}
-
-// Directory and editorial ranks retain historical evidence. For a source that
-// used to play reliably, route around a new outage only after a paired recheck.
-export function recheckedAlternates(sources, trials) {
-  const recent = new Map(sources.flatMap(({ direct, url }) => [[direct, []], [url, []]]));
-  for (const trial of trials) recent.get(trial.url)?.push(trial);
-  for (const matches of recent.values()) matches.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
-  return new Set(sources.filter(({ direct, url }) => {
-    const original = recent.get(direct).slice(0, 2);
-    const alternate = recent.get(url).slice(0, 2);
-    return original.length === 2 && original.every(t => !cleanMinute(t)) &&
-      alternate.length === 2 && alternate.every(cleanMinute) &&
-      Date.parse(alternate[1].at) > Date.parse(original[0].at);
-  }).map(source => source.url));
-}
-
-// A longer trial can establish additional evidence. A failed attempt never
-// erases sound or uninterrupted playback already observed on the same URL.
-export function playbackRanks(shortChecks, minuteTrials) {
-  const ranks = new Map();
-  for (const line of shortChecks.split('\n')) {
-    if (!line || line.startsWith('#')) continue;
-    const [rank, url] = line.split('\t');
-    if (!/^[12]$/.test(rank) || !url?.startsWith('https://')) {
-      throw new Error('Invalid CN short playback evidence');
-    }
-    ranks.set(url, Math.max(ranks.get(url) ?? 0, Number(rank)));
-  }
-
-  const seen = new Set();
-  const cleanStarts = new Map();
-  const nonnegative = n => Number.isFinite(n) && n >= 0;
-  for (const trial of minuteTrials) {
-    const { at, url, start, media, wall, gap, loud, finished } = trial;
-    const key = JSON.stringify([url, at]);
-    if (!url?.startsWith('https://') || !Number.isFinite(Date.parse(at)) || seen.has(key) ||
-        !nonnegative(media) || !(start === null || nonnegative(start)) || !(gap === null || nonnegative(gap)) ||
-        !(loud === null || (Number.isInteger(loud) && loud >= 0)) || typeof finished !== 'boolean' ||
-        (wall !== undefined && !nonnegative(wall)) || (media > 0 && (start === null || gap === null)) ||
-        (finished && (media < 60 || wall < 60))) {
-      throw new Error('Invalid or duplicate CN minute trial: ' + key);
-    }
-    seen.add(key);
-    const heard = loud >= 2;
-    const playing = media >= 8 && (heard || loud === null);
-    const shortRank = playing ? 2 : heard ? 1 : 0;
-    ranks.set(url, Math.max(ranks.get(url) ?? 0, shortRank));
-    if (cleanMinute(trial)) {
-      if (!cleanStarts.has(url)) cleanStarts.set(url, []);
-      cleanStarts.get(url).push(start);
-    }
-  }
-  for (const [url, starts] of cleanStarts) {
-    starts.sort((a, b) => a - b);
-    const secondFastest = starts[1] ?? Infinity;
-    let rank = starts.length === 1 ? 3 : 4;
-    if (secondFastest <= 10) rank = 5;
-    if (secondFastest <= 8) rank = 6;
-    ranks.set(url, rank);
-  }
-  return ranks;
-}
-
-// Historical evidence still controls admission and paired source changes.
-// Separately, keep a run of poor recent results out of automatic promotion.
-// A single failed probe cannot suspend a station or restore a suspended one.
-export function recentHealth(trials, url) {
-  const recent = trials.filter(t => t.url === url)
-    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 3);
-  if (recent.length < 2) return 'unchanged';
-  const clean = recent.filter(cleanMinute);
-  if (recent.length - clean.length >= 2) return 'unreliable';
-  const fast = clean.filter(t => t.start !== null && t.start <= 8);
-  if (recent.length - fast.length >= 2) return 'slow';
-  return 'unchanged';
-}
 
 // Keep ranks and rows in the same response, even across a rolling release.
 // Match the verified URL so a changed stream must earn its own rank.
@@ -107,19 +28,14 @@ function browserCatalog() {
 function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = measuredSources,
   exclusions = JSON.parse(readFileSync(exclusionsUrl, 'utf8'))) {
   const trials = readFileSync(trialsUrl, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
-  const ranks = playbackRanks(readFileSync(evidenceUrl, 'utf8'), trials);
+  const evidence = playbackEvidence(readFileSync(evidenceUrl, 'utf8'), trials);
   const urlColumn = catalog.fields.indexOf('url');
   if (urlColumn < 0) throw new Error('Catalog is missing stream URLs');
   const idColumn = catalog.fields.indexOf('id');
   const overrides = new Map(regionalSources.map(source => [source.id, source]));
-  // An unmeasured original is still the default. A tested alternate alone
-  // cannot establish that listeners need a different route.
-  const failedUrls = new Set(trials.filter(trial => !cleanMinute(trial)).map(trial => trial.url));
-  const rechecked = recheckedAlternates(regionalSources, trials);
   const cnSources = {};
   const cnBackups = {};
   const globalBackups = {};
-  const healthy = url => (ranks.get(url) ?? 0) >= 4 && recentHealth(trials, url) === 'unchanged';
   const editorialIds = new Set(catalog.picks);
   const selectedRanks = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
@@ -130,21 +46,20 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
       globalBackups[id] = { primary: direct, url: pair.url, sameProgramme: true };
     }
     if (exclusions[id] === direct) return 0;
-    if (pair?.mainlandDirect && pair.url === direct && healthy(pair.mainlandDirect)) {
+    if (pair?.mainlandDirect && pair.url === direct && evidence.healthy(pair.mainlandDirect)) {
       cnSources[id] = pair.mainlandDirect;
-      if (healthy(direct)) cnBackups[id] = { primary: pair.mainlandDirect, url: direct, sameProgramme: true };
-      return ranks.get(pair.mainlandDirect);
+      if (evidence.healthy(direct)) cnBackups[id] = { primary: pair.mainlandDirect, url: direct, sameProgramme: true };
+      return evidence.rank(pair.mainlandDirect);
     }
-    if (globalBackups[id] && healthy(pair.url)) cnBackups[id] = globalBackups[id];
-    const directRank = ranks.get(direct) ?? 0;
-    if (source?.direct === direct && failedUrls.has(direct) && (ranks.get(source.url) ?? 0) >= 4 &&
-        (directRank < 4 || rechecked.has(source.url))) {
+    if (globalBackups[id] && evidence.healthy(pair.url)) cnBackups[id] = globalBackups[id];
+    const directRank = evidence.rank(direct);
+    if (source?.direct === direct && evidence.canUseAlternate(source)) {
       if (source.recoveryOnly) {
-        if (directRank >= 3 && catalog.picks?.includes(id)) cnBackups[id] = { primary: direct, url: source.url };
+        if (directRank >= 3 && editorialIds.has(id)) cnBackups[id] = { primary: direct, url: source.url };
         return directRank;
       }
       cnSources[id] = source.url;
-      return ranks.get(source.url);
+      return evidence.rank(source.url);
     }
     return directRank;
   });
@@ -153,7 +68,7 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   const cnPlayback = catalog.rows.map((row, index) => {
     const id = row[idColumn], rank = selectedRanks[index];
     if (rank < 3 || row[country] !== 'CN' || !editorialIds.has(id)) return rank;
-    const health = recentHealth(trials, cnSources[id] ?? row[urlColumn]);
+    const health = evidence.recentHealth(cnSources[id] ?? row[urlColumn]);
     if (health === 'unreliable') return 2;
     if (health === 'slow') {
       cnDeferred.push(id);

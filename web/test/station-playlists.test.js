@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { tingStations, yuntingStations } from '../src/radio-sources.js';
 import { kbsCoolApi, sbsPowerApi, stationPlaylist } from '../src/station-playlists.js';
 
 test('resolve a fresh SBS Power FM audio address on each connection', async () => {
@@ -27,8 +28,22 @@ test('select Cool FM radio audio when the KBS response also offers studio video'
   }
 });
 
+test('reviewed directories have unambiguous programme identities and route roles', () => {
+  const all = [...tingStations, ...yuntingStations];
+  for (const key of ['url', 'path']) assert.equal(new Set(all.map(s => s[key])).size, all.length);
+  assert.equal(new Set(tingStations.map(s => s.id)).size, tingStations.length);
+  for (const s of all) {
+    assert.match(s.path, /^\/[a-zA-Z0-9/_-]+\.m3u8$/);
+    assert.ok(!s.direct || !s.mainlandDirect, s.url);
+    assert.equal(new URL(s.url).protocol, 'https:');
+    for (const url of [s.direct, s.mainlandDirect].filter(Boolean)) {
+      assert.equal(new URL(url).protocol, 'https:');
+      assert.notEqual(url, s.url);
+    }
+  }
+});
+
 test('TingFM lookup is fresh, anonymous and limited to the selected cloud radio programme', async () => {
-  const { tingStations } = await import('../src/station-playlists.js');
   for (const { url, path, post } of tingStations) {
     const playlist = 'https://ytcast.radio.cn' + path;
     const reply = (streams, ID = post) => Response.json({ status: 1, data: { ID, streams } });
@@ -60,11 +75,8 @@ test('reviewed sources resolve to the right station and backup in each real regi
   const { readFileSync } = await import('node:fs');
   const { buildCatalog, openingCatalog } = await import('../cn-catalog.js');
   const { listeningCatalog } = await import('../src/region.js');
-  const { tingStations } = await import('../src/station-playlists.js');
   const facts = JSON.parse(readFileSync(new URL('../../scripts/station_facts.json', import.meta.url)));
   const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
-  assert.equal(new Set(tingStations.map(s => s.post)).size, tingStations.length);
-  assert.equal(new Set(tingStations.map(s => s.id)).size, tingStations.length);
   const exclusions = JSON.parse(readFileSync(new URL('../../scripts/cn-exclusions.json', import.meta.url)));
   const full = JSON.parse(buildCatalog());
   for (const edgeRegion of ['cn', 'global']) {
@@ -94,7 +106,6 @@ test('reviewed sources resolve to the right station and backup in each real regi
 test('a changed programme or forced region cannot reuse an old broadcaster and fallback pair', async () => {
   const { buildCatalog } = await import('../cn-catalog.js');
   const { listeningCatalog } = await import('../src/region.js');
-  const { tingStations } = await import('../src/station-playlists.js');
   for (const {id, direct, mainlandDirect} of tingStations.filter(s => s.direct || s.mainlandDirect)) {
     const changed = JSON.parse(buildCatalog({fields:['id','url'],rows:[[id,'https://example.org/replacement']],picks:[]}));
     assert.equal(changed.cnSources?.[id], undefined);

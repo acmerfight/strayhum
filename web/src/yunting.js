@@ -1,3 +1,5 @@
+import { verifiedPlaylist } from './yunting-url.js';
+
 // Read the public web client's configuration as text only. Never execute third-party JS.
 const config = 'https://www.radio.cn/pc-portal/js/api.js?062';
 const directory = 'https://ytmsout.radio.cn/web/appBroadcast/list';
@@ -8,15 +10,7 @@ export function playlist(station, data) {
   const matches = data.filter(item => String(item?.contentId) === station.channel);
   if (matches.length !== 1 || typeof matches[0].title !== 'string' ||
       matches[0].title.trim() !== station.title.trim()) return null;
-  let url;
-  try { url = new URL(matches[0].playUrlLow); } catch { return null; }
-  if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== 'ytcast.radio.cn' ||
-      url.port || url.username || url.password || url.hash || url.pathname !== station.path) return null;
-  for (const field of ['key', 'time']) {
-    if (!url.searchParams.get(field) || url.searchParams.getAll(field).length !== 1) return null;
-  }
-  url.protocol = 'https:';
-  return url;
+  return verifiedPlaylist(matches[0].playUrlLow, station.path, { upgradeHttp: true });
 }
 
 export function createResolver() {
