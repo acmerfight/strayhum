@@ -68,7 +68,7 @@ async function trial({id, url, line}) {
 }
 try {
 for (let round=1;round<=2;round++){
-const p=await b.newPage();p.setDefaultTimeout(19000);
+const p=await browser.newPage();p.setDefaultTimeout(19000);
 await p.route('**/*',r=>{let u=new URL(r.request().url());return (/\.radio\.cn$/.test(u.hostname)&&!['media','image','font'].includes(r.request().resourceType())&&!/\.(mp3|m3u8|ts|flv|aac)/.test(u.pathname))?r.continue():r.abort()});
 await p.goto('https://www.radio.cn/pc-portal/erji/radioStation.html',{waitUntil:'domcontentloaded',timeout:45000});await p.getByText('上海',{exact:true}).first().waitFor();await p.waitForTimeout(1800);
 const wanted=new Set(['356','1313','1316','489','730','498','1311']);
