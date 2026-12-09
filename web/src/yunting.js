@@ -6,7 +6,8 @@ const request = { credentials: 'omit', redirect: 'error', referrerPolicy: 'no-re
 export function playlist(station, data) {
   if (!Array.isArray(data)) return null;
   const matches = data.filter(item => String(item?.contentId) === station.channel);
-  if (matches.length !== 1 || matches[0].title !== station.title) return null;
+  if (matches.length !== 1 || typeof matches[0].title !== 'string' ||
+      matches[0].title.trim() !== station.title.trim()) return null;
   let url;
   try { url = new URL(matches[0].playUrlLow); } catch { return null; }
   if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== 'ytcast.radio.cn' ||
@@ -47,7 +48,8 @@ export function createResolver() {
       if (!response.ok) throw Error('Yunting directory unavailable');
       const result = await response.json();
       if (!refresh && String(result?.code) === '1001') continue;
-      const url = playlist(station, result?.data);
+      if (result?.code !== 0) break;
+      const url = playlist(station, result.data);
       if (url) return url.href;
       break;
     }

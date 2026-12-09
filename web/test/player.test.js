@@ -209,3 +209,49 @@ test('stopping fades audible audio and cancels a switch queued during the fade',
   assert.ok(c.el.released && c.graph.source.disconnected);
   assert.equal(elements.length, 1);
 });
+
+test('only an unusable cloud manifest gets one fresh lookup, never an access denial', async t => {
+  const { tingStations } = await import('../src/station-playlists.js');
+  const station = tingStations[0];
+  const { player, elements } = controlledPlayer(t);
+  const stream = 'https://ytcast.radio.cn' + station.path + '?key=test&time=';
+  let status, requests, same;
+  t.mock.method(globalThis, 'fetch', async () => {
+    requests++;
+    return Response.json({ status: 1, data: { ID: station.post,
+      streams: [{ type: 'm3u8', url: stream + (same ? 1 : requests) }] } });
+  });
+  class FakeHls {
+    static Events = { ERROR: 'error' };
+    static ErrorDetails = { MANIFEST_LOAD_ERROR: 'load', LEVEL_EMPTY_ERROR: 'empty', MANIFEST_PARSING_ERROR: 'parse' };
+    on(_, handler) { this.error = handler; }
+    loadSource() {}
+    attachMedia() {
+      queueMicrotask(() => this.error('error', {
+        fatal: true, details: status === 200 ? 'empty' : 'load', response: { code: status },
+      }));
+    }
+    destroy() {}
+  }
+  // Node lacks MediaSource. Supply the same HLS implementation for the
+  // browser's CORS decision and for both initial and renewed attachments.
+  const openMedia = player.openMedia.bind(player);
+  t.mock.method(player, 'openMedia', (url, endpoint, station, token) =>
+    openMedia(url, endpoint, station, token, FakeHls));
+  const attempt = player.attempt.bind(player);
+  t.mock.method(player, 'attempt', (url, cors, token, options) =>
+    attempt(url, cors, token, { ...options, Hls: FakeHls }));
+  for (const [code, repeat, lookups, opened] of [
+    [410, false, 2, 2], [200, false, 2, 2], [410, true, 2, 1], [403, false, 1, 1], [401, false, 1, 1],
+  ]) {
+    status = code;
+    same = repeat;
+    requests = 0;
+    elements.length = 0;
+    assert.equal(await player.connect({ id: station.id, url: station.url }), null);
+    assert.equal(requests, lookups);
+    assert.equal(elements.length, opened);
+    assert.ok(elements.every(el => el.released));
+    assert.equal(player.pending, null);
+  }
+});

@@ -45,7 +45,10 @@ async function visitCategory(browser, category, targets, onStation) {
           }, {timeout:12000}),
           option.click({timeout:12000}),
         ]);
-        if (response.ok()) data = (await response.json()).data;
+        if (response.ok()) {
+          const result = await response.json();
+          if (result?.code === 0) data = result.data;
+        }
       } catch { /* A directory failure affects only this province. */ }
       for (const station of targets.filter(s => s.province === province)) {
         await onStation(station, playlist(station, data));

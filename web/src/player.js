@@ -1,4 +1,4 @@
-import { needsStationPlaylist, stationPlaylist } from './station-playlists.js';
+import { isCloudRadio, needsStationPlaylist, stationPlaylist } from './station-playlists.js';
 import { ListeningClock } from './listening.js';
 
 // Live stream playback with a synthesized needle drop.
@@ -51,6 +51,8 @@ const SILENCE_MS = 18000; // measured silence this long = dead air
 const SILENCE_RMS = 0.001; // about -60 dBFS
 const TARGET_RMS = 0.11; // loudness the leveller steers toward
 const AGC_LIMIT = 2; // at most ±6 dB of levelling
+
+class StaleManifest extends Error {}
 
 export class Player {
   constructor() {
@@ -288,11 +290,29 @@ export class Player {
     const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
     signal.throwIfAborted();
     let c;
+    try {
+      c = await this.openMedia(url, endpoint, station, token, Hls);
+    } catch (error) {
+      signal.throwIfAborted();
+      // A configured backup already races this line. Otherwise renew only a
+      // stale startup manifest, once, without retrying an access denial.
+      if (!(error instanceof StaleManifest) || station.backupUrl || !isCloudRadio(endpoint)) throw error;
+      const fresh = await stationPlaylist(endpoint, fetch, signal);
+      signal.throwIfAborted();
+      if (fresh === url) throw error;
+      c = await this.attempt(fresh, true, token, { Hls, timeout: CORS_ATTEMPT_MS });
+    }
+    c.endpoint = endpoint;
+    return c;
+  }
+
+  async openMedia(url, endpoint, station, token, Hls) {
+    const { signal } = token;
     let remaining = ATTEMPT_MS;
     if (!IS_IOS && (Hls || !this.hints.get(station.id)?.noCors.has(endpoint))) {
       const started = performance.now();
       try {
-        c = await this.attempt(url, true, token, { Hls, probe: true });
+        return await this.attempt(url, true, token, { Hls, probe: true });
       } catch (error) {
         signal.throwIfAborted();
         // hls.js always fetches under CORS. Only a timeout merits a second try.
@@ -300,9 +320,7 @@ export class Player {
         if (remaining <= 0 || (Hls && error.message !== 'timeout')) throw error;
       }
     }
-    c ??= await this.attempt(url, Boolean(Hls), token, { Hls, timeout: remaining });
-    c.endpoint = endpoint;
-    return c;
+    return this.attempt(url, Boolean(Hls), token, { Hls, timeout: remaining });
   }
 
   cancelPending(winner) {
@@ -375,7 +393,15 @@ export class Player {
           // hls.js reports a dead stream itself; the element hears it as an error.
           c.hls = new Hls({ enableWorker: true, lowLatencyMode: false });
           c.hls.on(Hls.Events.ERROR, (_, data) => {
-            if (data.fatal) el.dispatchEvent(new Event('error'));
+            if (!data.fatal) return;
+            const { LEVEL_EMPTY_ERROR, MANIFEST_LOAD_ERROR, MANIFEST_PARSING_ERROR } = Hls.ErrorDetails;
+            if (c.cancel && (data.details === LEVEL_EMPTY_ERROR ||
+                (data.details === MANIFEST_LOAD_ERROR && data.response?.code === 410) ||
+                (data.details === MANIFEST_PARSING_ERROR && data.response?.code === 200))) {
+              done(false, new StaleManifest('Unusable startup playlist'));
+            } else {
+              el.dispatchEvent(new Event('error'));
+            }
           });
           c.hls.loadSource(url);
           c.hls.attachMedia(el);

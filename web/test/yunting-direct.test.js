@@ -25,7 +25,7 @@ test('first-party directory lookups sign the selected province and renew on each
       assert.equal(opts.cache, 'no-store');
       const message = new URL(url).search.slice(1) + '&timestamp=' + opts.headers.timestamp + '&key=' + key;
       assert.equal(opts.headers.sign, createHash('md5').update(message).digest('hex').toUpperCase());
-      return Response.json({ data: [entry(s, ++requests)] });
+      return Response.json({ code: 0, data: [entry(s, ++requests)] });
     };
     assert.notEqual(await resolve(s, fetcher, signal), await resolve(s, fetcher, signal));
   }
@@ -44,7 +44,7 @@ test('one configuration refresh on signature rejection, no fallback to another p
     return Response.json({ code: 1001 });
   }), /Missing verified/);
   assert.deepEqual(attempts, ['default','no-store','reload','no-store']);
-  await assert.rejects(resolve(s, async () => Response.json({ data: [{ ...entry(s, 1), title: 'other' }] })), /Missing verified/);
+  await assert.rejects(resolve(s, async () => Response.json({ code: 0, data: [{ ...entry(s, 1), title: 'other' }] })), /Missing verified/);
   await assert.rejects(createResolver()(s, async () => new Response('unrecognized')), /Unexpected/);
 });
 
@@ -67,8 +67,60 @@ test('a changed configuration is used on the second request without persisting s
     if (count === 1) return Response.json({ code: '1001' });
     const message = new URL(url).search.slice(1) + '&timestamp=' + opts.headers.timestamp + '&key=' + 'b'.repeat(32);
     assert.equal(opts.headers.sign, createHash('md5').update(message).digest('hex').toUpperCase());
-    return Response.json({ data: [entry(s, 2)] });
+    return Response.json({ code: 0, data: [entry(s, 2)] });
   });
   assert.equal(result, entry(s, 2).playUrlLow);
   assert.equal(count, 2);
+});
+
+test('directory errors cannot authorize a matching payload, even after a refresh', async () => {
+  const station = yuntingStations[0];
+  for (const code of [undefined, null, false, 1, 1001, '1001']) {
+    let attempts = 0;
+    await assert.rejects(createResolver()(station, async (_, opts) => {
+      if (!opts.headers) return config('c'.repeat(32));
+      return Response.json({ code, data: [entry(station, ++attempts)] });
+    }), /Missing verified/);
+    assert.equal(attempts, String(code) === '1001' ? 2 : 1);
+  }
+});
+
+test('only outer whitespace is immaterial to a reviewed channel title', async () => {
+  const s = yuntingStations[0];
+  const resolve = title => createResolver()(s, async (_, opts) => opts.headers
+    ? Response.json({ code: 0, data: [{ ...entry(s, 1), title }] })
+    : config('d'.repeat(32)));
+  assert.equal(await resolve('  ' + s.title + '  '), entry(s, 1).playUrlLow);
+  for (const title of [null, 123, s.title + '2']) await assert.rejects(resolve(title), /Missing verified/);
+});
+
+test('direct channels have complete paired trials on their exact URL and resolve in both regions', async () => {
+  const { buildCatalog } = await import('../cn-catalog.js');
+  const { listeningCatalog } = await import('../src/region.js');
+  const catalog = JSON.parse(buildCatalog());
+  const trials = readFileSync(new URL('../../reports/yunting-direct-five-2026-12-09.jsonl', import.meta.url), 'utf8')
+    .trim().split('\n').map(line => JSON.parse(line));
+  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  for (const s of yuntingStations) {
+    const id = catalog.rows.find(row => row[catalog.fields.indexOf('url')] === s.url)[0];
+    const source = createHash('sha256').update(s.url).digest('hex');
+    const series = new Map();
+    for (const t of trials.filter(t => t.id === id && t.source === source)) {
+      if (!series.has(t.region)) series.set(t.region, []);
+      series.get(t.region).push(t);
+    }
+    for (const [edgeRegion, prefix] of [['cn', 'beijing-'], ['global', 'us-']]) {
+      const view = listeningCatalog(catalog, openers, { edgeRegion });
+      assert.equal(view.stations[view.byId.get(id)]?.url, s.url);
+      assert.ok([...series].some(([region, rows]) => {
+        if (!region.startsWith(prefix) || new Set(rows.map(t => t.at)).size !== rows.length) return false;
+        return ['minute1', 'minute2', 'minute3', 'long'].every(line => {
+          const duration = line === 'long' ? 300 : 60;
+          return rows.some(t => t.line === line && t.seconds === duration && t.ok &&
+            Number.isFinite(t.start) && t.start <= 8 && Number.isFinite(t.gap) && t.gap < 1 &&
+            t.wall >= duration && t.media >= duration);
+        });
+      }), s.title + ' needs a complete series in ' + edgeRegion);
+    }
+  }
 });

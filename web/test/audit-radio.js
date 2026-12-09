@@ -71,7 +71,8 @@ async function trial({id, url, line}) {
               report.gap = gap;
               if (c.el.error || c.el.ended || c.el.paused || player.current !== c || gap >= 3) break;
               if (report.media >= seconds && report.wall >= seconds) {
-                report.ok = gap < 1;
+                report.ok = report.start <= 8 && gap < 1;
+                if (!report.ok) report.error = gap >= 1 ? 'stall' : 'slow start';
                 break;
               }
             }

@@ -1,0 +1,92 @@
+channel	province	name	beijing_seq1	beijing_seq2	interval_s	params_changed	us_seq_pairs	schedule_entries	decision
+2495	江苏	淮阴人民广播电台	6432	6442	109.928	True		0	no complete paired playback evidence
+2492	江苏	徐州铜山经典942音乐广播	6431	6442	109.928	True	6437-6443,6444-6451	0	restore
+3453	江苏	江宁综合广播	6322	6332	109.929	True		0	no complete paired playback evidence
+2268	江苏	海门交通音乐电台	ended	ended	110.05	True		0	inconclusive live window
+1339	江苏	昆山人民广播电台	not live	not live	110.051	True		0	inconclusive live window
+1175	江苏	南京活力广播	0	0	110.051	True		0	inconclusive live window
+880	江苏	盐城音乐广播	0	2	110.053	True		0	no complete paired playback evidence
+886	江苏	盐城经典调频	0	0	110.053	True		0	inconclusive live window
+1569	浙江	嵊州电台FM100.3	6430	6441	110.233	True		0	no complete paired playback evidence
+897	浙江	1052LoveRadio	1016	1016	110.232	True		0	inconclusive live window
+3293	浙江	黄岩电台	6419	6430	110.233	True		0	no complete paired playback evidence
+912	浙江	绍兴音乐广播	not live	not live	110.257	True		0	inconclusive live window
+3419	浙江	杭州华语之声	1	not live	110.257	True		0	inconclusive live window
+3430	湖北	都市965汽车音乐广播	1	1	110.099	True		0	inconclusive live window
+1045	湖北	武汉音乐广播	not live	not live	110.099	True		18	inconclusive live window
+3308	湖北	魅力FM106.4城市生活音乐广播	4830	4841	110.099	True		0	no complete paired playback evidence
+1028	湖北	孝感交通音乐广播	2	4	110.095	True		0	no complete paired playback evidence
+3292	河北	经典913	6395	6406	110.777	True	6400-6406,6407-6413	18	restore
+3303	河北	1079音乐有话说	6377	6388	110.777	True		11	no complete paired playback evidence
+3275	河北	年代965	6413	6424	110.777	True		0	no complete paired playback evidence
+1823	河北	邢台爱在104	4502	4502	110.795	True		0	inconclusive live window
+766	河北	保定1058飞扬调频	5876	5876	110.796	True		0	inconclusive live window
+1497	河北	任丘人民广播电台	3152	3152	110.796	True		0	inconclusive live window
+1213	河北	沧州1058汽车音乐广播	not live	not live	110.776	True		0	inconclusive live window
+781	河北	邯郸音乐广播	not live	not live	110.776	True		0	inconclusive live window
+1824	河北	霸州汽车音乐广播	ended	ended	110.776	True		0	inconclusive live window
+1214	河北	沧州音乐广播FM103.6	not live	not live	110.742	True		0	inconclusive live window
+3397	河北	久久金曲 FM99.9	1	1	110.743	True		0	inconclusive live window
+3402	河北	欢乐调频	1	not live	110.742	True		0	inconclusive live window
+1542	河北	承德旅游生活广播	17	22	110.716	True		0	no complete paired playback evidence
+2199	广东	花都广播电台	4347	4347	110.641	True		0	inconclusive live window
+3294	广东	兴宁市融媒体中心综合广播	6427	6438	110.641	True		25	no complete paired playback evidence
+3465	广东	高要综合广播	6435	6445	110.642	True		0	no complete paired playback evidence
+2200	广东	恩平FM97.7	ended	ended	110.693	True		0	inconclusive live window
+2331	广东	深圳电台湾区之声1043	2566	2566	110.693	True		0	inconclusive live window
+3467	重庆	重庆南川970	http	http	110.312	True		0	inconclusive live window
+372	重庆	重庆音乐广播	6792	6803	110.312	True		19	no complete paired playback evidence
+2207	重庆	开州区广播电视台广播节目	4778	4789	110.312	True		0	programme mix unconfirmed
+1835	河南	好音乐102.3	6432	6443	110.147	True		15	no complete paired playback evidence
+1842	河南	国风国潮FM105.9	1231	1242	110.148	True		22	no complete paired playback evidence
+2097	河南	登封生活广播	1435	1446	110.148	True		0	no complete paired playback evidence
+1244	河南	快乐903私家车广播	2958	2958	109.6	True		0	inconclusive live window
+2277	河南	新密人民广播电台FM92.8	3648	3648	109.601	True		0	inconclusive live window
+1522	河南	南阳好朋友892汽车音乐电台	5905	5905	109.601	True		0	inconclusive live window
+1839	河南	三门峡交通文艺广播	0	not live	109.585	True		0	inconclusive live window
+1243	河南	安阳生活广播	0	not live	109.585	True		0	inconclusive live window
+3464	黑龙江	北安综合广播	4040	4051	108.71	True		0	programme mix unconfirmed
+1794	湖南	靖州人民广播电台	4058	4058	108.929	True		0	inconclusive live window
+3364	湖南	Easy Fm	not live	not live	108.93	True		0	inconclusive live window
+3446	湖南	衡阳FM105.6音乐电台	1178	1189	108.93	True		0	no complete paired playback evidence
+1531	湖南	长沙音乐广播	36	43	108.862	True		0	no complete paired playback evidence
+2022	湖南	长沙925音乐台	not live	2	108.863	True		0	inconclusive live window
+1961	吉林	江源广播	6457	6468	108.761	True		0	no complete paired playback evidence
+3462	内蒙古	兴和县广播电视台综合广播FM87.9	6434	6445	108.529	True		0	no complete paired playback evidence
+2179	山东	潍坊音乐广播	7018	7029	108.639	True	7022-7028,7030-7036	10	restore
+981	山东	滨州文艺广播	6436	6449	108.638	True		0	no complete paired playback evidence
+980	山东	滨州交通音乐广播	6436	6449	108.639	True		0	no complete paired playback evidence
+996	山东	临沂音乐广播	5909	5909	108.698	True		0	inconclusive live window
+997	山东	临沂私家车广播	5905	5905	108.699	True		0	inconclusive live window
+1582	山东	动感955	1730	1741	108.698	True		0	no complete paired playback evidence
+3305	山东	FM92.8历城音乐广播	not live	not live	108.678	True		0	inconclusive live window
+1593	山东	金乡之声	ended	ended	108.679	True		0	inconclusive live window
+2382	山东	莱西市广播电视台广播节目	ended	ended	108.679	True		0	inconclusive live window
+977	山东	德州交通音乐广播	not live	not live	108.62	True		0	inconclusive live window
+560	陕西	唐诗电台	6432	6443	109.026	True		10	no complete paired playback evidence
+1806	陕西	安康交通旅游音乐广播	6	10	109.026	True		0	no complete paired playback evidence
+1107	四川	宜宾私家车广播	2540	2540	107.825	True		0	inconclusive live window
+2214	四川	西昌人民广播电台	ended	ended	107.824	True		0	inconclusive live window
+2401	四川	城市96.5	6398	6408	107.825	True		0	no complete paired playback evidence
+1782	四川	乐山音乐交通广播	not live	0	106.196	True		20	inconclusive live window
+1600	四川	年代音乐1022	9	12	106.195	True		0	no complete paired playback evidence
+1632	安徽	天长人民广播电台	not live	not live	104.417	True		0	inconclusive live window
+1864	安徽	颍上FM962	4971	4971	104.417	True		0	inconclusive live window
+2161	安徽	怀远之声	5163	5163	104.416	True		0	inconclusive live window
+1512	福建	永安广播电视台综合广播	not live	not live	103.534	True		0	inconclusive live window
+1390	甘肃	天水音乐文艺广播	not live	not live	102.799	True		0	inconclusive live window
+2324	甘肃	陇南综合广播	5912	5912	102.799	True		0	inconclusive live window
+1658	贵州	黔西南综合广播	ended	ended	103.185	True		0	inconclusive live window
+3451	贵州	凯里人民广播电台	8	13	103.186	True		0	no complete paired playback evidence
+1827	辽宁	庄河广播	2042	2042	102.775	True		0	inconclusive live window
+3426	山西	晋城音乐广播魅力1021	not live	not live	101.948	True		0	inconclusive live window
+3328	新疆	石榴花音乐联盟-FM95.8	not live	not live	100.914	True		0	inconclusive live window
+3324	新疆	石榴花音乐联盟-FM102.5	not live	not live	100.914	True		0	inconclusive live window
+2300	新疆	乌鲁木齐旅游音乐广播	not live	not live	100.913	True		0	inconclusive live window
+3330	新疆	石榴花音乐联盟-FM106.7	not live	not live	100.979	True		0	inconclusive live window
+3327	新疆	石榴花音乐联盟-FM107.5	not live	not live	100.979	True		0	inconclusive live window
+3325	新疆	石榴花音乐联盟-FM101.8	not live	not live	100.979	True		0	inconclusive live window
+3331	新疆	石榴花音乐联盟-FM107.8	not live	not live	101.006	True		0	inconclusive live window
+3329	新疆	石榴花音乐联盟-FM94.9	not live	not live	101.006	True		0	inconclusive live window
+3326	新疆	石榴花音乐联盟-FM96.6	not live	not live	101.006	True		0	inconclusive live window
+1080	广西	桂林飞扬调频	not live	0	101.163	True		0	inconclusive live window

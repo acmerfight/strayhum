@@ -6686,41 +6686,5 @@
       "at": "2026-12-09T10:49:45.102Z",
       "codec": "AAC"
     }
-  },
-  "bee61ace-15f6-437f-9de2-92e85e2f263b": {
-    "station": "开州区广播电视台广播节目",
-    "name": "开州区广播电视台广播节目",
-    "countrycode": "CN",
-    "genre": "music",
-    "tags": [
-      "music"
-    ],
-    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=2207",
-    "geonames_id": 1808950,
-    "hls": true,
-    "location_source": "https://www.geonames.org/1808950/",
-    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 500000 / 音乐 / 2207 · reports/yunting-direct-five-2026-12-09.jsonl",
-    "direct_check": {
-      "at": "2026-12-09T11:27:32.590Z",
-      "codec": "AAC"
-    }
-  },
-  "c7ab7474-55ca-43f8-b78c-c59ae92aa420": {
-    "station": "北安综合广播",
-    "name": "北安综合广播",
-    "countrycode": "CN",
-    "genre": "music",
-    "tags": [
-      "music"
-    ],
-    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=3464",
-    "geonames_id": 2038365,
-    "hls": true,
-    "location_source": "https://www.geonames.org/2038365/",
-    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 230000 / 音乐 / 3464 · reports/yunting-direct-five-2026-12-09.jsonl",
-    "direct_check": {
-      "at": "2026-12-09T11:27:32.808Z",
-      "codec": "AAC"
-    }
   }
 }
