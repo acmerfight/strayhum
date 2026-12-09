@@ -1,6 +1,8 @@
 name: Candidate verification
 on:
   workflow_dispatch:
+  push:
+    branches: [codex/verify-103]
 permissions:
   contents: read
 jobs:
