@@ -13,7 +13,7 @@ function listedRow(mainland, cnPlayback, count) {
   return sourceIndex => validRanks && cnPlayback[sourceIndex] !== '0';
 }
 
-export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSources, backups }, openingIds, where = {}) {
+export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSources, cnDeferred = [], backups }, openingIds, where = {}) {
   const { edgeRegion } = where;
   const mainland = isMainland(where);
   const region = mainland ? 'cn' : 'global';
@@ -48,7 +48,8 @@ export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSourc
     selection: {
       candidates: stations.map((_, i) => i),
       picks: selectedPicks,
-      openers: openingIds.map(id => byId.get(id)).filter(i => selectedPicks.has(i)),
+      openers: openingIds.filter(id => !mainland || !cnDeferred.includes(id))
+        .map(id => byId.get(id)).filter(i => selectedPicks.has(i)),
       ranks: mainland ? ranks : null,
     },
   };

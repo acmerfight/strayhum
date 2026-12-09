@@ -26,3 +26,31 @@ test('select Cool FM radio audio when the KBS response also offers studio video'
     await assert.rejects(stationPlaylist(endpoint, response([video])));
   }
 });
+
+test('TingFM lookup is fresh, anonymous and limited to the selected cloud radio programme', async () => {
+  const { tingStations } = await import('../../worker/relay-sources.js');
+  for (const { url, path, post } of tingStations) {
+    const playlist = 'https://ytcast.radio.cn' + path;
+    const reply = (streams, ID = post) => Response.json({ status: 1, data: { ID, streams } });
+    const stream = url => ({ type: 'm3u8', url });
+    let calls = 0;
+    const lookup = async (endpoint, options) => {
+      assert.equal(endpoint, url);
+      assert.equal(options.cache, 'no-store');
+      assert.equal(options.credentials, 'omit');
+      assert.equal(options.redirect, 'error');
+      return reply([null, stream('bad'), stream('https://example.org/elsewhere.m3u8'),
+        stream(playlist + '?key=sample&time=' + ++calls)]);
+    };
+    assert.equal(await stationPlaylist(url, lookup), playlist + '?key=sample&time=1');
+    assert.equal(await stationPlaylist(url, lookup), playlist + '?key=sample&time=2');
+    for (const invalid of [playlist, playlist + '?key=sample', playlist.replace('https:', 'http:') + '?key=a&time=b',
+      playlist.replace('ytcast.', 'untrusted.') + '?key=a&time=b', playlist + '/other?key=a&time=b']) {
+      await assert.rejects(stationPlaylist(url, async () => reply([stream(invalid)])));
+    }
+    await assert.rejects(stationPlaylist(url, async () => reply([stream(playlist + '?key=a&time=b')], post + 1)));
+    await assert.rejects(stationPlaylist(url + '&unexpected=true', lookup));
+    await assert.rejects(stationPlaylist(url, async () => Response.json({ status: 0, msg: 'unavailable' })));
+    assert.equal(calls, 2);
+  }
+});

@@ -165,13 +165,24 @@ export const kbsCool = {
   url: 'https://pwwwapi.kbs.co.kr/api/v1/landing/live/channel_code/25',
 };
 
-// Broadcaster-hosted alternatives connect directly from the listener.
-export const regionalSources = [...relaySources, kbsCool,
-  { // Shanghai Dynamic 101 · Qingting channel 274
+// Resolve only these two listings in the browser. The signed playlist and
+// audio stay between the listener and the broadcaster's CDN.
+export const tingStations = [
+  { // Guangdong Music FM 99.3
+    id: '2a196f5e-1a14-4f97-b1e3-c4b67d092cfe',
+    direct: 'https://lhttp.qtfm.cn/live/1260/64k.mp3',
+    post: 112, path: '/63/radios/20489/index_20489.m3u8',
+  },
+  { // Shanghai Dynamic 101 FM 101.7
     id: "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad",
     direct: "https://lhttp-hw.qtfm.cn/live/274/64k.mp3",
-    url: "https://lhttp.qtfm.cn/live/274/24k.mp3",
+    post: 223, path: '/64/radios/21311/index_21311.m3u8',
   },
+].map(station => ({
+  ...station, url: `https://tingfm.net/wp-json/query/wndt_streams?post_id=${station.post}&in_web=true`,
+}));
+
+export const regionalSources = [...relaySources, kbsCool, ...tingStations,
   { // Radio Paradise main mix: use AAC only to recover an interrupted MP3 stream.
     recoveryOnly: true,
     id: "e33244cc-4fa9-11e8-a4d1-52543be04c81",

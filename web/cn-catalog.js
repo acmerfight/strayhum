@@ -75,6 +75,20 @@ export function playbackRanks(shortChecks, minuteTrials) {
   return ranks;
 }
 
+// Historical evidence still controls admission and paired source changes.
+// Separately, keep a run of poor recent results out of automatic promotion.
+// A single failed probe cannot suspend a station or restore a suspended one.
+export function recentHealth(trials, url) {
+  const recent = trials.filter(t => t.url === url)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 3);
+  if (recent.length < 2) return 'unchanged';
+  const clean = recent.filter(cleanMinute);
+  if (recent.length - clean.length >= 2) return 'unreliable';
+  const fast = clean.filter(t => t.start !== null && t.start <= 8);
+  if (recent.length - fast.length >= 2) return 'slow';
+  return 'unchanged';
+}
+
 // Keep ranks and rows in the same response, even across a rolling release.
 // Match the verified URL so a changed stream must earn its own rank.
 export function buildCatalog(catalog, regionalSources, exclusions) {
@@ -101,7 +115,7 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   const rechecked = recheckedAlternates(regionalSources, trials);
   const cnSources = {};
   const cnBackups = {};
-  const cnPlayback = catalog.rows.map(row => {
+  const selectedRanks = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
     if (exclusions[id] === direct) return 0;
     const directRank = ranks.get(direct) ?? 0;
@@ -115,8 +129,21 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
       return ranks.get(source.url);
     }
     return directRank;
-  }).join('');
+  });
   const editorialIds = new Set(catalog.picks);
+  const country = catalog.fields.indexOf('cc');
+  const cnDeferred = [];
+  const cnPlayback = catalog.rows.map((row, index) => {
+    const id = row[idColumn], rank = selectedRanks[index];
+    if (rank < 3 || row[country] !== 'CN' || !editorialIds.has(id)) return rank;
+    const health = recentHealth(trials, cnSources[id] ?? row[urlColumn]);
+    if (health === 'unreliable') return 2;
+    if (health === 'slow') {
+      cnDeferred.push(id);
+      return Math.min(rank, 5);
+    }
+    return rank;
+  }).join('');
   const notes = Object.fromEntries(JSON.parse(readFileSync(picksUrl, 'utf8')).picks
     .filter(pick => editorialIds.has(pick.id))
     .map(pick => [pick.id, (pick.note ?? pick.why)?.trim()])
@@ -125,6 +152,7 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
     ...catalog,
     notes,
     cnPlayback,
+    ...(cnDeferred.length && { cnDeferred }),
     cnSources: Object.keys(cnSources).length ? cnSources : undefined,
     ...(Object.keys(cnBackups).length > 0 && {
       backups: { ...catalog.backups, cn: { ...catalog.backups?.cn, ...cnBackups } },
@@ -142,6 +170,7 @@ export function openingCatalog(catalog = rankedCatalog(), openers = JSON.parse(r
     fields: catalog.fields,
     rows: kept.map(i => catalog.rows[i]),
     picks: (catalog.picks ?? []).filter(id => ids.has(id)),
+    ...(catalog.cnDeferred && { cnDeferred: catalog.cnDeferred.filter(id => ids.has(id)) }),
     ...(catalog.cnSources && { cnSources: Object.fromEntries(Object.entries(catalog.cnSources).filter(([id]) => ids.has(id))) }),
     ...(catalog.backups && { backups: Object.fromEntries(Object.entries(catalog.backups).map(([region, lines]) =>
       [region, Object.fromEntries(Object.entries(lines).filter(([id]) => ids.has(id)))])) }),
