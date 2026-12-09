@@ -55,21 +55,50 @@ test('TingFM lookup is fresh, anonymous and limited to the selected cloud radio 
   }
 });
 
-test('both catalogs and the opening bundle resolve the same reviewed directory entry', async () => {
+test('reviewed sources resolve to the right station and backup in each real region', async () => {
   const { readFileSync } = await import('node:fs');
   const { buildCatalog, openingCatalog } = await import('../cn-catalog.js');
   const { listeningCatalog } = await import('../src/region.js');
   const { tingStations } = await import('../src/station-playlists.js');
   const facts = JSON.parse(readFileSync(new URL('../../scripts/station_facts.json', import.meta.url)));
-  const ids = tingStations.map(s => s.id);
-  for (const catalog of [JSON.parse(buildCatalog()), openingCatalog()]) {
-    for (const edgeRegion of ['cn', 'global']) {
-      const view = listeningCatalog(catalog, ids, { edgeRegion });
-      for (const { id, url } of tingStations) {
-        assert.equal(facts[id].url, url);
-        assert.equal(view.stations[view.byId.get(id)].url, url);
-        assert.equal(catalog.cnSources?.[id], undefined);
+  const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
+  assert.equal(new Set(tingStations.map(s => s.post)).size, tingStations.length);
+  assert.equal(new Set(tingStations.map(s => s.id)).size, tingStations.length);
+  const full = JSON.parse(buildCatalog());
+  for (const edgeRegion of ['cn', 'global']) {
+    for (const catalog of [full, openingCatalog()]) {
+      const view = listeningCatalog(catalog, openers, { edgeRegion });
+      for (const { id, url, direct, mainlandDirect } of tingStations) {
+        if (catalog !== full && !openers.includes(id)) {
+          assert.ok(!view.byId.has(id));
+          continue;
+        }
+        assert.equal(facts[id].url, direct ?? url);
+        const station = view.stations[view.byId.get(id)];
+        const broadcaster = direct ?? (edgeRegion === 'cn' ? mainlandDirect : undefined);
+        assert.equal(station.url, broadcaster ?? url);
+        assert.equal(station.backupUrl, broadcaster ? url : undefined);
+        assert.equal(catalog.cnSources?.[id], mainlandDirect);
       }
     }
+  }
+});
+
+test('a changed programme or forced region cannot reuse an old broadcaster and fallback pair', async () => {
+  const { buildCatalog } = await import('../cn-catalog.js');
+  const { listeningCatalog } = await import('../src/region.js');
+  const { tingStations } = await import('../src/station-playlists.js');
+  for (const {id, direct, mainlandDirect} of tingStations.filter(s => s.direct || s.mainlandDirect)) {
+    const changed = JSON.parse(buildCatalog({fields:['id','url'],rows:[[id,'https://example.org/replacement']],picks:[]}));
+    assert.equal(changed.cnSources?.[id], undefined);
+    assert.equal(changed.backups?.cn?.[id], undefined);
+    assert.equal(changed.backups?.global?.[id], undefined);
+  }
+  const raw = JSON.parse(buildCatalog());
+  const forced = listeningCatalog(raw, [], {edgeRegion:'global', override:'cn'});
+  for (const {id, url} of tingStations.filter(s => s.mainlandDirect)) {
+    const station = forced.stations[forced.byId.get(id)];
+    assert.equal(station.url, url);
+    assert.equal(station.backupUrl, undefined);
   }
 });

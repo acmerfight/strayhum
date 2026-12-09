@@ -34,9 +34,10 @@ export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSourc
     .filter(i => i !== undefined && (!mainland || ranks[i] >= 3)));
   // A runtime backup is approved for one region, programme and exact primary.
   if (region === edgeRegion && backups?.[region]) {
-    for (const i of selectedPicks) {
+    for (const [id, line] of Object.entries(backups[region])) {
+      const i = byId.get(id);
+      if (i === undefined || (!selectedPicks.has(i) && line?.sameProgramme !== true)) continue;
       const station = stations[i];
-      const line = backups[region][station.id];
       if (line && line.primary === station.url && line.url !== station.url && /^https:\/\//.test(line.url)) {
         station.backupUrl = line.url;
       }
