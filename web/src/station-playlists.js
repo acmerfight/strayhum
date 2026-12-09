@@ -736,6 +736,46 @@ export const tingStations = [
     post: 14114,
     path: '/74/radios/21887/index_21887.m3u8',
   },
+  { // 临海人民广播电台
+    id: '89fc2191-e11f-4007-a206-28ef2a1033bf',
+    post: 11144,
+    path: '/62/radios/22160/index_22160.m3u8',
+  },
+  { // 宜昌魅力930
+    id: '2f89772b-0ec5-5853-aadb-d8fd658128d5',
+    post: 11250,
+    path: '/71/radios/12281/index_12281.m3u8',
+  },
+  { // 保定经典964
+    id: '239166b8-b833-57ef-8cba-316c099a4e11',
+    post: 16360,
+    path: '/85/radios/21219/index_21219.m3u8',
+  },
+  { // 北京969经典调频
+    id: '6c208291-5890-5cf0-9b6f-016c2d133f58',
+    post: 946,
+    path: '/76/radios/21254/index_21254.m3u8',
+  },
+  { // 郑州文体旅游广播
+    id: '75e8a270-df28-419e-9c1d-4e4b91bd229b',
+    post: 13518,
+    path: '/76/radios/21247/index_21247.m3u8',
+  },
+  { // 长春UFM880
+    id: 'e18a1d86-7c54-11ea-8a3b-52543be04c81',
+    post: 16638,
+    path: '/85/radios/21274/index_21274.m3u8',
+  },
+  { // 德阳经济生活广播
+    id: '1d7d4de8-c2f1-47fe-81c8-7cadd6c1e0e2',
+    post: 11450,
+    path: '/72/radios/21545/index_21545.m3u8',
+  },
+  { // 渭南交通广播
+    id: '46b06bb7-69e7-57bd-82d8-f672909d99b8',
+    post: 16658,
+    path: '/89/radios/21920/index_21920.m3u8',
+  },
 ].map(station => ({
   ...station, url: `https://tingfm.net/wp-json/query/wndt_streams?post_id=${station.post}&in_web=true`,
 }));
@@ -759,14 +799,28 @@ function cloudRadio(result, station) {
   throw new Error('Missing verified radio playlist');
 }
 
+// Stable catalog identifiers only. A fresh first-party playlist is required per connection.
+export const yuntingStations = [
+  { channel: '3292', province: '130000', title: '经典913', path: '/84/radios/13292/index_13292.m3u8' },
+  { channel: '2207', province: '500000', title: '开州区广播电视台广播节目', path: '/64/radios/12207/index_12207.m3u8' },
+  { channel: '3464', province: '230000', title: '北安综合广播', path: '/65/radios/13464/index_13464.m3u8' },
+  { channel: '2492', province: '320000', title: '徐州铜山经典942音乐广播', path: '/55/radios/12492/index_12492.m3u8' },
+  { channel: '2179', province: '370000', title: '潍坊音乐广播', path: '/82/radios/12179/index_12179.m3u8' },
+].map(s => ({ ...s, url: 'https://www.radio.cn/pc-portal/erji/radioStation.html#channel=' + s.channel }));
+const yunting = new Map(yuntingStations.map(s => [s.url, s]));
+
 export function needsStationPlaylist(endpoint) {
-  return ting.has(endpoint) || endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
+  return yunting.has(endpoint) || ting.has(endpoint) || endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
 }
 
 export async function stationPlaylist(endpoint, fetchPlaylist = fetch, signal) {
   if (!needsStationPlaylist(endpoint)) throw new Error('Unknown station playlist');
   const station = ting.get(endpoint);
   const deadline = AbortSignal.timeout(6000);
+  if (yunting.has(endpoint)) {
+    const { resolveYunting } = await import('./yunting.js');
+    return resolveYunting(yunting.get(endpoint), fetchPlaylist, signal ? AbortSignal.any([signal, deadline]) : deadline);
+  }
   const response = await fetchPlaylist(endpoint, {
     ...(station && { credentials: 'omit', redirect: 'error' }),
     cache: 'no-store', signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
