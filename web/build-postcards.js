@@ -9,6 +9,7 @@ import { geoEquirectangular, geoPath } from 'd3-geo';
 import { toDisc, RADIUS_SCALE, sunVector } from './src/geo.js';
 import { whereOf } from './src/where.js';
 import { regionName } from './src/find.js';
+import { buildCatalog } from './cn-catalog.js';
 import { SCALE, WIDTH, HEIGHT, CX, CY, R, SIZE, LABEL, printCard } from '../worker/postcard.js';
 
 const require = createRequire(import.meta.url);
@@ -16,7 +17,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url));
 const dir = new URL('./dist/prints/', import.meta.url);
 mkdirSync(dir, { recursive: true });
 const write = (name, bytes) => writeFileSync(new URL(name, dir), bytes);
-const catalog = JSON.parse(read('./dist/stations.json'));
+const catalog = JSON.parse(buildCatalog());
 const stations = catalog.rows.map((row) => Object.fromEntries(catalog.fields.map((f, i) => [f, row[i]])));
 for (const [family, alias, weight, style] of [
   ['cormorant-garamond', 'City', 300, 'italic'],

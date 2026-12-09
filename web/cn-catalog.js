@@ -81,6 +81,12 @@ export function buildCatalog(catalog, regionalSources, exclusions) {
   return JSON.stringify(rankedCatalog(catalog, regionalSources, exclusions));
 }
 
+// Curator notes belong to the share metadata, not the listener's directory.
+function browserCatalog() {
+  const { notes, ...directory } = rankedCatalog();
+  return JSON.stringify(directory);
+}
+
 function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), regionalSources = measuredSources,
   exclusions = JSON.parse(readFileSync(exclusionsUrl, 'utf8'))) {
   const trials = readFileSync(trialsUrl, 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
@@ -136,7 +142,6 @@ export function openingCatalog(catalog = rankedCatalog(), openers = JSON.parse(r
     fields: catalog.fields,
     rows: kept.map(i => catalog.rows[i]),
     picks: (catalog.picks ?? []).filter(id => ids.has(id)),
-    notes: Object.fromEntries(Object.entries(catalog.notes ?? {}).filter(([id]) => ids.has(id))),
     ...(catalog.cnSources && { cnSources: Object.fromEntries(Object.entries(catalog.cnSources).filter(([id]) => ids.has(id))) }),
     ...(catalog.backups && { backups: Object.fromEntries(Object.entries(catalog.backups).map(([region, lines]) =>
       [region, Object.fromEntries(Object.entries(lines).filter(([id]) => ids.has(id)))])) }),
@@ -172,7 +177,7 @@ export function mainlandCatalog() {
       return `export default import.meta.ROLLUP_FILE_URL_${ref};`;
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'stations.json', source: buildCatalog() });
+      this.emitFile({ type: 'asset', fileName: 'stations.json', source: browserCatalog() });
     },
     // The page asks for the lights only once its script has run. Announcing
     // them in the HTML lets the browser fetch them alongside the script, at a
@@ -194,7 +199,7 @@ export function mainlandCatalog() {
     configureServer(server) {
       server.middlewares.use('/stations.json', (_request, response) => {
         response.setHeader('Content-Type', 'application/json');
-        response.end(buildCatalog());
+        response.end(browserCatalog());
       });
       server.middlewares.use('/lights.json', (_request, response) => {
         response.setHeader('Content-Type', 'application/json');

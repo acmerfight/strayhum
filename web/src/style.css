@@ -513,46 +513,6 @@ body.deck-snug .deck .vol input {
   line-height: 1.25;
 }
 
-button#now-station {
-  align-self: flex-start;
-  max-width: 100%;
-  text-align: start;
-  line-height: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: color-mix(in srgb, var(--hair) 75%, transparent);
-  text-underline-offset: 5px;
-}
-
-button#now-station[aria-expanded="true"] {
-  text-decoration-color: var(--dim);
-}
-
-@media (hover: hover) {
-  button#now-station:hover {
-    text-decoration-color: var(--dim);
-  }
-}
-
-.station-note {
-  margin: 10px 0 0;
-  font-size: 15px;
-  font-style: italic;
-  line-height: 1.4;
-  color: var(--dim);
-  text-wrap: pretty;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  body:not(.still) .station-note:not([hidden]) {
-    animation: note-appear 180ms ease-out;
-  }
-}
-
-@keyframes note-appear {
-  from { opacity: 0; }
-}
-
 @media (aspect-ratio > 29/20) {
   #now-station {
     text-wrap: balance;
@@ -1386,19 +1346,6 @@ body.still .live {
 
   .panel li .pick {
     min-height: 52px;
-  }
-}
-
-/* Keep the deck reachable when a longer note opens on a short phone. */
-@media (max-aspect-ratio: 29/20) and (max-height: 680px) {
-  .stage:has(.station-note:not([hidden])) {
-    max-height: calc(100dvh - var(--record-bottom, 55vh) - env(safe-area-inset-bottom));
-    overflow-y: auto;
-  }
-
-  .station-note:not([hidden]) + .status:empty {
-    min-height: 0;
-    margin: 0;
   }
 }
 

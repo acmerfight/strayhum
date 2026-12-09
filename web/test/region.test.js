@@ -40,7 +40,7 @@ test('local indices preserve ID, evidence and editorial membership after removin
   assert.equal(pickSearchChannel([0, 1], selection.ranks, () => 0), 1);
 });
 
-test('curator notes follow regional picks in both the opening and full directories', () => {
+test('postcard descriptions use only public notes for editorial picks', () => {
   const catalog = JSON.parse(buildCatalog());
   const editorial = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
   const expected = {};
@@ -49,16 +49,6 @@ test('curator notes follow regional picks in both the opening and full directori
     if (catalog.picks.includes(pick.id) && note) expected[pick.id] = note;
   }
   assert.deepEqual(catalog.notes, expected);
-  const opening = openingCatalog(catalog, editorial.openers);
-  assert.deepEqual(Object.keys(opening.notes).sort(), opening.picks.filter(id => expected[id]).sort());
-  for (const data of [opening, catalog]) {
-    for (const edgeRegion of ['global', 'cn']) {
-      const { stations, selection } = listeningCatalog(data, editorial.openers, { edgeRegion });
-      stations.forEach((station, i) => {
-        assert.equal(station.note, selection.picks.has(i) ? expected[station.id] : undefined);
-      });
-    }
-  }
 });
 
 test('the edge returns a private country hint on the same catalog response', async () => {

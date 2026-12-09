@@ -13,7 +13,7 @@ function listedRow(mainland, cnPlayback, count) {
   return sourceIndex => validRanks && cnPlayback[sourceIndex] !== '0';
 }
 
-export function listeningCatalog({ fields, rows, picks = [], notes = {}, cnPlayback, cnSources, backups }, openingIds, where = {}) {
+export function listeningCatalog({ fields, rows, picks = [], cnPlayback, cnSources, backups }, openingIds, where = {}) {
   const { edgeRegion } = where;
   const mainland = isMainland(where);
   const region = mainland ? 'cn' : 'global';
@@ -32,10 +32,6 @@ export function listeningCatalog({ fields, rows, picks = [], notes = {}, cnPlayb
 
   const selectedPicks = new Set(picks.map(id => byId.get(id))
     .filter(i => i !== undefined && (!mainland || ranks[i] >= 3)));
-  for (const i of selectedPicks) {
-    const station = stations[i];
-    if (notes[station.id]) station.note = notes[station.id];
-  }
   // A runtime backup is approved for one region, programme and exact primary.
   if (region === edgeRegion && backups?.[region]) {
     for (const i of selectedPicks) {
