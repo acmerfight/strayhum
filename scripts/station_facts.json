@@ -3598,5 +3598,17 @@
       "codec": "AAC"
     },
     "hls": true
+  },
+  "2a196f5e-1a14-4f97-b1e3-c4b67d092cfe": {
+    "station": "广东音乐之声",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=112&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/112 — reviewed 2026-12-09. Resolve the signed Yunting HLS playlist when connecting. Verified in the player from Beijing and the global site."
+  },
+  "5b9133a9-2fc6-4b96-ab0f-a6338a7938ad": {
+    "station": "上海流行音乐广播 动感101 FM101.7",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=223&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/223 — reviewed 2026-12-09. Resolve the signed Yunting HLS playlist when connecting. Verified in the player from Beijing and the global site."
   }
 }
