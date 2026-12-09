@@ -2,6 +2,11 @@ name: Radio transport audit
 on:
   workflow_dispatch:
     inputs:
+      audit:
+        description: Audit playback or check official Yunting manifest renewal
+        type: choice
+        options: ['playback', 'yunting']
+        default: 'playback'
       duration:
         description: Seconds of continuous media progress
         type: choice
@@ -38,7 +43,17 @@ jobs:
         run: |
           corepack pnpm install --frozen-lockfile
           google-chrome --version
+      - name: Check Yunting renewal without TingFM
+        if: inputs.audit == 'yunting'
+        env:
+          CHANNEL: chrome
+        run: |
+          curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt
+          cat location.txt
+          node web/test/yunting-renewal.js > results.jsonl
+          jq -s '{observations:length, passed:map(select(.ok))|length}' results.jsonl
       - name: Measure media clocks
+        if: inputs.audit != 'yunting'
         env:
           REGION: global
           CHANNEL: chrome
