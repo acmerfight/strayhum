@@ -228,6 +228,9 @@ def stream_key(url):
     if host == "tingfm.net" and path == "/wp-json/query/wndt_streams":
         # This path is shared by all stations. Only the post selects a channel.
         query = next((pair for pair in parts.query.split("&") if pair.startswith("post_id=")), "")
+    elif host == "www.radio.cn" and path == "/pc-portal/erji/radioStation.html" and re.fullmatch(r"channel=\d+", parts.fragment):
+        # Catalog identity for first-party dynamic playlists. Never persist the signed URL.
+        query = parts.fragment
     elif not path or re.search(r"\.(php|aspx?|cgi|pl)$", path, re.I):
         pairs = parts.query.replace("&amp;", "&").split("&")
         query = "&".join(sorted(q for q in pairs if "=" in q and q.split("=")[0].lower() not in TRACKING))

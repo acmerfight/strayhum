@@ -1,26 +1,13 @@
 // Server-side diagnostic. A first-party page performs its own request signing.
 // Keep the resulting URLs in memory and outside the static catalog and logs.
+import { playlist } from '../src/yunting.js';
+export { playlist };
 import { readFileSync } from 'node:fs';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const directory = 'https://www.radio.cn/pc-portal/erji/radioStation.html';
 export const stations = JSON.parse(readFileSync(new URL('./yunting-stations.json', import.meta.url)))
   .map(([id, province, channel, title, path, category = '0']) => ({id, province, channel, title, path, category}));
-
-export function playlist(station, data) {
-  if (!Array.isArray(data)) return null;
-  const matches = data.filter(item => String(item?.contentId) === station.channel);
-  if (matches.length !== 1 || matches[0].title !== station.title) return null;
-  let url;
-  try { url = new URL(matches[0].playUrlLow); } catch { return null; }
-  if (!['http:', 'https:'].includes(url.protocol) || url.hostname !== 'ytcast.radio.cn' ||
-      url.port || url.username || url.password || url.hash || url.pathname !== station.path) return null;
-  for (const field of ['key', 'time']) {
-    if (!url.searchParams.get(field) || url.searchParams.getAll(field).length !== 1) return null;
-  }
-  url.protocol = 'https:';
-  return url;
-}
 
 export async function visit(browser, targets, onStation) {
   // A province's “all” view can omit stations visible in a specific category.

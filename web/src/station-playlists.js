@@ -799,14 +799,28 @@ function cloudRadio(result, station) {
   throw new Error('Missing verified radio playlist');
 }
 
+// Stable catalog identifiers only. A fresh first-party playlist is required per connection.
+export const yuntingStations = [
+  { channel: '3292', province: '130000', title: '经典913', path: '/84/radios/13292/index_13292.m3u8' },
+  { channel: '2207', province: '500000', title: '开州区广播电视台广播节目', path: '/64/radios/12207/index_12207.m3u8' },
+  { channel: '3464', province: '230000', title: '北安综合广播', path: '/65/radios/13464/index_13464.m3u8' },
+  { channel: '2492', province: '320000', title: '徐州铜山经典942音乐广播', path: '/55/radios/12492/index_12492.m3u8' },
+  { channel: '2179', province: '370000', title: '潍坊音乐广播', path: '/82/radios/12179/index_12179.m3u8' },
+].map(s => ({ ...s, url: 'https://www.radio.cn/pc-portal/erji/radioStation.html#channel=' + s.channel }));
+const yunting = new Map(yuntingStations.map(s => [s.url, s]));
+
 export function needsStationPlaylist(endpoint) {
-  return ting.has(endpoint) || endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
+  return yunting.has(endpoint) || ting.has(endpoint) || endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
 }
 
 export async function stationPlaylist(endpoint, fetchPlaylist = fetch, signal) {
   if (!needsStationPlaylist(endpoint)) throw new Error('Unknown station playlist');
   const station = ting.get(endpoint);
   const deadline = AbortSignal.timeout(6000);
+  if (yunting.has(endpoint)) {
+    const { resolveYunting } = await import('./yunting.js');
+    return resolveYunting(yunting.get(endpoint), fetchPlaylist, signal ? AbortSignal.any([signal, deadline]) : deadline);
+  }
   const response = await fetchPlaylist(endpoint, {
     ...(station && { credentials: 'omit', redirect: 'error' }),
     cache: 'no-store', signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
