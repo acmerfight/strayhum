@@ -43,3 +43,145 @@ test('stop cancels an unresolved connection even before any station is current',
     else delete globalThis.Audio;
   }
 });
+
+const station = { id: 'one', url: 'https://radio.test/main', backupUrl: 'https://radio.test/backup' };
+
+function controlledPlayer(t) {
+  const player = new Player();
+  const elements = [];
+  const original = globalThis.Audio;
+  globalThis.Audio = class extends EventTarget {
+    constructor() {
+      super();
+      elements.push(this);
+    }
+    play() { return Promise.resolve(); }
+    pause() { this.paused = true; }
+    removeAttribute(key) { delete this[key]; }
+    load() { this.released = true; }
+  };
+  const node = () => ({
+    gain: {}, connect(target) { return target; }, disconnect() { this.disconnected = true; },
+  });
+  player.ctx = Object.assign(new EventTarget(), {
+    state: 'running', createMediaElementSource: node, createGain: node, createAnalyser: node,
+  });
+  t.after(() => {
+    player.stop();
+    if (original) globalThis.Audio = original;
+    else delete globalThis.Audio;
+  });
+  return { player, elements };
+}
+
+test('a delayed backup can win at 2.2s and becomes the next first choice', async t => {
+  const { player, elements } = controlledPlayer(t);
+  const connecting = player.connect(station);
+  assert.deepEqual(elements.map(el => el.src), [station.url]);
+  await new Promise(resolve => setTimeout(resolve, 2250));
+  assert.deepEqual(elements.map(el => el.src), [station.url, station.backupUrl]);
+  const [primary, backup] = elements;
+  backup.dispatchEvent(new Event('playing'));
+  assert.equal((await connecting).el, backup);
+  assert.ok(primary.paused && primary.released && !primary.src);
+  assert.equal(player.pending, null);
+  const again = player.connect(station);
+  assert.equal(elements[2].src, station.backupUrl);
+  elements[2].dispatchEvent(new Event('playing'));
+  assert.equal((await again).el, elements[2]);
+  assert.equal(elements.length, 3);
+});
+
+test('stop cancels both in-flight routes and late events cannot restart them', async t => {
+  const { player, elements } = controlledPlayer(t);
+  const connecting = player.connect(station);
+  await new Promise(resolve => setTimeout(resolve, 2250));
+  assert.equal(elements.length, 2);
+  const graphs = [...player.pending].map(c => c.graph);
+  player.stop();
+  for (const el of elements) {
+    assert.ok(el.paused && el.released && !el.src);
+    el.dispatchEvent(new Event('playing'));
+  }
+  for (const graph of graphs) assert.ok(Object.values(graph).every(node => node.disconnected));
+  assert.equal(await connecting, null);
+  assert.equal(player.current, null);
+  assert.equal(player.pending, null);
+  assert.equal(player.hints.size, 0);
+});
+
+test('native playback skips the failed CORS probe on a revisit to this route only', async t => {
+  const { player, elements } = controlledPlayer(t);
+  const connecting = player.connect(station);
+  assert.equal(elements[0].crossOrigin, 'anonymous');
+  elements[0].dispatchEvent(new Event('error'));
+  await Promise.resolve();
+  assert.equal(elements[1].crossOrigin, undefined);
+  elements[1].dispatchEvent(new Event('playing'));
+  const first = await connecting;
+  const again = player.connect(station);
+  assert.equal(elements[2].crossOrigin, undefined);
+  elements[2].dispatchEvent(new Event('playing'));
+  assert.equal((await again).el, elements[2]);
+  const retry = player.connect(station, { retryFrom: first.endpoint });
+  assert.equal(elements[3].src, station.backupUrl);
+  assert.equal(elements[3].crossOrigin, 'anonymous');
+  elements[3].dispatchEvent(new Event('playing'));
+  assert.equal((await retry).el, elements[3]);
+});
+
+test('a healthy primary suppresses the alternate, even after stop and a new selection', async t => {
+  const { player, elements } = controlledPlayer(t);
+  const first = player.connect(station);
+  elements[0].dispatchEvent(new Event('playing'));
+  assert.equal((await first).el, elements[0]);
+  const pending = player.connect(station);
+  const other = player.connect({ id: 'other', url: 'https://radio.test/other' });
+  elements[2].dispatchEvent(new Event('playing'));
+  assert.equal(await pending, null);
+  assert.equal((await other).el, elements[2]);
+  assert.ok(elements[0].released && elements[1].released);
+  assert.equal(elements.length, 3);
+});
+
+test('stop aborts a renewable playlist lookup before it can open media', async t => {
+  const { sbsPowerApi } = await import('../src/station-playlists.js');
+  const { player, elements } = controlledPlayer(t);
+  let signal;
+  t.mock.method(globalThis, 'fetch', (_, options) => {
+    signal = options.signal;
+    return new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason)));
+  });
+  const connection = player.connect({ id: 'playlist', url: sbsPowerApi });
+  player.stop();
+  assert.ok(signal.aborted);
+  assert.equal(await connection, null);
+  assert.equal(elements.length, 0);
+});
+
+test('a buffering CORS stream keeps its bytes across the probe deadline', async t => {
+  const { player, elements } = controlledPlayer(t);
+  const connecting = player.connect({ id: station.id, url: station.url });
+  elements[0].dispatchEvent(new Event('progress'));
+  await new Promise(resolve => setTimeout(resolve, 4600));
+  assert.equal(elements.length, 1);
+  elements[0].dispatchEvent(new Event('playing'));
+  const connection = await connecting;
+  assert.equal(connection.cors, true);
+  assert.equal(player.hints.size, 0);
+});
+
+test('slow landings ramp directly to full gain in one second', () => {
+  const player = new Player();
+  player.ctx = { currentTime: 10 };
+  const points = [];
+  const gain = {
+    value: 0,
+    cancelScheduledValues() {},
+    setValueAtTime: (...point) => points.push(point),
+    linearRampToValueAtTime: (...point) => points.push(point),
+  };
+  player.current = { el: { currentTime: 0 }, graph: { fade: { gain } } };
+  player.fadeIn(1, { quick: true });
+  assert.deepEqual(points, [[0, 10], [1, 11]]);
+});

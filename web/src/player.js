@@ -40,7 +40,11 @@ function le32(n) {
   return [n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >> 24) & 255];
 }
 
-const ATTEMPT_MS = 8000; // per connection attempt
+const CORS_ATTEMPT_MS = 4500;
+const ATTEMPT_MS = 6500;
+const BACKUP_DELAY_MS = 2200;
+const STALL_HEDGE_MS = 3000;
+const HANDOFF_SECONDS = 0.4;
 const STALL_MS = 10000; // playback clock frozen this long = lost
 const SILENCE_MS = 18000; // measured silence this long = dead air
 const SILENCE_RMS = 0.001; // about -60 dBFS
@@ -53,6 +57,9 @@ export class Player {
     this.volume = 0.85;
     this.current = null;
     this.listeners = {};
+    this.hints = new Map();
+    this.pending = null;
+    this.retiring = null;
     this.buf = new Float32Array(1024);
     this.needleSound = true;
     this.cue = null;
@@ -106,7 +113,9 @@ export class Player {
     if (crossesMute && this.current) this.sampleListening(this.current);
     this.volume = v;
     if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
-    if (this.current && !this.current.graph) this.current.el.volume = v * this.current.fade;
+    for (const c of [this.current, this.retiring]) {
+      if (c && !c.graph) c.el.volume = v * c.fade;
+    }
     if (crossesMute && this.current) this.sampleListening(this.current);
   }
 
@@ -204,42 +213,103 @@ export class Player {
     osc.stop(now + 0.1);
   }
 
-  // Begin connecting; resolves when audio is flowing (still silent).
-  async connect(station) {
+  // An explicit retry after loss gets one route, opposite the one actually on air.
+  async connect(station, { retryFrom } = {}) {
     this.ensureContext();
     this.stop();
-    const token = {};
+    const preferred = this.hints.get(station.id)?.preferBackup && station.backupUrl;
+    const first = retryFrom ? this.otherLine(station, retryFrom) : preferred || station.url;
+    const second = !retryFrom && station.backupUrl && this.otherLine(station, first);
+    return this.start(station, first, second);
+  }
+
+  otherLine(station, endpoint) {
+    return endpoint === station.url && station.backupUrl ? station.backupUrl : station.url;
+  }
+
+  // One batch owns all work until a winner is adopted, including playlist
+  // lookups and elements that started in the same turn as the winner.
+  async start(station, first, second, stalled = null) {
+    const token = new AbortController();
     this.token = token;
-    let c = null;
-    let slow = false;
-    const url = needsStationPlaylist(station.url) ? await stationPlaylist(station.url) : station.url;
-    if (this.token !== token) return null;
-    const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
-    if (this.token !== token) return null;
-    if (!IS_IOS) {
-      try {
-        c = await this.attempt(url, true, token, Hls);
-      } catch (e) {
-        c = null;
-        slow = e?.message === 'timeout';
+    const primary = this.openLine(station, first, token);
+    let winner, delayTimer;
+    try {
+      if (!second || first === second) {
+        winner = await primary;
+      } else if (IS_IOS) {
+        winner = await primary.catch(() => this.openLine(station, second, token));
+      } else {
+        const delay = new Promise(resolve => {
+          token.signal.addEventListener('abort', resolve, { once: true });
+          delayTimer = setTimeout(resolve, BACKUP_DELAY_MS);
+          primary.catch(resolve); // A hard failure needs no head start.
+        });
+        const alternate = delay.then(() => this.openLine(station, second, token));
+        winner = await Promise.any([primary, alternate]);
       }
-      if (this.token !== token) return this.dispose(c), null;
+      if (this.token !== token) return null;
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(delayTimer);
+      if (this.token === token) this.cancelPending(winner);
     }
-    if (!c) {
-      // hls.js fetches under CORS either way, so trying without it changes
-      // nothing: an HLS stream that refused (404, CORS) is not tried again,
-      // and one that was only slow gets a second, warmer try, still listened to.
-      if (Hls && !slow) return null;
-      c = await this.attempt(url, Boolean(Hls), token, Hls);
-      if (this.token !== token) return this.dispose(c), null;
+    if (stalled && (this.current !== stalled || stalled.el.paused || stalled.el.seeking ||
+        stalled.el.currentTime !== stalled.frozenAt || stalled.lost)) {
+      this.dispose(winner);
+      return null;
     }
-    c.station = station;
-    this.current = c;
-    this.watch(c);
+
+    const hints = this.hints.get(station.id) ?? { noCors: new Set() };
+    if (!IS_IOS && !winner.cors) hints.noCors.add(winner.endpoint);
+    hints.preferBackup = winner.endpoint === station.backupUrl;
+    if (hints.noCors.size || hints.preferBackup) this.hints.set(station.id, hints);
+    else this.hints.delete(station.id);
+    winner.station = station;
+    this.current = winner;
+    this.watch(winner);
+    if (stalled) this.handoff(stalled, winner);
+    return winner;
+  }
+
+  async openLine(station, endpoint, token) {
+    const { signal } = token;
+    signal.throwIfAborted();
+    const url = needsStationPlaylist(endpoint) ? await stationPlaylist(endpoint, fetch, signal) : endpoint;
+    signal.throwIfAborted();
+    const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
+    signal.throwIfAborted();
+    let c;
+    let remaining = ATTEMPT_MS;
+    if (!IS_IOS && (Hls || !this.hints.get(station.id)?.noCors.has(endpoint))) {
+      const started = performance.now();
+      try {
+        c = await this.attempt(url, true, token, { Hls, probe: true });
+      } catch (error) {
+        signal.throwIfAborted();
+        // hls.js always fetches under CORS. Only a timeout merits a second try.
+        remaining -= Math.max(0, performance.now() - started - CORS_ATTEMPT_MS);
+        if (remaining <= 0 || (Hls && error.message !== 'timeout')) throw error;
+      }
+    }
+    c ??= await this.attempt(url, Boolean(Hls), token, { Hls, timeout: remaining });
+    c.endpoint = endpoint;
     return c;
   }
 
-  attempt(url, cors, token, Hls = null) {
+  cancelPending(winner) {
+    this.token?.abort?.();
+    this.token = null;
+    for (const c of this.pending ?? []) {
+      if (c === winner) continue;
+      if (c.cancel) c.cancel();
+      else this.dispose(c);
+    }
+    this.pending = null;
+  }
+
+  attempt(url, cors, token, { Hls, probe = false, timeout = ATTEMPT_MS } = {}) {
     return new Promise((resolve, reject) => {
       // The shared iOS element is taken from whichever attempt held it.
       if (IS_IOS) this.owner?.cancel?.();
@@ -264,46 +334,109 @@ export class Player {
       }
       const done = (ok, err) => {
         if (!c.cancel) return;
-        if (this.pending === c) this.pending = null;
         c.cancel = null;
         clearTimeout(timer);
+        el.removeEventListener('progress', onProgress);
         el.removeEventListener('playing', onPlaying);
         el.removeEventListener('error', onError);
         if (ok) resolve(c);
         else {
+          this.pending.delete(c);
           this.dispose(c);
           reject(err);
         }
       };
       c.cancel = () => done(false, new Error('superseded'));
-      this.pending = c;
+      (this.pending ??= new Set()).add(c);
       const onPlaying = () => done(true);
       const onError = () => done(false, new Error('stream error'));
-      const timer = setTimeout(() => done(false, new Error('timeout')), ATTEMPT_MS);
+      // A CORS response already delivering bytes can spend the fallback budget
+      // buffering in place. Restarting it would discard that progress.
+      let receiving = false;
+      const onProgress = () => { receiving = true; };
+      const expire = () => done(false, new Error('timeout'));
+      let timer = setTimeout(() => {
+        if (probe && (receiving || el.readyState > 0)) {
+          timer = setTimeout(expire, ATTEMPT_MS);
+        } else expire();
+      }, probe ? CORS_ATTEMPT_MS : timeout);
+      if (probe) el.addEventListener('progress', onProgress, { once: true });
       el.addEventListener('playing', onPlaying);
       el.addEventListener('error', onError);
-      if (Hls) {
-        // hls.js reports a dead stream itself; the element hears it as an error.
-        c.hls = new Hls({ enableWorker: true, lowLatencyMode: false });
-        c.hls.on(Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) el.dispatchEvent(new Event('error'));
+      try {
+        if (Hls) {
+          // hls.js reports a dead stream itself; the element hears it as an error.
+          c.hls = new Hls({ enableWorker: true, lowLatencyMode: false });
+          c.hls.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) el.dispatchEvent(new Event('error'));
+          });
+          c.hls.loadSource(url);
+          c.hls.attachMedia(el);
+        } else {
+          el.src = url;
+        }
+        el.play().catch((e) => {
+          if (this.token === token) done(false, e);
         });
-        c.hls.loadSource(url);
-        c.hls.attachMedia(el);
-      } else {
-        el.src = url;
+      } catch (error) {
+        done(false, error);
       }
-      el.play().catch((e) => {
-        if (this.token === token) done(false, e);
-      });
     });
   }
 
-  fadeIn(seconds = 2.4, { recovery = false } = {}) {
+  // A linear gain ramp brings an already delayed programme up promptly.
+  // Native elements need a timer that still advances in background tabs.
+  ramp(c, target, seconds) {
+    if (c.graph) {
+      const gain = c.graph.fade.gain;
+      const now = this.ctx.currentTime;
+      const from = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(from, now);
+      gain.linearRampToValueAtTime(target, now + seconds);
+      c.fade = target;
+      return;
+    }
+    const start = performance.now();
+    const from = c.fade;
+    clearInterval(c.ramp);
+    c.ramp = setInterval(() => {
+      const progress = Math.min(1, (performance.now() - start) / (seconds * 1000));
+      c.fade = from + (target - from) * progress;
+      c.el.volume = this.volume * c.fade;
+      if (progress === 1) clearInterval(c.ramp);
+    }, 16);
+  }
+
+  handoff(previous, next) {
+    clearInterval(previous.tick);
+    previous.listen.abort();
+    next.onAirSeq = previous.onAirSeq;
+    next.reconnected = previous.reconnected;
+    next.clock = previous.clock;
+    previous.clock = null;
+    // The two media clocks have unrelated origins, even for the same show.
+    next.clock.sample(next.el.currentTime, performance.now() / 1000, false);
+    this.retiring = previous;
+    this.ramp(previous, 0, HANDOFF_SECONDS);
+    this.ramp(next, 1, HANDOFF_SECONDS);
+    previous.release = setTimeout(() => this.finishHandoff(), HANDOFF_SECONDS * 1000);
+  }
+
+  finishHandoff() {
+    if (!this.retiring) return;
+    clearTimeout(this.retiring.release);
+    this.dispose(this.retiring);
+    this.retiring = null;
+  }
+
+  fadeIn(seconds = 2.4, { recovery = false, quick = false } = {}) {
     const c = this.current;
     if (!c) return;
     this.stopCue(seconds * 0.8);
-    if (c.graph) {
+    if (quick && this.canSetVolume) {
+      this.ramp(c, 1, seconds);
+    } else if (c.graph) {
       const g = c.graph.fade.gain;
       const now = this.ctx.currentTime;
       g.cancelScheduledValues(now);
@@ -320,9 +453,10 @@ export class Player {
       const start = performance.now();
       const step = () => {
         if (this.current !== c) return;
-        c.fade = Math.min(1, (performance.now() - start) / (seconds * 1000));
-        c.el.volume = this.volume * c.fade * c.fade;
-        if (c.fade < 1) requestAnimationFrame(step);
+        const progress = Math.min(1, (performance.now() - start) / (seconds * 1000));
+        c.fade = progress * progress;
+        c.el.volume = this.volume * c.fade;
+        if (progress < 1) c.frame = requestAnimationFrame(step);
       };
       step();
     }
@@ -360,6 +494,7 @@ export class Player {
     let lastTick = lastMove;
     let observedSince = lastMove;
     let counted = false;
+    let triedHedge = false;
     let shortStops = [];
     c.quietSince = 0;
     c.flowing = true;
@@ -385,6 +520,7 @@ export class Player {
     const lost = (why) => {
       if (this.current !== c || c.lost) return;
       c.lost = true;
+      this.cancelPending();
       clearInterval(c.tick);
       this.endListening(c);
       this.emit('lost', why, c);
@@ -397,24 +533,34 @@ export class Player {
       if (this.current !== c) return clearInterval(c.tick);
       const now = performance.now();
       // A suspended tab cannot observe what happened between samples.
-      if (now - lastTick > 1000 || c.el.seeking || c.el.paused) {
+      const interrupted = now - lastTick > 1000 || c.el.seeking || c.el.paused;
+      if (interrupted) {
         observedSince = now;
         counted = false;
         shortStops = [];
       }
       lastTick = now;
-      if (c.el.currentTime !== lastTime) {
+      if (c.el.paused || c.el.seeking || c.el.currentTime !== lastTime) {
+        if (triedHedge) this.cancelPending();
+        triedHedge = false;
         counted = false;
         observedSince = now;
         lastTime = c.el.currentTime;
         lastMove = now;
-      } else if (!c.el.paused && now - lastMove > STALL_MS) {
+      } else if (now - lastMove >= STALL_MS) {
         return lost('stall');
-      } else if (c.station.backupUrl && c.clock && !counted && now - observedSince >= 1000 && navigator.onLine) {
-        counted = true;
-        shortStops = shortStops.filter(t => now - t < 60000);
-        shortStops.push(now);
-        if (shortStops.length >= 3) return lost('rebuffer');
+      } else if (c.clock && navigator.onLine) {
+        if (c.station.backupUrl && !counted && now - observedSince >= 1000) {
+          counted = true;
+          shortStops = shortStops.filter(t => now - t < 60000);
+          shortStops.push(now);
+          if (shortStops.length >= 3) return lost('rebuffer');
+        }
+        if (!IS_IOS && !triedHedge && now - observedSince >= STALL_HEDGE_MS) {
+          triedHedge = true;
+          c.frozenAt = lastTime;
+          void this.start(c.station, this.otherLine(c.station, c.endpoint), null, c);
+        }
       }
       const rms = c.graph ? this.rms(c) : null;
       this.sampleListening(c, rms);
@@ -449,34 +595,28 @@ export class Player {
   dispose(c) {
     if (!c) return;
     clearInterval(c.tick);
+    clearInterval(c.ramp);
+    if (c.frame != null) cancelAnimationFrame(c.frame);
     c.listen.abort();
     // The shared iOS element may already be playing a later station.
     if (c.el === this.shared && this.owner !== c) return;
-    try {
-      c.hls?.destroy();
-      c.el.pause();
-      c.el.removeAttribute('src');
-      c.el.load();
-      if (c.graph) c.graph.source.disconnect();
-    } catch {
-      /* already gone */
+    if (this.owner === c) this.owner = null;
+    c.hls?.destroy();
+    c.el.pause();
+    c.el.removeAttribute('src');
+    c.el.load();
+    if (c.graph) {
+      for (const node of Object.values(c.graph)) node.disconnect();
     }
   }
 
   stop() {
-    this.token = null;
-    this.pending?.cancel();
+    this.cancelPending();
+    this.finishHandoff();
     const c = this.current;
     if (!c) return;
     this.endListening(c);
     this.current = null;
-    clearInterval(c.tick);
-    if (c.graph && this.ctx) {
-      c.graph.fade.gain.cancelScheduledValues(this.ctx.currentTime);
-      c.graph.fade.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
-      setTimeout(() => this.dispose(c), 600);
-    } else {
-      this.dispose(c);
-    }
+    this.dispose(c);
   }
 }

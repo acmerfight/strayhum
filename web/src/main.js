@@ -344,6 +344,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   );
   await record.drop(station, { along: travelling });
   if (seq !== state.seq) return;
+  const landedAt = performance.now();
   // Needle down: a soft thump (not when sliding along), then surface noise.
   player.needleDrop({ thump: !travelling });
   if (!settled) setStatus(t('listening'));
@@ -359,6 +360,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   // The directory may have arrived meanwhile, numbering the stations anew.
   index = state.byId.get(station.id) ?? -1;
   if (!connection || connection.lost || index < 0) return miss(index, seq, travelling);
+  const waitMs = performance.now() - landedAt;
 
   state.failures = 0;
   state.retrySelection = null;
@@ -386,7 +388,8 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   } else {
     setStatus('');
   }
-  player.fadeIn();
+  if (waitMs >= 1500) player.fadeIn(1, { quick: true });
+  else player.fadeIn();
   if (reveal) record.igniteOnAir();
   const path = stationPath(station.id) + location.search;
   if (location.pathname + location.search + location.hash !== path) history.replaceState(history.state, '', path);
@@ -865,9 +868,7 @@ player.on('heard', (id, seconds) => state.loaded && record.addListening(state.by
 player.on('listenend', (id) => state.loaded && record.endListening(state.byId.get(id)));
 
 async function reconnect(connection) {
-  const station = connection.station;
-  const retry = station.backupUrl ? { ...station, url: station.backupUrl, backupUrl: undefined } : station;
-  const replacement = await player.connect(retry).catch(() => null);
+  const replacement = await player.connect(connection.station, { retryFrom: connection.endpoint });
   if (replacement) replacement.reconnected = true;
   return replacement;
 }

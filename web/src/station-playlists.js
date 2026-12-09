@@ -8,9 +8,12 @@ export function needsStationPlaylist(endpoint) {
   return endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
 }
 
-export async function stationPlaylist(endpoint, fetchPlaylist = fetch) {
+export async function stationPlaylist(endpoint, fetchPlaylist = fetch, signal) {
   if (!needsStationPlaylist(endpoint)) throw new Error('Unknown station playlist');
-  const response = await fetchPlaylist(endpoint, { cache: 'no-store', signal: AbortSignal.timeout(6000) });
+  const deadline = AbortSignal.timeout(6000);
+  const response = await fetchPlaylist(endpoint, {
+    cache: 'no-store', signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
+  });
   if (!response.ok) throw new Error('Station playlist unavailable');
   const kbs = endpoint !== sbsPowerApi;
   const address = kbs

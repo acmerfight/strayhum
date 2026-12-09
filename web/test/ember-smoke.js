@@ -127,6 +127,56 @@ async function verifyPlayback(page, url, stationId, graph, { silent = false } = 
   assert.deepEqual(await page.evaluate(() => window.left), [stationId]);
 }
 
+// Exercise the real element, audio graph and watchdog with a frozen media clock.
+// First the original recovers, then the alternate must inherit its listening arc.
+async function verifyHandoff(page, url) {
+  const backupUrl = url + '?alternate';
+  // Hold the first alternate until the player cancels it on recovery.
+  await page.route(backupUrl, () => {}, { times: 1 });
+  await page.evaluate(async ({ url, backupUrl }) => {
+    const { Player } = await import('/src/player.js');
+    const player = window.player = new Player();
+    window.departures = [];
+    window.credit = 0;
+    player.on('listenend', () => window.departures.push('end'));
+    player.on('lost', () => window.departures.push('lost'));
+    player.on('heard', (_, seconds) => { window.credit += seconds; });
+    document.querySelector('button').onclick = async () => {
+      const original = window.original = await player.connect({ id: 'test', url, backupUrl });
+      original.onAirSeq = 17;
+      player.fadeIn(0.1);
+      window.arc = original.clock;
+    };
+  }, { url, backupUrl });
+  await page.locator('button').click();
+  await page.waitForFunction(() => window.credit > 0);
+  const freeze = () => page.evaluate(() => {
+    const el = window.original.el;
+    Object.defineProperty(el, 'currentTime', { value: el.currentTime, configurable: true });
+    el.dispatchEvent(new Event('waiting'));
+  });
+  const request = page.waitForRequest(backupUrl);
+  await freeze();
+  await request;
+  await page.evaluate(() => {
+    window.cancelled = [...window.player.pending][0].el;
+    delete window.original.el.currentTime;
+    window.original.el.dispatchEvent(new Event('playing'));
+  });
+  await page.waitForFunction(() => !window.player.pending);
+  assert.ok(await page.evaluate(() => window.player.current === window.original &&
+    !window.cancelled.hasAttribute('src')));
+  await freeze();
+  await page.waitForFunction(() => window.player.current !== window.original && !window.original.el.hasAttribute('src'));
+  const credit = await page.evaluate(() => window.credit);
+  await page.waitForFunction(previous => window.credit > previous, credit);
+  assert.ok(await page.evaluate(() => window.player.current.clock === window.arc &&
+    window.player.current.onAirSeq === 17 && !window.player.pending));
+  assert.deepEqual(await page.evaluate(() => window.departures), []);
+  await page.evaluate(() => window.player.stop());
+  assert.deepEqual(await page.evaluate(() => window.departures), ['end']);
+}
+
 export async function verifyEmbers(browser, { mobile = false } = {}) {
   const wav = readFileSync(new URL('./fixtures/tone.wav', import.meta.url));
   const silence = Buffer.from(wav);
@@ -169,6 +219,7 @@ export async function verifyEmbers(browser, { mobile = false } = {}) {
     const tone = new URL('test/fixtures/tone.wav', url);
     await verifyPlayback(page, tone.href, 'local', !mobile);
     if (!mobile) {
+      await verifyHandoff(page, tone.href);
       tone.port = radio.address().port; // another origin, serving the WAV without CORS
       await verifyPlayback(page, tone.href, 'direct', false);
       await verifyPlayback(page, new URL('silence.wav', url).href, 'silent', true, { silent: true });
