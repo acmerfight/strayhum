@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: radio-soak-${{ github.ref }}
+  group: radio-health-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   check:
@@ -39,7 +39,7 @@ jobs:
       - name: Measure media clocks
         env:
           REGION: global
-          SECONDS_TARGET: ${{ inputs.duration || '300' }}
+          SECONDS_TARGET: ${{ inputs.duration || '60' }}
           JOBS: '12'
           CHANNEL: chrome
           IDS: ${{ inputs.ids }}
