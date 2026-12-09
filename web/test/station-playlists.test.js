@@ -64,6 +64,7 @@ test('reviewed sources resolve to the right station and backup in each real regi
   const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
   assert.equal(new Set(tingStations.map(s => s.post)).size, tingStations.length);
   assert.equal(new Set(tingStations.map(s => s.id)).size, tingStations.length);
+  const exclusions = JSON.parse(readFileSync(new URL('../../scripts/cn-exclusions.json', import.meta.url)));
   const full = JSON.parse(buildCatalog());
   for (const edgeRegion of ['cn', 'global']) {
     for (const catalog of [full, openingCatalog()]) {
@@ -74,6 +75,11 @@ test('reviewed sources resolve to the right station and backup in each real regi
           continue;
         }
         assert.equal(facts[id].url, direct ?? url);
+        if (edgeRegion === 'cn' && exclusions[id] === facts[id].url) {
+          assert.ok(!view.byId.has(id), 'excluded endpoint must stay outside the mainland catalog');
+          assert.equal(catalog.cnSources?.[id], undefined);
+          continue;
+        }
         const station = view.stations[view.byId.get(id)];
         const broadcaster = direct ?? (edgeRegion === 'cn' ? mainlandDirect : undefined);
         assert.equal(station.url, broadcaster ?? url);
