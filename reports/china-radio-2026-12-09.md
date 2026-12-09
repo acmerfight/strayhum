@@ -17,3 +17,5 @@
 ## 可追溯记录
 
 [原目录](https://github.com/acmerfight/strayhum/actions/runs/48241575457) · [低并发复核](https://github.com/acmerfight/strayhum/actions/runs/48245988172) · [第一组](https://github.com/acmerfight/strayhum/actions/runs/48242858808) · [第二组](https://github.com/acmerfight/strayhum/actions/runs/48243280463) · [五分钟](https://github.com/acmerfight/strayhum/actions/runs/48243977631) · [补测](https://github.com/acmerfight/strayhum/actions/runs/48244767886) · [美国官网直取](https://github.com/acmerfight/strayhum/actions/runs/48248235527)。临时构件保留 14 天，表内为长期汇总。北京按稳定入口记录在 scripts/cn-minute-trials.jsonl。
+
+补测同一批 78 个官网低码率清单。北京第二轮 73 个有分片，[美国西部 SEA](https://github.com/acmerfight/strayhum/actions/runs/48249725664) 69 个有分片，三次都通过的有 66 个。清单可用性和播放器实测是两个不同指标，此处的 66 个与目录换线的 66 个不是同一个集合。一次空响应不能作为停播证据。
