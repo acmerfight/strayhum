@@ -8,7 +8,7 @@ import { verifyOnAir } from './on-air-smoke.js';
 import { verifyLandingRecovery, verifyRecovery } from './recovery-smoke.js';
 import { buildCatalog } from '../cn-catalog.js';
 
-const { fields, rows, picks, cnPlayback, cnSources = {} } = JSON.parse(buildCatalog());
+const { fields, rows, picks, cnPlayback, cnDeferred = [], cnSources = {} } = JSON.parse(buildCatalog());
 const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
 const stations = rows.map(row => Object.fromEntries(fields.map((f, i) => [f, row[i]])));
 const streams = new Map(stations.map(s => [s.url, s]));
@@ -16,6 +16,7 @@ for (const station of stations) {
   if (cnSources[station.id]) streams.set(cnSources[station.id], station);
 }
 const verifiedIds = new Set(stations.filter((_, i) => Number(cnPlayback[i]) >= 3).map(s => s.id));
+const cnOpeners = openers.filter(id => verifiedIds.has(id) && !cnDeferred.includes(id));
 const unavailable = stations.filter((_, i) => cnPlayback[i] === '0');
 const hidden = unavailable.find(s => s.name.length > 20 &&
   stations.filter(other => other.name.toLowerCase().includes(s.name.toLowerCase())).length === 1);
@@ -254,7 +255,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     // The same link can fail at the stream in global mode, or be absent in CN.
     url.pathname = '/s/' + hidden.id;
     await page.route(hidden.url, route => route.abort('failed'));
-    const regionalOpeners = openers.filter(id => region === 'global' || verifiedIds.has(id));
+    const regionalOpeners = region === 'global' ? openers : cnOpeners;
     // Keep all openers inside the rolling window through the original station's attempt.
     await page.addInitScript(ids => sessionStorage.setItem('strayhum.anywhereHistory', JSON.stringify(ids)), regionalOpeners);
     await page.goto(url.href);
@@ -277,7 +278,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
 
 const regions = [
   ['global', openers, picks],
-  ['cn', openers.filter(id => verifiedIds.has(id)), picks.filter(id => verifiedIds.has(id))],
+  ['cn', cnOpeners, picks.filter(id => verifiedIds.has(id))],
 ].filter(([region]) => !values.region || region === values.region);
 
 async function verifyRegion(browser, [region, openingPool, preferred]) {

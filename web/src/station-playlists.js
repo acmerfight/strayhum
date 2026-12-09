@@ -1,20 +1,42 @@
-import { kbsCool } from '../../worker/relay-sources.js';
+import { kbsCool, tingStations } from '../../worker/relay-sources.js';
 
 // Keep renewable playlist addresses out of the station directory.
 export const kbsCoolApi = kbsCool.direct;
 export const sbsPowerApi = 'https://apis.sbs.co.kr/play-api/1.0/livestream/powerpc/powerfm?protocol=hls&ssl=Y';
 
+// Non-commercial directory integration. Only accept the reviewed programme;
+// no signed URLs are persisted or served by the Worker.
+const ting = new Map(tingStations.map(station => [station.url, station]));
+
+function cloudRadio(result, station) {
+  if (result?.status === 1 && String(result.data?.ID) === String(station.post) && Array.isArray(result.data.streams)) {
+    for (const stream of result.data.streams) {
+      if (stream?.type !== 'm3u8' || typeof stream.url !== 'string') continue;
+      let url;
+      try { url = new URL(stream.url); } catch { continue; }
+      if (url.origin === 'https://ytcast.radio.cn' && url.pathname === station.path &&
+          !url.username && !url.password && !url.hash && url.searchParams.get('key') && url.searchParams.get('time')) {
+        return url.href;
+      }
+    }
+  }
+  throw new Error('Missing verified radio playlist');
+}
+
 export function needsStationPlaylist(endpoint) {
-  return endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
+  return ting.has(endpoint) || endpoint === kbsCoolApi || endpoint === kbsCool.url || endpoint === sbsPowerApi;
 }
 
 export async function stationPlaylist(endpoint, fetchPlaylist = fetch, signal) {
   if (!needsStationPlaylist(endpoint)) throw new Error('Unknown station playlist');
+  const station = ting.get(endpoint);
   const deadline = AbortSignal.timeout(6000);
   const response = await fetchPlaylist(endpoint, {
+    ...(station && { credentials: 'omit', redirect: 'error' }),
     cache: 'no-store', signal: signal ? AbortSignal.any([signal, deadline]) : deadline,
   });
   if (!response.ok) throw new Error('Station playlist unavailable');
+  if (station) return cloudRadio(await response.json(), station);
   const kbs = endpoint !== sbsPowerApi;
   const address = kbs
     ? (await response.json()).channel_item?.find(item => item.media_type === 'radio' && item.channel_code === '25')?.service_url

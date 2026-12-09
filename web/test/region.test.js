@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildCatalog, lightsCatalog, openingCatalog, playbackRanks, recheckedAlternates } from '../cn-catalog.js';
+import { buildCatalog, lightsCatalog, openingCatalog, playbackRanks, recentHealth, recheckedAlternates } from '../cn-catalog.js';
 import { listeningCatalog, listeningLights, sameLights, carryOver } from '../src/region.js';
 import { pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, pickRandom } from '../src/choose.js';
 import worker from '../../worker/index.js';
@@ -180,7 +180,13 @@ test('every mainland directory row, pick and opener equals its global list inter
   for (const [list, urls] of [['candidates', directory], ['picks', clean], ['openers', clean]]) {
     const expected = Array.from(global.selection[list], i => global.stations[i])
       .map(s => catalog.cnSources?.[s.id] ? { ...s, url: catalog.cnSources[s.id] } : s)
-      .filter(s => urls.has(s.url) && exclusions[s.id] !== s.url);
+      .filter(s => urls.has(s.url) && exclusions[s.id] !== s.url)
+      .filter(s => {
+        if (list === 'candidates' || s.cc !== 'CN') return true;
+        const recent = trials.filter(t => t.url === s.url).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 3);
+        return recent.filter(t => !t.finished || t.media < 60 || t.wall < 60 || t.gap >= 1 ||
+          (t.loud !== null && t.loud < 2) || (list === 'openers' && (t.start === null || t.start > 8))).length < 2;
+      });
     assert.deepEqual(stationIds(cn, cn.selection[list]), expected.map(s => s.id), list);
     if (list === 'candidates') {
       assert.deepEqual(cn.stations, expected.map(s => {
@@ -329,7 +335,11 @@ test('each regional alternate matches its global row and has two clean mainland 
     if (!catalog.cnSources?.[source.id]) continue;
     assert.equal(global.stations[global.byId.get(source.id)].url, source.direct);
     const i = cn.byId.get(source.id);
-    assert.ok(cn.selection.ranks[i] >= 4);
+    const issuedRank = cn.selection.ranks[i];
+    if (issuedRank === 2) {
+      assert.equal(cn.stations[i].cc, 'CN');
+      assert.ok(!cn.selection.picks.has(i));
+    } else assert.ok(issuedRank >= 4);
     assert.equal(cn.stations[i].url, source.url);
     assert.equal(preview.stations[preview.byId.get(source.id)].url, source.direct);
   }
@@ -470,5 +480,32 @@ test('runtime backup lines require the correct exit, editorial membership and ex
     assert.deepEqual(found('cn'), ['valid']);
     assert.deepEqual(found('global', 'cn'), []);
     assert.deepEqual(found('global'), []);
+  }
+});
+
+
+test('recent mainland checks follow the selected URL and recover after two good minutes', () => {
+  const url = 'https://radio.example/a';
+  const check = (hour, start) => ({
+    url, at: new Date(hour * 3600000).toISOString(), start,
+    finished: start !== null, media: start ? 61 : 0, wall: start ? 61 : 0, gap: 0, loud: start ? 5 : 0,
+  });
+  const history = [check(1, 1), check(2, 1), check(3, null)];
+  assert.equal(recentHealth(history, url), 'unchanged');
+  assert.equal(recentHealth([check(4, 9), ...history], url), 'slow');
+  history.unshift(check(4, null), check(5, 2));
+  assert.equal(recentHealth(history, url), 'unreliable');
+  assert.equal(recentHealth(history, url + '?changed'), 'unchanged');
+  assert.equal(recentHealth([...history, check(6, 8)], url), 'unchanged');
+  assert.equal(recentHealth([check(1, 9), check(2, 12)], url), 'slow');
+});
+
+test('a slow pick skips the mainland opening only, including the embedded catalog', () => {
+  const full = { fields: ['id'], rows: [['a'], ['b']], picks: ['a','b'], cnPlayback: '56', cnDeferred: ['a'] };
+  for (const data of [full, openingCatalog(full, full.picks)]) {
+    const cn = listeningCatalog(data, full.picks, { edgeRegion: 'cn' });
+    assert.deepEqual([...cn.selection.picks], [0, 1]);
+    assert.deepEqual(cn.selection.openers, [1]);
+    assert.deepEqual(listeningCatalog(data, full.picks, { edgeRegion: 'global' }).selection.openers, [0, 1]);
   }
 });
