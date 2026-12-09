@@ -4485,10 +4485,22 @@
     "excluded_url": "https://lhttp.qingting.fm/live/15318160/64k.mp3"
   },
   "c6dc0f74-d295-43d7-92c4-ccc1ee0df242": {
-    "station": "铜山综合广播 徐州经典音乐FM942",
-    "excluded": true,
-    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
-    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318160/64k.mp3"
+    "station": "徐州铜山经典942音乐广播",
+    "name": "徐州铜山经典942音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=2492",
+    "geonames_id": 1787824,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1787824/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 320000 / 音乐 / 2492 · reports/yunting-direct-five-2026-12-09.jsonl",
+    "direct_check": {
+      "at": "2026-12-09T11:27:33.192Z",
+      "codec": "AAC"
+    }
   },
   "b4d0e934-1d99-40d8-ae48-14d2bb711b5c": {
     "station": "镇江文艺广播 FM96.3",
@@ -4617,10 +4629,22 @@
     "excluded_url": "https://lhttp.qtfm.cn/live/15318631/64k.mp3"
   },
   "5d50680b-4166-4fa7-b972-385efaef8c24": {
-    "station": "潍坊音乐文旅广播",
-    "excluded": true,
-    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
-    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318631/64k.mp3"
+    "station": "潍坊音乐广播",
+    "name": "潍坊音乐广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=2179",
+    "geonames_id": 1791681,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1791681/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 370000 / 音乐 / 2179 · reports/yunting-direct-five-2026-12-09.jsonl",
+    "direct_check": {
+      "at": "2026-12-09T11:27:34.125Z",
+      "codec": "AAC"
+    }
   },
   "8a3cafec-88d1-4990-932a-4b410b83dc1c": {
     "station": "烟台经典音乐广播",
@@ -4803,10 +4827,22 @@
     "excluded_url": "https://lhttp.qtfm.cn/live/20168/64k.mp3"
   },
   "d30b9ea3-bb9c-442e-aef9-90f10cd5b4e1": {
-    "station": "唐县经典913",
-    "excluded": true,
-    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
-    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500222/64k.mp3"
+    "station": "经典913",
+    "name": "经典913",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=3292",
+    "geonames_id": 1797196,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1797196/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 130000 / 音乐 / 3292 · reports/yunting-direct-five-2026-12-09.jsonl",
+    "direct_check": {
+      "at": "2026-12-09T11:27:32.414Z",
+      "codec": "AAC"
+    }
   },
   "4df3d030-79b0-437c-b7f9-eafb5ae00a5a": {
     "station": "廊坊戏曲广播·飞扬105",
@@ -6648,6 +6684,42 @@
     "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 河南 / 音乐 / 400 · https://stream.hndt.com/live/gudian/playlist.m3u8 · reports/yunting-remaining-2026-12-09.tsv",
     "direct_check": {
       "at": "2026-12-09T10:49:45.102Z",
+      "codec": "AAC"
+    }
+  },
+  "bee61ace-15f6-437f-9de2-92e85e2f263b": {
+    "station": "开州区广播电视台广播节目",
+    "name": "开州区广播电视台广播节目",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=2207",
+    "geonames_id": 1808950,
+    "hls": true,
+    "location_source": "https://www.geonames.org/1808950/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 500000 / 音乐 / 2207 · reports/yunting-direct-five-2026-12-09.jsonl",
+    "direct_check": {
+      "at": "2026-12-09T11:27:32.590Z",
+      "codec": "AAC"
+    }
+  },
+  "c7ab7474-55ca-43f8-b78c-c59ae92aa420": {
+    "station": "北安综合广播",
+    "name": "北安综合广播",
+    "countrycode": "CN",
+    "genre": "music",
+    "tags": [
+      "music"
+    ],
+    "url": "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=3464",
+    "geonames_id": 2038365,
+    "hls": true,
+    "location_source": "https://www.geonames.org/2038365/",
+    "source": "https://www.radio.cn/pc-portal/erji/radioStation.html · 230000 / 音乐 / 3464 · reports/yunting-direct-five-2026-12-09.jsonl",
+    "direct_check": {
+      "at": "2026-12-09T11:27:32.808Z",
       "codec": "AAC"
     }
   }
