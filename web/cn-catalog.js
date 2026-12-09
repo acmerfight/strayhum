@@ -1,5 +1,8 @@
 import { regionalSources as measuredSources } from '../worker/relay-sources.js';
 import { readFileSync } from 'node:fs';
+import { tingStations } from './src/station-playlists.js';
+
+const verifiedPairs = new Map(tingStations.filter(s => s.direct || s.mainlandDirect).map(s => [s.id, s]));
 
 const catalogUrl = new URL('./public/stations.json', import.meta.url);
 const evidenceUrl = new URL('../scripts/cn-playback.tsv', import.meta.url);
@@ -115,9 +118,24 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
   const rechecked = recheckedAlternates(regionalSources, trials);
   const cnSources = {};
   const cnBackups = {};
+  const globalBackups = {};
+  const healthy = url => (ranks.get(url) ?? 0) >= 4 && recentHealth(trials, url) === 'unchanged';
+  const editorialIds = new Set(catalog.picks);
   const selectedRanks = catalog.rows.map(row => {
     const id = row[idColumn], direct = row[urlColumn], source = overrides.get(id);
+    const pair = verifiedPairs.get(id);
+    // A broadcaster may be reliable only in China. Never expose that line as
+    // the global fallback. Both sides are bound to this exact station and URL.
+    if (pair?.direct && pair.direct === direct) {
+      globalBackups[id] = { primary: direct, url: pair.url, sameProgramme: true };
+    }
     if (exclusions[id] === direct) return 0;
+    if (pair?.mainlandDirect && pair.url === direct && healthy(pair.mainlandDirect)) {
+      cnSources[id] = pair.mainlandDirect;
+      if (healthy(direct)) cnBackups[id] = { primary: pair.mainlandDirect, url: direct, sameProgramme: true };
+      return ranks.get(pair.mainlandDirect);
+    }
+    if (globalBackups[id] && healthy(pair.url)) cnBackups[id] = globalBackups[id];
     const directRank = ranks.get(direct) ?? 0;
     if (source?.direct === direct && failedUrls.has(direct) && (ranks.get(source.url) ?? 0) >= 4 &&
         (directRank < 4 || rechecked.has(source.url))) {
@@ -130,7 +148,6 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
     }
     return directRank;
   });
-  const editorialIds = new Set(catalog.picks);
   const country = catalog.fields.indexOf('cc');
   const cnDeferred = [];
   const cnPlayback = catalog.rows.map((row, index) => {
@@ -154,8 +171,12 @@ function rankedCatalog(catalog = JSON.parse(readFileSync(catalogUrl, 'utf8')), r
     cnPlayback,
     ...(cnDeferred.length && { cnDeferred }),
     cnSources: Object.keys(cnSources).length ? cnSources : undefined,
-    ...(Object.keys(cnBackups).length > 0 && {
-      backups: { ...catalog.backups, cn: { ...catalog.backups?.cn, ...cnBackups } },
+    ...((Object.keys(cnBackups).length || Object.keys(globalBackups).length) && {
+      backups: {
+        ...catalog.backups,
+        cn: { ...catalog.backups?.cn, ...cnBackups },
+        global: { ...catalog.backups?.global, ...globalBackups },
+      },
     }),
   };
 }

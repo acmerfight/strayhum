@@ -5,8 +5,14 @@ import { listeningCatalog } from '../src/region.js';
 
 // The lights are drawn while the directory is still on its way. A touch on the
 // record turns it at once, and light i plays the directory's station i.
-const body = buildCatalog();
-const catalog = JSON.parse(body);
+// Keep all regional indices and coordinates. Give each light a unique WAV
+// endpoint so a station needing JSON resolution or HLS never receives WAV as JSON.
+const catalog = JSON.parse(buildCatalog());
+const urlColumn = catalog.fields.indexOf('url');
+const idColumn = catalog.fields.indexOf('id');
+for (const row of catalog.rows) row[urlColumn] = 'https://audio.example.test/' + row[idColumn] + '.wav';
+for (const id of Object.keys(catalog.cnSources ?? {})) catalog.cnSources[id] = 'https://audio.example.test/cn/' + id + '.wav';
+const body = JSON.stringify(catalog);
 const { openers } = JSON.parse(readFileSync(new URL('../../scripts/picks.json', import.meta.url)));
 const tone = readFileSync(new URL('./fixtures/tone.wav', import.meta.url));
 

@@ -4,19 +4,25 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import { buildCatalog } from '../cn-catalog.js';
+import { listeningCatalog } from '../src/region.js';
 
-const { REGION, PROXY, IDS, SCOPE = 'all', SECONDS = '10', JOBS = '4', CHANNEL } = process.env;
-const seconds = Number(SECONDS), jobs = Number(JOBS);
+const { REGION, PROXY, IDS, SCOPE = 'all', AUDIT_SECONDS = '10', JOBS = '4', CHANNEL } = process.env;
+const seconds = Number(AUDIT_SECONDS), jobs = Number(JOBS);
 if (!['cn', 'global'].includes(REGION) || !['all','picks'].includes(SCOPE) ||
     !Number.isInteger(seconds) || seconds < 8 || seconds > 1800 ||
     !Number.isInteger(jobs) || jobs < 1 || jobs > 12) throw Error('Invalid audit parameters');
 const catalog = JSON.parse(buildCatalog());
-const ids = IDS && new Set(IDS.split(','));
-const queue = catalog.rows.filter(([id,,,cc]) => ['CN','HK','MO','TW'].includes(cc) &&
-  (!ids || ids.has(id)) && (SCOPE === 'all' || catalog.picks.includes(id)));
-if (!queue.length || (ids && ids.size !== queue.length)) throw Error('Check audit IDs');
-const priority = r => catalog.picks.includes(r[0]) ? 0 : r[1] === '北京音乐广播' ? 1 : 2;
-queue.sort((a,b) => priority(a) - priority(b));
+const ids = IDS && new Set(IDS.split(',').map(id => id.trim()));
+const {stations, selection} = listeningCatalog(catalog, [], {edgeRegion: REGION});
+const selected = stations.filter(({id, cc}, index) =>
+  ['CN','HK','MO','TW'].includes(cc) && (!ids || ids.has(id)) && (SCOPE === 'all' || selection.picks.has(index)));
+if (!selected.length || (ids && ids.size !== selected.length)) throw Error('Check audit IDs');
+const queue = selected.map(({id, url}) => ({id, url, line:'primary'}));
+if (process.env.INCLUDE_BACKUPS === '1') {
+  for (const {id, backupUrl} of selected) {
+    if (backupUrl) queue.push({id, url:backupUrl, line:'backup'});
+  }
+}
 const files = new Map(['../src/player.js','../src/listening.js','../src/station-playlists.js',
   '../../worker/relay-sources.js','../node_modules/hls.js/dist/hls.light.min.mjs'].map(file =>
   [file.endsWith('.mjs') ? '/hls.mjs' : '/' + file.replace(/^(\.\.\/)+/, ''), readFileSync(new URL(file, import.meta.url))]));
@@ -24,10 +30,9 @@ const browser = await chromium.launch({
   channel: CHANNEL || undefined, proxy: PROXY ? {server:PROXY} : undefined,
   args:['--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding'],
 });
-async function trial([id,,,,,,,,direct]) {
-  const url = (REGION === 'cn' && catalog.cnSources?.[id]) || direct;
+async function trial({id, url, line}) {
   const page = await browser.newPage();
-  const result = {id, region: REGION, seconds, source: createHash('sha256').update(url).digest('hex'), at: new Date().toISOString()};
+  const result = {id, line, region: REGION, seconds, source: createHash('sha256').update(url).digest('hex'), at: new Date().toISOString()};
   try {
     await page.route('https://strayhum.com/**', route => {
       const path = new URL(route.request().url()).pathname;
@@ -73,11 +78,11 @@ async function trial([id,,,,,,,,direct]) {
       });
     }, {id,url,seconds});
     await page.click('button',{timeout:8000});
-    await page.waitForFunction(() => window.done, null, {timeout:(seconds+35)*1000});
-    Object.assign(result,await page.evaluate(() => window.done));
+    const done = await page.waitForFunction(() => window.done, null, {timeout:(seconds+35)*1000});
+    Object.assign(result, await done.jsonValue());
   } catch { result.error = 'harness'; result.ok = false; }
   finally { await page.close(); }
-  console.log(JSON.stringify(result));
+  console.log(JSON.stringify(result, (_, x) => typeof x === 'number' ? Math.round(x * 1000) / 1000 : x));
 }
 try {
   await Promise.all(Array.from({length:Math.min(queue.length,jobs)},async (_,i) => {

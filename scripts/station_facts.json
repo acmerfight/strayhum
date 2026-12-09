@@ -1928,14 +1928,20 @@
     "station": "九江交通广播",
     "countrycode": "CN",
     "geonames_id": 1805179,
-    "location_source": "当前流编号 5021918 对应的频道页；源记录列九江广电网站 https://m.qtfm.cn/channels/5021918/"
+    "location_source": "当前流编号 5021918 对应的频道页；源记录列九江广电网站 https://m.qtfm.cn/channels/5021918/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021918/64k.mp3"
   },
   "dac67c65-92a1-4974-a338-64cf8a2c3583": {
-    "station": "长春少儿与老年生活广播",
+    "station": "长春城市生活广播 FM106.3",
     "countrycode": "CN",
     "geonames_id": 2038180,
     "name": "长春城市生活广播 FM106.3",
-    "location_source": "频道 4984 的官方托管页明确为长春城市生活广播 FM106.3。 https://m.qtfm.cn/channels/4984/"
+    "location_source": "频道 4984 的官方托管页明确为长春城市生活广播 FM106.3。 https://m.qtfm.cn/channels/4984/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4984/64k.mp3"
   },
   "5a7b01dc-23b1-4d9d-9a04-9476682e3b4f": {
     "station": "Big B Radio - Asian pop",
@@ -2148,7 +2154,10 @@
     "countrycode": "CN",
     "geonames_id": 1799869,
     "region_label": "Guangxi",
-    "location_source": "原始地区为广西，频道编号一致。仅按省区精度定位，南宁用作广西代表点。 https://www.worldsradio.com/stations/27f9f23e-7868-4d02-96c1-d9ef8ec705e2 https://m.qtfm.cn/channels/20500153/"
+    "location_source": "原始地区为广西，频道编号一致。仅按省区精度定位，南宁用作广西代表点。 https://www.worldsradio.com/stations/27f9f23e-7868-4d02-96c1-d9ef8ec705e2 https://m.qtfm.cn/channels/20500153/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500153/64k.mp3"
   },
   "d407c4b5-2131-464f-bcc4-c0dad44813d8": {
     "station": "Country 108",
@@ -2396,79 +2405,118 @@
     "station": "九江年代音乐台",
     "countrycode": "CN",
     "geonames_id": 1805179,
-    "location_source": "FM101.7 九江文化旅游广播. Both directory names use this channel. https://m.qtfm.cn/channels/20212210/"
+    "location_source": "FM101.7 九江文化旅游广播. Both directory names use this channel. https://m.qtfm.cn/channels/20212210/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212210/64k.mp3"
   },
   "c2f9e232-89b6-4549-b591-013e95b7cd68": {
     "station": "九江文化旅游广播",
     "countrycode": "CN",
     "geonames_id": 1805179,
-    "location_source": "FM101.7 九江文化旅游广播. Both directory names use this channel. https://m.qtfm.cn/channels/20212210/"
+    "location_source": "FM101.7 九江文化旅游广播. Both directory names use this channel. https://m.qtfm.cn/channels/20212210/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20212210/64k.mp3"
   },
   "acd28d4c-0ade-4306-92d8-f3749030e1ef": {
     "station": "九江赣北之声广播",
     "countrycode": "CN",
     "geonames_id": 1805179,
-    "location_source": "赣北之声 FM94.2 identifies its local audience as Jiujiang. The directory links the Jiujiang broadcaster jjntv.cn. https://m.qtfm.cn/channels/5022648/"
+    "location_source": "赣北之声 FM94.2 identifies its local audience as Jiujiang. The directory links the Jiujiang broadcaster jjntv.cn. https://m.qtfm.cn/channels/5022648/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022648/64k.mp3"
   },
   "1e1ae8da-de90-46f3-8a46-586ee4c4dd43": {
     "station": "南康广播电台",
     "countrycode": "CN",
     "geonames_id": 1810638,
-    "location_source": "南康交通广播 carries 南康新闻. Its home district is Nankang in Ganzhou. https://m.qtfm.cn/channels/5021869/ https://www.nkjx.gov.cn/nkqrmzf/c105196/202603/58dac83e77744b9c89858ba84fc0f219/files/cc2a537e7c7a4236af14daf7fb4fa71c.pdf"
+    "location_source": "南康交通广播 carries 南康新闻. Its home district is Nankang in Ganzhou. https://m.qtfm.cn/channels/5021869/ https://www.nkjx.gov.cn/nkqrmzf/c105196/202603/58dac83e77744b9c89858ba84fc0f219/files/cc2a537e7c7a4236af14daf7fb4fa71c.pdf",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021869/64k.mp3"
   },
   "1d1d39a0-9653-471f-af01-45a390e74308": {
     "station": "南昌交通音乐广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "FM95.1 南昌交通广播, also listed by Nanchang Radio and Television. https://m.qtfm.cn/channels/1804/ https://www.nctv.net.cn/live?channel=1"
+    "location_source": "FM95.1 南昌交通广播, also listed by Nanchang Radio and Television. https://m.qtfm.cn/channels/1804/ https://www.nctv.net.cn/live?channel=1",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1804/64k.mp3"
   },
   "1e6a56c3-d5c3-45a7-8292-2b4cc01e1131": {
-    "station": "江西广播电视台文艺音乐广播",
+    "station": "江西音乐广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "江西音乐广播 (provincial music service). https://m.qtfm.cn/channels/1802/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+    "location_source": "江西音乐广播 (provincial music service). https://m.qtfm.cn/channels/1802/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=330&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/330 · https://www.qingting.fm/radios/1802/ · see reports/china-radio-2026-12-09.md",
+    "name": "江西音乐广播"
   },
   "44fbcc1f-c631-4607-ba0e-0cd178d36de0": {
     "station": "江西故事广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "江西潮台969. Both directory names use this FM96.9 channel. https://m.qtfm.cn/channels/20500092/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+    "location_source": "江西潮台969. Both directory names use this FM96.9 channel. https://m.qtfm.cn/channels/20500092/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500092/64k.mp3"
   },
   "0a437125-8b85-4698-9810-e5ae4a4d8e52": {
     "station": "江西文艺音乐广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "江西音乐广播 (provincial music service). https://m.qtfm.cn/channels/1802/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+    "location_source": "江西音乐广播 (provincial music service). https://m.qtfm.cn/channels/1802/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
   },
   "17c19db3-3b2b-40e6-a7d8-878e8be4f44b": {
     "station": "江西旅游广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "江西旅游广播 FM97.4. https://m.qtfm.cn/channels/20133/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+    "location_source": "江西旅游广播 FM97.4. https://m.qtfm.cn/channels/20133/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20133/64k.mp3"
   },
   "f7910cca-75f6-49b1-a029-0bd72fe3d559": {
     "station": "江西时尚广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "江西潮台969. Both directory names use this FM96.9 channel. https://m.qtfm.cn/channels/20500092/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+    "location_source": "江西潮台969. Both directory names use this FM96.9 channel. https://m.qtfm.cn/channels/20500092/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500092/64k.mp3"
   },
   "e39410e4-1225-4677-9b67-4eed884521ab": {
     "station": "江西财经广播",
     "countrycode": "CN",
     "geonames_id": 1800163,
-    "location_source": "江西财经广播（成功992）. https://m.qtfm.cn/channels/5021665/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm"
+    "location_source": "江西财经广播（成功992）. https://m.qtfm.cn/channels/5021665/ Directory homepage identifies Jiangxi Radio and Television (jxntv.cn). Its published address is in Nanchang: https://www.ccgp.gov.cn/cggg/dfgg/zbgg/202606/t20260612_26737016.htm",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021665/64k.mp3"
   },
   "883e7122-be99-46d3-8993-4249eb705f81": {
     "station": "红调频·九江综合广播",
     "countrycode": "CN",
     "geonames_id": 1805179,
-    "location_source": "九江新闻综合900红调频 identifies itself as the news service of Jiujiang radio. https://m.qtfm.cn/channels/5022729/"
+    "location_source": "九江新闻综合900红调频 identifies itself as the news service of Jiujiang radio. https://m.qtfm.cn/channels/5022729/",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022729/64k.mp3"
   },
   "b11f884b-391c-4914-acf6-63f0cc6ff421": {
     "station": "鹰潭交通音乐广播",
     "countrycode": "CN",
     "geonames_id": 1786577,
-    "location_source": "FM103.2 鹰潭交通音乐广播 lists local Yingtan traffic and business lines with area code 0701. https://m.qtfm.cn/channels/5022036/"
+    "location_source": "FM103.2 鹰潭交通音乐广播 lists local Yingtan traffic and business lines with area code 0701. https://m.qtfm.cn/channels/5022036/",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16564&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/16564 · https://www.qingting.fm/radios/5022036/ · see reports/china-radio-2026-12-09.md"
   },
   "9817bc6e-49dc-468a-8c14-b91841b7047e": {
     "station": "0nlineradio HOUSE",
@@ -3610,5 +3658,2054 @@
     "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=223&in_web=true",
     "hls": true,
     "source": "https://tingfm.com/radio/223 — reviewed 2026-12-09. Resolve the signed Yunting HLS playlist when connecting. Verified in the player from Beijing and the global site."
+  },
+  "f82a41ce-251d-459a-bee9-4e2efd5c3982": {
+    "station": "北京音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=17&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/17 · https://www.qingting.fm/radios/332/ · see reports/china-radio-2026-12-09.md"
+  },
+  "0c2da55a-4ea0-45a6-b3a9-b8281dca1b2f": {
+    "station": "上海经典音乐广播 FM94.7",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=57&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/57 · https://www.qingting.fm/radios/267/ · see reports/china-radio-2026-12-09.md"
+  },
+  "c05ff130-8e23-43fa-b44b-d9c4da056041": {
+    "station": "上海流行音乐广播 Love Radio FM103.7",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=58&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/58 · https://www.qingting.fm/radios/273/ · see reports/china-radio-2026-12-09.md",
+    "name": "上海流行音乐广播 Love Radio FM103.7"
+  },
+  "e62533b7-b404-433e-a388-26c5fc519002": {
+    "station": "安徽音乐广播",
+    "url": "https://satellitepull.cnr.cn/live/wxahyygb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/64 · https://www.qingting.fm/radios/1947/ · see reports/china-radio-2026-12-09.md"
+  },
+  "96653f00-59ed-4ecb-9682-bc5fd55f8b92": {
+    "station": "安徽戏曲广播",
+    "url": "https://satellitepull.cnr.cn/live/wxahxqgb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/69 · https://www.qingting.fm/radios/1952/ · see reports/china-radio-2026-12-09.md"
+  },
+  "598d4b07-238a-437a-9d4e-bb26215f4385": {
+    "station": "厦门音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=103&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/103 · https://www.qingting.fm/radios/1739/ · see reports/china-radio-2026-12-09.md"
+  },
+  "b48bcc35-0e45-4ee9-8e4e-439dfe07fb31": {
+    "station": "深圳飞扬971 FM97.1",
+    "url": "https://satellitepull.cnr.cn/live/wxszfy971/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/121 · https://www.qingting.fm/radios/1271/ · see reports/china-radio-2026-12-09.md"
+  },
+  "24711f7f-8ff5-4141-8e0f-ab17f3da1b89": {
+    "station": "怀集音乐之声",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=153&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/153 · https://www.qingting.fm/radios/4804/ · see reports/china-radio-2026-12-09.md"
+  },
+  "2dd8574f-d5bf-4015-94a6-5ac32c61bff3": {
+    "station": "四川岷江音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=159&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/159 · https://www.qingting.fm/radios/1110/ · see reports/china-radio-2026-12-09.md",
+    "name": "四川岷江音乐广播"
+  },
+  "dcd3e0d8-9bdc-4e0b-8ab2-4204659c3537": {
+    "station": "海南音乐广播",
+    "url": "https://satellitepull.cnr.cn/live/wxhainyygb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/206 · https://www.qingting.fm/radios/4878/ · see reports/china-radio-2026-12-09.md"
+  },
+  "b77045b4-f44d-4a49-aed7-3aeb0cc02cbc": {
+    "station": "湖北经典音乐广播",
+    "url": "https://satellitepull.cnr.cn/live/wx32hubyygb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/226 · https://www.qingting.fm/radios/1296/ · see reports/china-radio-2026-12-09.md"
+  },
+  "eef8daa9-1fbb-4544-acc1-19cb44091268": {
+    "station": "河北音乐广播",
+    "url": "https://radio.pull.hebtv.com/live/hebyy.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/243 · https://www.qingting.fm/radios/1649/ · see reports/china-radio-2026-12-09.md",
+    "name": "河北音乐广播"
+  },
+  "95ad11ab-923d-48ea-bc07-f26f15632d11": {
+    "station": "石家庄音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=252&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/252 · https://www.qingting.fm/radios/1654/ · see reports/china-radio-2026-12-09.md"
+  },
+  "cb7b77ed-bf66-4fc3-8da9-82ac508c59ce": {
+    "station": "唐山音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=258&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/258 · https://www.qingting.fm/radios/4871/ · see reports/china-radio-2026-12-09.md"
+  },
+  "b1ac53da-6e94-41f4-95c1-fcd9bf1cc4a4": {
+    "station": "陕西音乐广播",
+    "url": "https://satellitepull.cnr.cn/live/wxsxxyygb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/341 · https://www.qingting.fm/radios/4873/ · see reports/china-radio-2026-12-09.md"
+  },
+  "cb51cc7b-b78d-4ecd-a84e-5743286f1582": {
+    "station": "内蒙古音乐之声",
+    "url": "https://satellitepull.cnr.cn/live/wx32nmgyygb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/351 · https://www.qingting.fm/radios/1886/ · see reports/china-radio-2026-12-09.md",
+    "genre": "music"
+  },
+  "e6738a6d-977d-46b6-a2a6-11dff5f6109f": {
+    "station": "云南音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=377&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/377 · https://www.qingting.fm/radios/1929/ · see reports/china-radio-2026-12-09.md"
+  },
+  "0dd8200b-e378-4416-a58f-6f6ddf5877bd": {
+    "station": "昆明汽车音乐广播 FM95.4",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=386&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/386 · https://www.qingting.fm/radios/1936/ · see reports/china-radio-2026-12-09.md",
+    "name": "昆明汽车音乐广播 FM95.4"
+  },
+  "4559582e-6dcb-4e3c-b20f-bbd9d87a66f8": {
+    "station": "黑龙江音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=428&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/428 · https://www.qingting.fm/radios/4969/ · see reports/china-radio-2026-12-09.md"
+  },
+  "76f06d15-fadf-44f4-96d3-b562c08639cd": {
+    "station": "大庆音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=436&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/436 · https://www.qingting.fm/radios/20500212/ · see reports/china-radio-2026-12-09.md"
+  },
+  "64124c98-bcd4-4a6a-a5c3-089c0b0f512d": {
+    "station": "浙江音乐调频",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=446&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/446 · https://www.qingting.fm/radios/4866/ · see reports/china-radio-2026-12-09.md",
+    "name": "浙江音乐调频"
+  },
+  "d3eda505-e9d9-4c43-bb42-dae83d9566f6": {
+    "station": "江苏经典流行音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=490&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/490 · https://www.qingting.fm/radios/4938/ · see reports/china-radio-2026-12-09.md"
+  },
+  "ff4cde12-7513-11e9-af37-52543be04c81": {
+    "station": "无锡音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=507&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/507 · https://www.qingting.fm/radios/2779/ · see reports/china-radio-2026-12-09.md"
+  },
+  "97085316-0ef6-4560-a71c-9c6d264929a1": {
+    "station": "常州音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=530&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/530 · https://www.qingting.fm/radios/2799/ · see reports/china-radio-2026-12-09.md"
+  },
+  "3e52700f-c0ed-4c30-b53b-ae1912a2164b": {
+    "station": "苏州都市音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=534&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/534 · https://www.qingting.fm/radios/2803/ · see reports/china-radio-2026-12-09.md"
+  },
+  "e662b67d-971e-4969-ba52-6932e9581e1f": {
+    "station": "山西音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=580&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/580 · https://www.qingting.fm/radios/4932/ · see reports/china-radio-2026-12-09.md"
+  },
+  "346be08a-3a56-428f-a0ef-885ad60c2920": {
+    "station": "郑州音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=598&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/598 · https://www.qingting.fm/radios/4921/ · see reports/china-radio-2026-12-09.md"
+  },
+  "4260076d-e6d9-4e49-a3b2-d554f4cb0a7e": {
+    "station": "济南音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=617&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/617 · https://www.qingting.fm/radios/1671/ · see reports/china-radio-2026-12-09.md"
+  },
+  "e826269f-751c-11e9-af37-52543be04c81": {
+    "station": "青岛音乐•体育广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=627&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/627 · https://www.qingting.fm/radios/1677/ · see reports/china-radio-2026-12-09.md"
+  },
+  "4da2ad4e-853f-4c33-ac55-ce6a7dc1c0f5": {
+    "station": "东营交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=662&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/662 · https://www.qingting.fm/radios/20142/ · see reports/china-radio-2026-12-09.md"
+  },
+  "81c5e1b3-d01e-4ca3-b1cc-59e2a1fbaa83": {
+    "station": "青海交通音乐广播 FM97.2",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=664&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/664 · https://www.qingting.fm/radios/5009/ · see reports/china-radio-2026-12-09.md"
+  },
+  "f544ee28-180e-4b6a-9c28-d19188857334": {
+    "station": "广西文艺广播 FM950广西音乐台",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=717&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/717 · https://www.qingting.fm/radios/4875/ · see reports/china-radio-2026-12-09.md"
+  },
+  "e9892d85-f351-460e-9578-7c715595528a": {
+    "station": "西安音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=758&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/758 · https://www.qingting.fm/radios/1612/ · see reports/china-radio-2026-12-09.md"
+  },
+  "1d955c18-a5b3-4263-9a2d-e66b81a1ae61": {
+    "station": "广州汽车音乐电台金曲音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=789&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/789 · https://www.qingting.fm/radios/20192/ · see reports/china-radio-2026-12-09.md"
+  },
+  "607c81fe-1537-4afa-bd1c-24f801db8d4c": {
+    "station": "涿州综合广播年代音乐959",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=950&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/950 · https://www.qingting.fm/radios/5021381/ · see reports/china-radio-2026-12-09.md"
+  },
+  "47881417-36f8-4fe0-ab6a-c6e5cf2d1a58": {
+    "station": "太原音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=970&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/970 · https://www.qingting.fm/radios/1185/ · see reports/china-radio-2026-12-09.md"
+  },
+  "096ab895-df1f-4bcd-8d02-e8f55a9ade7a": {
+    "station": "杭州 FM90.7 音乐台",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=976&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/976 · https://www.qingting.fm/radios/15318146/ · see reports/china-radio-2026-12-09.md",
+    "name": "杭州 FM90.7 音乐台"
+  },
+  "f38439f5-ccf6-4878-893a-9ab8bdb2f2d7": {
+    "station": "湖州交通文艺广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=1025&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/1025 · https://www.qingting.fm/radios/2811/ · see reports/china-radio-2026-12-09.md"
+  },
+  "82474b99-d140-4dfa-a40d-560b9979beec": {
+    "station": "郑州经典音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=1078&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/1078 · https://www.qingting.fm/radios/1223/ · see reports/china-radio-2026-12-09.md"
+  },
+  "a7b77a3d-409c-4597-b309-c8c04e239e94": {
+    "station": "洛阳音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=1281&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/1281 · https://www.qingting.fm/radios/1226/ · see reports/china-radio-2026-12-09.md"
+  },
+  "55eadfe3-1c31-4f8d-992a-58085f97acef": {
+    "station": "宁夏音乐广播",
+    "url": "https://satellitepull.cnr.cn/live/wxnxyygb/playlist.m3u8",
+    "hls": true,
+    "source": "https://tingfm.com/radio/4041 · https://www.qingting.fm/radios/15318294/ · see reports/china-radio-2026-12-09.md"
+  },
+  "7c500c14-4a64-4bac-9db0-dfa988527029": {
+    "station": "FM90.7 威海音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=7458&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/7458 · https://www.qingting.fm/radios/15318612/ · see reports/china-radio-2026-12-09.md",
+    "name": "FM90.7 威海音乐广播"
+  },
+  "f4f2db19-3924-45c3-b6d0-ca14d8812713": {
+    "station": "辽宁经典音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=10983&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/10983 · https://www.qingting.fm/radios/20021/ · see reports/china-radio-2026-12-09.md"
+  },
+  "12642a45-98ae-4f42-a3d7-fe51a23ed43d": {
+    "station": "南通音乐生活广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11029&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11029 · https://www.qingting.fm/radios/21275/ · see reports/china-radio-2026-12-09.md",
+    "name": "南通音乐生活广播",
+    "genre": "music"
+  },
+  "9bb3c006-3495-4f59-b3bd-eed3a549b1cf": {
+    "station": "哈尔滨古典音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11116&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11116 · https://www.qingting.fm/radios/5022338/ · see reports/china-radio-2026-12-09.md"
+  },
+  "2c054f44-b146-4525-aa60-8f08505eeaf5": {
+    "station": "秦皇岛体育音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11410&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11410 · https://www.qingting.fm/radios/20835/ · see reports/china-radio-2026-12-09.md",
+    "name": "秦皇岛体育音乐广播"
+  },
+  "4e7b7913-6775-40b0-9050-6d7b9843868d": {
+    "station": "温州音乐之声",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11418&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11418 · https://www.qingting.fm/radios/1149/ · see reports/china-radio-2026-12-09.md"
+  },
+  "f6388e49-c142-43da-88b8-5c1e6da1b48b": {
+    "station": "十堰交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11422&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11422 · https://www.qingting.fm/radios/20342/ · see reports/china-radio-2026-12-09.md"
+  },
+  "c3b3b7b0-6c79-4ca3-a56b-d2db2a2fcc78": {
+    "station": "攀枝花交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11426&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11426 · https://www.qingting.fm/radios/4905/ · see reports/china-radio-2026-12-09.md"
+  },
+  "4fa391d6-9654-47ad-a587-bab68bae6c90": {
+    "station": "恩施交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11457&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11457 · https://www.qingting.fm/radios/5022719/ · see reports/china-radio-2026-12-09.md"
+  },
+  "f00db133-5e11-4cc8-8429-04a429f6dc5c": {
+    "station": "眉山交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11493&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11493 · https://www.qingting.fm/radios/20207781/ · see reports/china-radio-2026-12-09.md"
+  },
+  "ce0ebc93-bcf4-4ee0-ad1f-790e6c887e65": {
+    "station": "扬州经济音乐广播 YES FM94.9",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11501&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11501 · https://www.qingting.fm/radios/2805/ · see reports/china-radio-2026-12-09.md",
+    "name": "扬州经济音乐广播 YES FM94.9"
+  },
+  "9fed76be-4d4f-4956-a766-7eae9647f025": {
+    "station": "AsiaFM 成都 FM96.5",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=11552&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/11552 · https://www.qingting.fm/radios/4581/ · see reports/china-radio-2026-12-09.md",
+    "name": "AsiaFM 成都 FM96.5"
+  },
+  "09bd8dac-b544-4613-b284-717737e1dbc9": {
+    "station": "新疆990音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=13284&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/13284 · https://www.qingting.fm/radios/21001/ · see reports/china-radio-2026-12-09.md",
+    "name": "新疆990音乐广播"
+  },
+  "a056df5d-5c4b-11ea-be63-52543be04c81": {
+    "station": "AI 潮流音乐台 · Big Radio",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=13516&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/13516 · https://www.qingting.fm/radios/15318300/ · see reports/china-radio-2026-12-09.md",
+    "name": "AI 潮流音乐台 · Big Radio"
+  },
+  "ba0b483f-f7df-4b19-82ad-79c927677816": {
+    "station": "武安融媒综合广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=13532&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/13532 · https://www.qingting.fm/radios/5022474/ · see reports/china-radio-2026-12-09.md",
+    "name": "武安融媒综合广播"
+  },
+  "3c6b5916-ddf3-4815-b639-b9df7f548286": {
+    "station": "鹿泉区FM87.3犀牛电台",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=13534&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/13534 · https://www.qingting.fm/radios/20211668/ · see reports/china-radio-2026-12-09.md"
+  },
+  "79c39964-7e15-4362-a91d-621b3b3af8c2": {
+    "station": "北海交通音乐广播 BTR FM99.1",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=14137&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/14137 · https://www.qingting.fm/radios/20211621/ · see reports/china-radio-2026-12-09.md"
+  },
+  "a8c3e23a-cd9f-4277-8a85-09b8e6734d87": {
+    "station": "双流FM100.9空港之声",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16468&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/16468 · https://www.qingting.fm/radios/20211587/ · see reports/china-radio-2026-12-09.md",
+    "name": "双流FM100.9空港之声"
+  },
+  "8f141196-fa26-4e1d-ac3f-d52dbec88e84": {
+    "station": "宁波音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16488&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/16488 · https://www.qingting.fm/radios/1142/ · see reports/china-radio-2026-12-09.md"
+  },
+  "7ed6fa69-00d0-405c-a223-63a732f5015b": {
+    "station": "阳泉最爱音乐台",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16605&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/16605 · https://www.qingting.fm/radios/20211652/ · see reports/china-radio-2026-12-09.md",
+    "name": "阳泉最爱音乐台"
+  },
+  "4bd536f0-9f2a-4cd7-a09f-cfad256f5eff": {
+    "station": "乌海交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16674&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/16674 · https://www.qingting.fm/radios/15318704/ · see reports/china-radio-2026-12-09.md"
+  },
+  "d6399d4e-c49c-4985-9fd3-40e84e04ec13": {
+    "station": "安庆交通音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=16711&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/16711 · https://www.qingting.fm/radios/1966/ · see reports/china-radio-2026-12-09.md",
+    "name": "安庆交通音乐广播"
+  },
+  "e3000cbd-7464-11e9-af37-52543be04c81": {
+    "station": "FM89.8烟台汽车音乐广播",
+    "url": "https://tingfm.net/wp-json/query/wndt_streams?post_id=20202&in_web=true",
+    "hls": true,
+    "source": "https://tingfm.com/radio/20202 · https://www.qingting.fm/radios/5022382/ · see reports/china-radio-2026-12-09.md"
+  },
+  "6a9d434b-0b70-4da0-bfd4-0461fc86a9bb": {
+    "station": "Bridge Radio - BEATS E.D.M.",
+    "name": "Bridge Radio - BEATS E.D.M.",
+    "source": "https://streaming.live365.com/a19203_2"
+  },
+  "b14a7f8b-eae9-49d7-81e0-e52797556805": {
+    "station": "91.5 HIT FM MACAU (成都）",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318703/64k.mp3"
+  },
+  "bb43694b-89ba-4ec6-a947-7e2406a0bf63": {
+    "station": "Asia FM 106.9",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20071/64k.mp3"
+  },
+  "5a7a719f-ed6b-46fc-a25e-b16d5d373b25": {
+    "station": "CityFM Macau - 90.5 FM",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500153/64k.mp3"
+  },
+  "659f6c4a-9c6b-4b55-84c8-d499c4181461": {
+    "station": "DLR-5 大连少儿广播",
+    "excluded": true,
+    "source": "2026-12-09: wrong station · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022506/64k.mp3"
+  },
+  "4539b104-cf7f-410b-a1dc-e36feb4fbef9": {
+    "station": "DLR-5 大连音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1084/64k.mp3"
+  },
+  "e312b524-5d95-4593-8908-d9443463e789": {
+    "station": "Radio Impetus 心动电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500161/64k.mp3"
+  },
+  "3d3c045f-84c4-4058-ab51-b4ffac53ca44": {
+    "station": "大连少儿广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1084/64k.mp3"
+  },
+  "a6c531c9-74a0-4f92-b122-f4b3ffab4563": {
+    "station": "Auto FM汽车联播网",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/15318569/64k.mp3"
+  },
+  "66c36651-5a4e-4f49-9741-5558a37bf969": {
+    "station": "中江综合广播年代音乐994",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500148/64k.mp3"
+  },
+  "8dba140a-59f8-4caa-883e-104aaa87a0af": {
+    "station": "仁寿人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5021453/64k.mp3"
+  },
+  "3098733a-0e05-462a-a438-446893da5485": {
+    "station": "南部交通音乐·南部人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022604/64k.mp3"
+  },
+  "45f1ece1-1624-44e1-bf22-4bd55717b810": {
+    "station": "叙州综合广播 汽车音乐广播FM94.2",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500137/64k.mp3"
+  },
+  "7dcaf0ff-6dbc-4881-a2d7-48731adcad26": {
+    "station": "四川城市之音",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1111/64k.mp3"
+  },
+  "2da3cc40-edbc-44dd-acc2-64ab72061bc8": {
+    "station": "崇州人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500066/64k.mp3"
+  },
+  "63946617-c85d-4cc3-af5d-16bce4aa6517": {
+    "station": "成都文化休闲广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4892/64k.mp3"
+  },
+  "a60d6e71-f993-4d13-a73a-5b1774fa6756": {
+    "station": "新都区广播电视台综合广播 新声905",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500221/64k.mp3"
+  },
+  "77055783-f5aa-45f0-8e58-1bd55328d52a": {
+    "station": "旌阳区综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021933/64k.mp3"
+  },
+  "7c324c51-e328-4401-91b0-241ea01909f0": {
+    "station": "绵阳交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4026/64k.mp3"
+  },
+  "235b8a91-0bed-4e9b-80d5-41bd8099df3a": {
+    "station": "金堂人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211686/64k.mp3"
+  },
+  "6ba78f9f-a190-4d3d-b5a4-d92a6a0a4233": {
+    "station": "金堂综合广播FM88.9 成都年代音乐怀旧好声音",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500160/64k.mp3"
+  },
+  "b84d4288-8544-4ccd-8d42-a5bcee74a235": {
+    "station": "Beijing Traffic",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/336/64k.mp3"
+  },
+  "80f64cb1-d566-4e97-8f78-c2b4a83b2d7b": {
+    "station": "固安综合广播 1079音乐有话说",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20211619/64k.mp3"
+  },
+  "9cdda0a4-2b71-11ea-aa0c-52543be04c81": {
+    "station": "大兴区人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021739/64k.mp3"
+  },
+  "08fe49be-7512-11e9-af37-52543be04c81": {
+    "station": "沈阳经典音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022520/64k.mp3"
+  },
+  "1bbe6324-15d2-422c-812b-d9ab510c5166": {
+    "station": "苏家屯区盛京FM105.6",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022520/64k.mp3"
+  },
+  "2fddd327-091f-451b-86b6-ad75a7544037": {
+    "station": "辽宁广播电视台音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: wrong station · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1101/64k.mp3"
+  },
+  "091e3c58-122c-11e9-a80b-52543be04c81": {
+    "station": "辽宁经典流行音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "5b227398-b92b-4b74-b32a-8c986fddb180": {
+    "station": "辽宁音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: wrong station · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1101/64k.mp3?app"
+  },
+  "35c4ef13-bfb3-4dc8-8808-6d87ea88bf97": {
+    "station": "Changsha Music",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4930/64k.mp3"
+  },
+  "01ca4e5f-6909-49d5-8f89-9e4ed454cbce": {
+    "station": "娄底交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20507/64k.mp3"
+  },
+  "e482c810-3bfb-4ff2-86b3-8e7e16c8bca2": {
+    "station": "宜章综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/15318691/64k.mp3"
+  },
+  "8a0621fc-6945-46bc-ade3-71cbac4bdb38": {
+    "station": "岳阳时尚广播EASY FM",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022391/64k.mp3"
+  },
+  "2d8d8566-0e78-4f38-b4a6-e26da4554ba1": {
+    "station": "望城综合广播 长沙925电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022076/64k.mp3"
+  },
+  "badad240-f6d8-4129-8c68-03ec7fcbc81b": {
+    "station": "湖南音乐之声广播 芒果音乐台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4979/64k.mp3"
+  },
+  "527d5f6e-ba9c-45fa-8416-430e9390304c": {
+    "station": "湘潭新闻综合广播 私家车音乐广播FM88.2",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318549/64k.mp3"
+  },
+  "69b063aa-fd65-45dc-9047-b1a50cd46ffc": {
+    "station": "衡阳综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/15318386/64k.mp3"
+  },
+  "b563e9c0-8be5-42b2-b7c8-361fdbf5301e": {
+    "station": "邵阳经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500058/64k.mp3"
+  },
+  "32631b55-ae82-4562-88f8-c11854830676": {
+    "station": "郴州交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20867/64k.mp3"
+  },
+  "27a14268-6961-49d9-846f-edb92112e789": {
+    "station": "长沙县综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4930/64k.mp3"
+  },
+  "308c9715-5c4b-11ea-be63-52543be04c81": {
+    "station": "长沙市望城区人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022076/64k.mp3"
+  },
+  "6cca27c2-7ce8-4b12-b908-f54f7c70fc95": {
+    "station": "长沙新闻广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4877/64k.mp3"
+  },
+  "ed2cc553-e526-4388-a113-d3b5d062e58f": {
+    "station": "长沙音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20847/64k.mp3"
+  },
+  "4fdb8715-a3b8-4a54-8236-73905d3ccc7c": {
+    "station": "靖州综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500011/64k.mp3"
+  },
+  "95eec224-9431-4dfd-bc15-ca7b96e23893": {
+    "station": "鼎城人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021860/64k.mp3"
+  },
+  "4c48f89d-f88c-41d0-8d7d-bd8f024b20fc": {
+    "station": "FM102.4 靖江广播电台（蜻蜓mp3线路）",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318120/64k.mp3"
+  },
+  "e9cdb8b4-8f6b-46aa-8438-459c613e4715": {
+    "station": "吴江综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022050/64k.mp3"
+  },
+  "154addd8-df15-44ca-afe7-4791edf4a25f": {
+    "station": "宿豫人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5005/64k.mp3"
+  },
+  "54227eea-2472-44bd-a8ad-92127f41128a": {
+    "station": "宿迁交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5004/64k.mp3"
+  },
+  "e243ceba-015e-4f06-9c0e-c1fc67f368b6": {
+    "station": "宿迁新农村广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/21265/64k.mp3"
+  },
+  "12885e21-63c8-4707-9a28-26baeb5f83f7": {
+    "station": "常州交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/2796/64k.mp3"
+  },
+  "262288ba-ef78-4196-a32d-dbb4357c2306": {
+    "station": "徐州交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4924/64k.mp3"
+  },
+  "94e15ede-dfc4-4fe5-9ecb-c5017331dc90": {
+    "station": "无锡新闻综合广播AM1161",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/2776/64k.mp3"
+  },
+  "b08ffe94-0089-436c-9792-740bf0fb48db": {
+    "station": "江宁人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500075/64k.mp3"
+  },
+  "71c2b7c8-af6b-4a8d-b0a8-4efdbeb3f379": {
+    "station": "淮安农村广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4588/64k.mp3"
+  },
+  "55cee067-c4fd-4677-91ac-8bfff0bc073c": {
+    "station": "淮安区综合广播 淮安经典992",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318398/64k.mp3"
+  },
+  "57401c5b-baf4-4abe-a570-6273d1409257": {
+    "station": "盐城农村广播·经典882",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20332/64k.mp3"
+  },
+  "a794f83a-abd3-45d2-9ed7-263e49c47a16": {
+    "station": "盐城音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022380/64k.mp3"
+  },
+  "d09dc899-4d3e-47f1-abca-6553b0cefa06": {
+    "station": "苏州交通经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/2806/64k.mp3"
+  },
+  "139250d7-171c-11ea-a620-52543be04c81": {
+    "station": "苏州戏曲广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211622/64k.mp3"
+  },
+  "b1cf5c49-10e7-4365-99da-e5680032245f": {
+    "station": "邳州人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/2809/64k.mp3"
+  },
+  "66dfe4d0-7c51-11ea-8a3b-52543be04c81": {
+    "station": "铜山县人民广播电台FM94.2",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318160/64k.mp3"
+  },
+  "c6dc0f74-d295-43d7-92c4-ccc1ee0df242": {
+    "station": "铜山综合广播 徐州经典音乐FM942",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318160/64k.mp3"
+  },
+  "b4d0e934-1d99-40d8-ae48-14d2bb711b5c": {
+    "station": "镇江文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4605/64k.mp3"
+  },
+  "4621dc9c-f4aa-44d0-a347-fbbe213cc7b9": {
+    "station": "东营生活广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211580/64k.mp3"
+  },
+  "a9bb7990-9dc6-43df-9d6e-04e03212f1a6": {
+    "station": "临沂音乐科教广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4017/64k.mp3"
+  },
+  "ed1f8e78-8cac-4a93-af76-e299d64c2847": {
+    "station": "即墨人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20807/64k.mp3"
+  },
+  "6b6a598a-4227-4ccf-afdd-498abbeb3412": {
+    "station": "历城区融媒体中心综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500194/64k.mp3"
+  },
+  "6860f10a-d7cd-4ffd-a14d-159cd1845c2e": {
+    "station": "定陶人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211680/64k.mp3"
+  },
+  "50255a00-75d9-490f-90cc-3dafe2000c70": {
+    "station": "寒亭人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4865/64k.mp3"
+  },
+  "aa666f87-166b-11ea-a620-52543be04c81": {
+    "station": "崂山921 听见好时光",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212426/64k.mp3"
+  },
+  "ef2e876c-79d4-4385-ac64-1d284b749915": {
+    "station": "成武综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20211637/64k.mp3"
+  },
+  "167464c7-1f40-4944-83d5-90cd42220d7c": {
+    "station": "无棣广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022198/64k.mp3"
+  },
+  "bb0dcca9-0248-480d-92b6-34374f2af47e": {
+    "station": "枣庄交通·文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1688/64k.mp3"
+  },
+  "9173a27e-e651-4cf2-b418-abc2fb18ff49": {
+    "station": "枣庄音乐·人文广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1689/64k.mp3"
+  },
+  "0d20fc69-95b7-4ef0-85c0-882a1c54243f": {
+    "station": "济南文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1670/64k.mp3"
+  },
+  "01ddf936-2eba-4ecb-ae73-abbbf59bc6d3": {
+    "station": "济宁交通文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20087/64k.mp3"
+  },
+  "63c5d94b-2acb-42a6-b961-fa4250a5a4ee": {
+    "station": "济宁生活广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4008/64k.mp3"
+  },
+  "0b522fbf-4773-4567-8db1-0523ab8ca6e3": {
+    "station": "滨城广播电视台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500168/64k.mp3"
+  },
+  "079b1fb9-3cfa-4d63-b0c2-80b728bcb194": {
+    "station": "潍坊市潍城区 FM100.8城市之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20211696/64k.mp3"
+  },
+  "84f5d1d2-7433-4147-a4b3-a2475c9a621c": {
+    "station": "潍坊新闻广播·88.1音乐之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/15318631/64k.mp3"
+  },
+  "5d50680b-4166-4fa7-b972-385efaef8c24": {
+    "station": "潍坊音乐文旅广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318631/64k.mp3"
+  },
+  "8a3cafec-88d1-4990-932a-4b410b83dc1c": {
+    "station": "烟台经典音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500097/64k.mp3"
+  },
+  "d063d8b6-e0cc-45e5-a94d-76a917286d88": {
+    "station": "烟台音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1683/64k.mp3"
+  },
+  "2ab2bf98-f144-42ad-9412-3905d75aa3ed": {
+    "station": "牟平广播电视台",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "afe8f0ab-b6b9-48b4-a7d4-03c99fa68403": {
+    "station": "金乡综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500085/64k.mp3"
+  },
+  "208f7843-4cde-417f-8d26-56f7828556a4": {
+    "station": "青岛FM9.26",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20176/64k.mp3"
+  },
+  "b8fa533a-e891-4cd8-b294-f160fc0b95cc": {
+    "station": "黄岛综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20176/64k.mp3"
+  },
+  "b09047c9-8d8c-4a68-aee0-c04aa22944c1": {
+    "station": "Fm891线上音乐台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500215/64k.mp3"
+  },
+  "1161a62c-1f08-4b3d-ba3b-da4a3ad9a288": {
+    "station": "FM97 舟山交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1161/64k.mp3"
+  },
+  "265c620b-e758-4d2b-9678-841fed353075": {
+    "station": "Zhejiang Music FM Livelihood",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4521/64k.mp3"
+  },
+  "2eb65052-7b5b-4bdf-a699-ecd6ec6727c7": {
+    "station": "临安综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20005/64k.mp3"
+  },
+  "84f4e909-04ad-4e15-b326-34f82023c2f5": {
+    "station": "北仑电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1153/64k.mp3"
+  },
+  "6270f3ce-e90d-45bf-9a3c-a8bd992a275f": {
+    "station": "台州音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1144/64k.mp3"
+  },
+  "4d6f68f8-8574-4a4b-9ab0-453b39738bd3": {
+    "station": "嘉兴音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1136/64k.mp3"
+  },
+  "2c7eaadc-2ea4-471b-8095-964e5d6e1d03": {
+    "station": "天台人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022200/64k.mp3"
+  },
+  "725490fc-afb7-4d62-933c-6ae0f465cb2a": {
+    "station": "宁海新闻综合广播 FM98.9",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022406/64k.mp3"
+  },
+  "3988aa2d-de5e-4d33-9fc1-f7380fa0a441": {
+    "station": "慈溪人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021401/64k.mp3"
+  },
+  "dcdd1670-5671-41fc-a70d-1c7fc4590ba1": {
+    "station": "新昌人民广播电台·天姥之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212423/64k.mp3"
+  },
+  "078035fb-1bb2-44bd-87d7-1044b18b9e67": {
+    "station": "杭州交通经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1133/64k.mp3"
+  },
+  "75d5e1d7-ef30-4c76-80fc-79c3eacec4ae": {
+    "station": "柯桥人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/2422/64k.mp3"
+  },
+  "5b94045f-e088-460b-9480-e181219d777e": {
+    "station": "海宁大潮之声🌊",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022556/64k.mp3"
+  },
+  "8cc4c510-e06d-42b5-9f1f-f903820114c4": {
+    "station": "温州对农广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1158/64k.mp3"
+  },
+  "1e40e0e6-43e9-4f34-9c44-b00d81b1d6fa": {
+    "station": "温州私家车音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "cd23cf29-8e1b-41c4-881d-6281bad0518c": {
+    "station": "绍兴戏曲广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5054/64k.mp3"
+  },
+  "c9f4a597-e3ce-4213-8c6f-1b5d6a995666": {
+    "station": "鄞州区1052LoveRadio",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022061/64k.mp3"
+  },
+  "d0b4f498-a93b-4244-9824-40582144240b": {
+    "station": "FM98.6城市音乐广播·信都区融媒体中心",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500196/64k.mp3"
+  },
+  "03f40bbc-71d4-45cc-a42c-f29d20cdd4bc": {
+    "station": "保定交通频道",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20168/64k.mp3"
+  },
+  "d30b9ea3-bb9c-442e-aef9-90f10cd5b4e1": {
+    "station": "唐县经典913",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500222/64k.mp3"
+  },
+  "4df3d030-79b0-437c-b7f9-eafb5ae00a5a": {
+    "station": "廊坊戏曲广播·飞扬105",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211678/64k.mp3"
+  },
+  "25a72226-4111-446b-b146-6a5c936e4df3": {
+    "station": "张家口旅游广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021507/64k.mp3"
+  },
+  "9842a7d9-58db-4c63-af1e-43c384ffd8f8": {
+    "station": "怀来人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022643/64k.mp3"
+  },
+  "19bff320-ee45-4aac-a6b3-24d16f44ee2e": {
+    "station": "成安综合广播久久金曲 FM99.9",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20211694/64k.mp3"
+  },
+  "057305cc-d9e4-4458-bece-98826f38a834": {
+    "station": "故城人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212269/64k.mp3"
+  },
+  "bdc64deb-a8ec-4f3b-9793-37516cbcd4ee": {
+    "station": "曲阳融媒FM90.4",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500219/64k.mp3"
+  },
+  "e479b652-a1ec-4ad1-a9f0-c6befad15eba": {
+    "station": "栾城人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022038/64k.mp3"
+  },
+  "15753e56-166b-11ea-a620-52543be04c81": {
+    "station": "永年人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212203/64k.mp3"
+  },
+  "2d6cedb1-97df-4e2e-a507-e1760b00524f": {
+    "station": "沧州长书文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021902/64k.mp3"
+  },
+  "f3dbfcf1-17c0-4981-aa02-eb5c1bd2cb97": {
+    "station": "涞水县怀旧音乐广播895",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20211619/64k.mp3"
+  },
+  "745ca70b-0461-407c-8bf9-79877f921071": {
+    "station": "涿州人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211619/64k.mp3"
+  },
+  "18957519-963f-4304-b04c-61963c2916a0": {
+    "station": "深州综合频率FM106.9",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500238/64k.mp3"
+  },
+  "424b692d-171f-11ea-a620-52543be04c81": {
+    "station": "清苑人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021803/64k.mp3"
+  },
+  "76efb6f7-591a-416b-836d-9609dbdab39a": {
+    "station": "献县人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022603/64k.mp3"
+  },
+  "6ba626fb-09e3-445e-b49e-66963c75824b": {
+    "station": "肥乡广播电视台音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500104/64k.mp3"
+  },
+  "4b54d874-1337-441b-8348-e3a87d46e809": {
+    "station": "衡水文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021857/64k.mp3"
+  },
+  "0aea5d05-a8c9-4e9d-90c5-f8eacca2d507": {
+    "station": "衡水综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022040/64k.mp3"
+  },
+  "2c37bb80-8440-11e9-aa30-52543be04c81": {
+    "station": "邢台交通•音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318481/64k.mp3"
+  },
+  "ecd818c7-08e0-406e-b506-44e2ffe26c33": {
+    "station": "邯郸交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/3950/64k.mp3"
+  },
+  "1697206a-f8d9-466b-8d65-7223966bff4a": {
+    "station": "邯郸经济文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4601/64k.mp3"
+  },
+  "7cbe9bb0-a7ff-437e-9808-c6805e54c302": {
+    "station": "邯郸音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4601/64k.mp3"
+  },
+  "47252ec4-ece9-46c6-9ad0-94a9c045c424": {
+    "station": "高阳人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021555/64k.mp3"
+  },
+  "7cfd89d6-3d5e-4940-8992-1ad1b7ab2c84": {
+    "station": "魏县人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212412/64k.mp3"
+  },
+  "40ac0ac0-b8f6-11e8-aaf2-52543be04c81": {
+    "station": "Haikow Music Radio",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20010/64k.mp3"
+  },
+  "687338c5-1d9f-4965-a4a0-8ced888bf532": {
+    "station": "三亚天涯之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20450/64k.mp3"
+  },
+  "95ab5d88-f49c-41ae-b1bc-fb47355b6e4e": {
+    "station": "三亚旅游之声103.8",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318203/64k.mp3"
+  },
+  "4e8a35e1-0081-4bbb-9908-9537e7cafb03": {
+    "station": "海南国际旅游岛之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1862/64k.mp3"
+  },
+  "b4108384-8272-4c4d-b302-4a11a7106d01": {
+    "station": "海南旅游广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1862/64k.mp3"
+  },
+  "57a28bfd-a544-4b03-935a-eaa9b477ed75": {
+    "station": "海口音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20010/64k.mp3"
+  },
+  "739a3d6b-5c50-472f-8f0a-6f2d6158a19b": {
+    "station": "上海戏剧曲艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/269/64k.mp3"
+  },
+  "58b95e00-68e1-4b00-b462-4a72f7f1ff0e": {
+    "station": "上海戏剧曲艺广播 AM1197 FM97.2",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/269/64k.mp3"
+  },
+  "4c6f028a-7a17-48d2-9789-14278ec37c13": {
+    "station": "上海经典金曲广播 FM103.7",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "23c21683-239d-4c23-86cb-ac6c7ab10bf0": {
+    "station": "浦东文艺生活广播 城市沸点FM100.1",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022341/64k.mp3"
+  },
+  "04dde234-7c54-11ea-8a3b-52543be04c81": {
+    "station": "MY FM全国音乐频道——FM106.3 长春少儿与老年生活广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4984/64k.mp3"
+  },
+  "a4a1b8a8-4a48-4d2d-8ad5-afec0f9c2f3c": {
+    "station": "吉林市音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20211679/64k.mp3"
+  },
+  "e0475ba0-c951-421d-b92b-d947799c6659": {
+    "station": "延边旅游广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022438/64k.mp3"
+  },
+  "b140a0d7-00b7-4131-8824-65f10ce7f174": {
+    "station": "松原大众生活",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5082/64k.mp3"
+  },
+  "104bd1b7-a6ae-49e3-9008-e9bd1c497d90": {
+    "station": "永吉县魅力FM1008",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021975/64k.mp3"
+  },
+  "d8ead0b8-f502-45c1-bbc1-0d3d52812896": {
+    "station": "长春经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4850/64k.mp3"
+  },
+  "e18a1d86-7c54-11ea-8a3b-52543be04c81": {
+    "station": "长春经济广播U FM88.0",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4850/64k.mp3"
+  },
+  "1b3f96d9-d1f8-11e9-a861-52543be04c81": {
+    "station": "MY FM全国音乐频道·广州",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20194/64k.mp3"
+  },
+  "ba8cf3a2-70c7-4567-9d9f-e6d028aecb2a": {
+    "station": "两广之声音乐台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500149/64k.mp3"
+  },
+  "58dabba6-2908-4b8d-89d0-3a2df76a21e4": {
+    "station": "台山五邑旅游频道",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022062/64k.mp3"
+  },
+  "bad1298f-8831-43e4-8905-8b7bc2c538ce": {
+    "station": "恩平人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20701/64k.mp3"
+  },
+  "e993196a-7b77-4f0f-821f-e025942be445": {
+    "station": "斗门人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318432/64k.mp3"
+  },
+  "d140c306-b0ea-4603-9f26-9c0c9a1cea86": {
+    "station": "新兴电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211602/64k.mp3"
+  },
+  "85bd17c9-e8ef-436f-9699-5de0d180a56f": {
+    "station": "星空电台 STAR RADIO",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022379/64k.mp3"
+  },
+  "b1257e05-d511-482e-a2b8-3893ac906f70": {
+    "station": "梅县客都之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021942/64k.mp3"
+  },
+  "caa79ad1-fc50-4b7a-9380-e7d5fc5f40a1": {
+    "station": "江门新会电台 mp3",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5061/64k.mp3"
+  },
+  "868db553-6423-4950-8006-4d7e23d01b80": {
+    "station": "深圳私家车广播 FM94.2",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1273/64k.mp3"
+  },
+  "c177b5ee-8500-11e9-aa30-52543be04c81": {
+    "station": "深圳综艺广播",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "79b4bfdd-a35b-4ddc-9c98-2745ff86eac3": {
+    "station": "深圳龙岗星光991",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20160/64k.mp3"
+  },
+  "8a28bb73-b65a-4934-9889-0d660a0aae30": {
+    "station": "湾区音乐台_鹤山音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500163/64k.mp3"
+  },
+  "ceffc6a0-19ec-4710-ad18-80a725e9f780": {
+    "station": "澄海电台FM100.5",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022439/64k.mp3"
+  },
+  "99a740fa-ae76-4c55-9359-dac5db58f1a5": {
+    "station": "花都人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1263/64k.mp3"
+  },
+  "75d95257-5b7d-44c5-983b-4eb2606b99e4": {
+    "station": "英德综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022392/64k.mp3"
+  },
+  "f61e44ed-ea5a-4f2a-878c-ce2f9495b2fe": {
+    "station": "顺德音乐之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500150/64k.mp3"
+  },
+  "c6f6b3d8-c63d-40db-a1be-f1ca31095117": {
+    "station": "SDBA Classics 94.7 Shanghai",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "dba0ef93-595e-4e07-82c2-3b0652f26a4d": {
+    "station": "南安市广播电视台综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5021731/64k.mp3"
+  },
+  "67f6227a-b68a-43a4-89c1-946685a76420": {
+    "station": "安溪FM946茶频率",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022135/64k.mp3"
+  },
+  "634c7ffa-ab3c-4c27-938a-94fd6c9b41ef": {
+    "station": "尤溪综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022498/64k.mp3"
+  },
+  "6b2860e0-8253-4cf6-a834-4da7d0af7804": {
+    "station": "泉州交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318189/64k.mp3"
+  },
+  "46c271aa-e558-4782-808e-20ea2c7978f7": {
+    "station": "漳州交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1743/64k.mp3"
+  },
+  "3f21b63b-dba9-454a-814e-ae4504a5bb85": {
+    "station": "福建海峡之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1744/64k.mp3"
+  },
+  "f4e04ea4-c270-44b9-9bf7-5ed72cd587b3": {
+    "station": "Xuzhou",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4923/64k.mp3"
+  },
+  "5216b9c9-795f-451e-9e1c-8aca3813ed38": {
+    "station": "中国·汤阴 FM90.5",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500205/64k.mp3"
+  },
+  "57c4f8b9-0262-4c02-adeb-e68c982f8445": {
+    "station": "信阳平桥广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318156/64k.mp3"
+  },
+  "d756825d-7651-4d22-ae56-8b7ba9a777a2": {
+    "station": "光山人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500029/64k.mp3"
+  },
+  "87b6700d-e03c-4804-b9fd-2198b186f007": {
+    "station": "兰考综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500167/64k.mp3"
+  },
+  "e2ff7983-c14e-4e76-87af-5e04fe782f38": {
+    "station": "南乐县广播节目",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500136/64k.mp3"
+  },
+  "24053de2-301c-47ad-80b8-3c3f0fbfe9c6": {
+    "station": "南阳交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1212/64k.mp3"
+  },
+  "8b6a9237-6669-4a2b-968f-3a65c9dc99b4": {
+    "station": "周口交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318700/64k.mp3"
+  },
+  "183c03ce-2f2f-4908-8783-90be6b817284": {
+    "station": "周口综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20212215/64k.mp3"
+  },
+  "ede5cdff-e728-4189-a43a-e0ed40a3391a": {
+    "station": "宛城都市音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022725/64k.mp3"
+  },
+  "cc16cf64-38aa-11ea-8dd7-52543be04c81": {
+    "station": "开封音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4569/64k.mp3"
+  },
+  "2e53a6dd-cc94-409d-b70c-459e4863f051": {
+    "station": "新安县乐享1007",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500141/64k.mp3"
+  },
+  "9abe8fdc-7db8-48cc-842e-83d828081290": {
+    "station": "新密综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500144/64k.mp3"
+  },
+  "2c153214-8b22-4fcb-b012-ff024771361c": {
+    "station": "汝州新闻综合广播FM99.8",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022650/64k.mp3"
+  },
+  "60517bd6-d291-11e9-a861-52543be04c81": {
+    "station": "河南星河音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20210755/64k.mp3"
+  },
+  "89ea216d-cfe6-4753-858d-385ae9f977e8": {
+    "station": "濮阳交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1233/64k.mp3"
+  },
+  "e495139b-96bb-4c42-83c1-7aef0c5f5812": {
+    "station": "焦作交通旅游广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20805/64k.mp3"
+  },
+  "f3e587ec-0c8c-42c6-9724-6231f6c5b682": {
+    "station": "登封综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022077/64k.mp3"
+  },
+  "deae95a8-4464-4a6d-aa9a-a8f76a1ed142": {
+    "station": "获嘉人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021919/64k.mp3"
+  },
+  "c3581e05-73d1-4807-8d88-4720dc8c2b3e": {
+    "station": "许昌综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5022092/64k.mp3"
+  },
+  "db96324a-97d0-11e9-a605-52543be04c81": {
+    "station": "郑州人民广播电台 音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "e2c1afa9-8ab1-43fc-9b11-c7f58597af90": {
+    "station": "长垣广播电视台综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318663/64k.mp3"
+  },
+  "2e03e3f1-81d7-4fdf-baf6-5dadc8538a66": {
+    "station": "义安电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021979/64k.mp3"
+  },
+  "478bb6b9-9c1a-48b9-b631-666368d5ce59": {
+    "station": "合肥文旅广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1961/64k.mp3"
+  },
+  "8e4e5c5d-2aac-4a3c-9cea-10b56ad644f8": {
+    "station": "合肥文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1975/64k.mp3"
+  },
+  "bd1395d8-dcbd-4c2e-a0c5-b8e9580dd043": {
+    "station": "安徽旅游广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/15318219/64k.mp3"
+  },
+  "1ad18435-55b4-4b29-9b86-8c80edc52765": {
+    "station": "安徽生活广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1948/64k.mp3"
+  },
+  "8d911445-1862-4621-a0e4-340de20db8d2": {
+    "station": "宣城交通文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5023/64k.mp3"
+  },
+  "d20646c9-df84-4fbf-a418-6936abb21af5": {
+    "station": "宿州文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022400/64k.mp3"
+  },
+  "b8d8b8e3-a3e6-48af-972a-4af0d77b73f9": {
+    "station": "内蒙古文艺之声",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "51ff0c65-86bf-444d-abc4-9bd3318ee4b7": {
+    "station": "包头交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1890/64k.mp3"
+  },
+  "c0ce0112-a31d-45cc-9777-9f9ef3430c31": {
+    "station": "乌鲁木齐旅游音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/1920/64k.mp3"
+  },
+  "0c27e0c7-8f58-4823-a0f2-47749868f978": {
+    "station": "五师人民广播电台双河之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20207772/64k.mp3"
+  },
+  "dc455263-be63-4444-9060-c78931262c9c": {
+    "station": "奎屯综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500121/64k.mp3"
+  },
+  "3c56d5b4-967a-4b22-814e-37ad60df3aba": {
+    "station": "察布查尔人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022610/64k.mp3"
+  },
+  "74e685b1-2dea-40a3-af8a-bc5d9d2ab0cd": {
+    "station": "托峰明珠交通音乐·温宿人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20207780/64k.mp3"
+  },
+  "9a23c2f8-875f-4417-9abf-76f4210ed357": {
+    "station": "乐山音乐交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4864/64k.mp3"
+  },
+  "246f65be-8b48-4e6c-b643-b42350e8cf8c": {
+    "station": "听梦想FM",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4917/64k.mp3"
+  },
+  "05f0a008-eca8-44c0-8d18-2b0cd6321a2a": {
+    "station": "开远人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022383/64k.mp3"
+  },
+  "331853cf-8f6f-43cd-a5a0-589d1f569ea5": {
+    "station": "昆明老年广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1937/64k.mp3"
+  },
+  "a3bdc5e1-6ce8-4b25-808b-34656de20f87": {
+    "station": "云梦综合台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500204/64k.mp3"
+  },
+  "44504eac-0848-443f-855a-dbaafb325c61": {
+    "station": "咸宁交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5068/64k.mp3"
+  },
+  "8a8b3a4b-5cb2-4b65-a338-5b99ce242874": {
+    "station": "团风县广播电视台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500189/64k.mp3"
+  },
+  "fd509621-d867-4eb4-a09d-cc86305b2c56": {
+    "station": "孝感交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022063/64k.mp3"
+  },
+  "3f8bbb0a-3764-468b-a717-2e70ac9e3112": {
+    "station": "宜昌都市生活广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20567/64k.mp3"
+  },
+  "56e53c86-3ee9-4ae3-8cd7-99dba7b781ea": {
+    "station": "武穴人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022071/64k.mp3"
+  },
+  "9201ac87-4043-4073-abb3-df1a16959078": {
+    "station": "江夏女主播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022716/64k.mp3"
+  },
+  "65772530-c543-4f76-9617-ef3563fd25b8": {
+    "station": "江夏综合广播 魅力FM1064城市生活音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022716/64k.mp3"
+  },
+  "fd27520f-c6da-45e6-8496-6018d825f1fd": {
+    "station": "襄阳文化教育广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5057/64k.mp3"
+  },
+  "0b280a5f-5f12-4525-8d47-0a7f33e5af22": {
+    "station": "黄冈交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20207776/64k.mp3"
+  },
+  "ff54928f-a24c-4db3-90c1-35234346937d": {
+    "station": "黄石经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/3964/64k.mp3"
+  },
+  "c7e75037-146c-4ee5-a751-7d3dd56d7629": {
+    "station": "动听913（宣化区融媒体中心综合广播）",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318538/64k.mp3"
+  },
+  "c7ceb815-33a3-47c1-a0da-34f9035c5791": {
+    "station": "北碚综合广播·重庆嘉陵之声FM88.7",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20211692/64k.mp3"
+  },
+  "05575706-4776-42e1-a760-2ca2f8dd5def": {
+    "station": "永川之声100.7",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20210236/64k.mp3"
+  },
+  "4996a5dd-0eaa-4268-a35d-6251ea0d80b9": {
+    "station": "南宁交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20767/64k.mp3"
+  },
+  "d692cacd-0f13-4906-89ad-f9dd3a31cb02": {
+    "station": "广西教育广播 私家车930",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1756/64k.mp3"
+  },
+  "66b5c865-0e5b-4c68-9885-2f6a304b2fe0": {
+    "station": "广西经济广播 970女主播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1754/64k.mp3"
+  },
+  "de05e102-8f56-4236-9212-cb1585691a56": {
+    "station": "广西综合广播 新闻910",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1753/64k.mp3"
+  },
+  "94de57d1-542a-46b8-8e18-d97517d93f99": {
+    "station": "清晨音乐台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/4915/64k.mp3"
+  },
+  "98126479-359b-4504-a8fe-0fe7e38f913c": {
+    "station": "玉林综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/1762/64k.mp3"
+  },
+  "4d77f26f-1de3-4a8b-b999-36b06479353b": {
+    "station": "贺州综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5043/64k.mp3"
+  },
+  "2dd5a38d-de18-4c5b-92f2-850208c99451": {
+    "station": "哈尔滨冰城融媒体电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20212259/64k.mp3"
+  },
+  "733d7c74-ad3a-448f-8564-6f78fb5dca7e": {
+    "station": "垣曲人民广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20500090/64k.mp3"
+  },
+  "ba4e687f-d644-4db7-acd8-64c02e8b9137": {
+    "station": "太原交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4900/64k.mp3"
+  },
+  "71a04da3-f1b5-4b95-918e-fcf831046393": {
+    "station": "太原经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/4018/64k.mp3"
+  },
+  "ac2453f0-fb06-4f69-8580-c5fddff042e9": {
+    "station": "太原老年之声",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20211701/64k.mp3"
+  },
+  "14ca09aa-9291-4ebc-b0f9-0ff427a93f1b": {
+    "station": "山西文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20485/64k.mp3"
+  },
+  "7735b27a-5729-49ec-bb8e-c4e20bb0dcfc": {
+    "station": "左云县摩天102",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20212394/64k.mp3"
+  },
+  "9c9583d5-6570-4263-a469-75b41587b5a9": {
+    "station": "运城文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1191/64k.mp3"
+  },
+  "6e28a243-8e1e-45e1-87f7-e62a6aded76c": {
+    "station": "运城金荔枝经典流行音乐广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/15318194/64k.mp3"
+  },
+  "2be389b6-72ba-418b-907e-72c1148d5a83": {
+    "station": "长治交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021851/64k.mp3"
+  },
+  "0b95579d-fdce-44e0-8262-006c83b01da1": {
+    "station": "阳泉交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/15318165/64k.mp3"
+  },
+  "79ab918a-043f-466c-bd60-bc7604fc49ad": {
+    "station": "大庆交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20500061/64k.mp3"
+  },
+  "5f135b1f-d27d-11e9-a861-52543be04c81": {
+    "station": "天津静海区广播电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20212227/64k.mp3"
+  },
+  "4e5a38cb-2ae2-11ea-aa0c-52543be04c81": {
+    "station": "安康交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021862/64k.mp3"
+  },
+  "37306c18-d661-44f5-8d97-e125b447cdf0": {
+    "station": "安康交通旅游音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5021862/64k.mp3"
+  },
+  "8272d91d-0713-43d4-84a0-e3fb7b2a5e0a": {
+    "station": "陕西经济广播·唐诗电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1603/64k.mp3"
+  },
+  "0fd4f9b2-6413-471f-b782-4261fb1d9758": {
+    "station": "陕西青少广播好听1055（经典流行金曲）",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/4885/64k.mp3"
+  },
+  "56f0d701-c46c-4895-8c0e-f74eff95aa22": {
+    "station": "安顺综合广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5022203/64k.mp3"
+  },
+  "00d34f23-f84d-4d33-ad8a-d1859b31f646": {
+    "station": "毕节交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5022712/64k.mp3"
+  },
+  "db59b146-457d-4436-a77e-46c15d33daf8": {
+    "station": "贵州音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/20067/64k.mp3"
+  },
+  "ade87624-e142-4c2e-8066-e87636314165": {
+    "station": "遵义交通文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/20741/64k.mp3"
+  },
+  "70790f35-d78c-4fb3-ae7a-9ca04c76f2c3": {
+    "station": "开平电台 飞扬956",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5037/64k.mp3"
+  },
+  "ba5a3192-12bb-4aff-944b-92e2704955bb": {
+    "station": "张家口986音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/5021801/64k.mp3"
+  },
+  "ac7214a1-5d94-469f-bf0a-3be7a2d0c116": {
+    "station": "抚州交通音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20500015/64k.mp3"
+  },
+  "aefcffd1-7cdb-4f35-9de2-e26f5791add1": {
+    "station": "新余经济交通广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20093/64k.mp3"
+  },
+  "c2f172f0-7810-4eca-8d59-9efaa88ec052": {
+    "station": "桂林旅游音乐广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/1760/64k.mp3"
+  },
+  "41e46823-2d39-449f-99d6-d5644c43aa25": {
+    "station": "洛阳文艺广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20211321/64k.mp3"
+  },
+  "f16c7b6d-8066-45c6-83ec-de366048cf5c": {
+    "station": "清丰融媒广播 濮阳经典调频1038",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qingting.fm/live/5021461/64k.mp3"
+  },
+  "a5f56045-7f18-4154-b0f0-7e871a779495": {
+    "station": "滁州南谯之声 经典983电台",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20211575/64k.mp3"
+  },
+  "f4b26a45-318d-4a6d-b3b2-fe7c9da61017": {
+    "station": "贵港综合广播/贵港金曲1019/FM101.9",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/20697/64k.mp3"
+  },
+  "7b19084a-18f8-4c9f-8b2b-190a23274570": {
+    "station": "邯郸都市生活广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp.qtfm.cn/live/3951/64k.mp3"
+  },
+  "4539cbe8-a66f-46d9-b494-e93b86a659dd": {
+    "station": "青海交通音乐卫星广播",
+    "excluded": true,
+    "source": "2026-12-09: duplicate or superseded · reports/china-radio-2026-12-09.md"
+  },
+  "45241a46-ec21-4f0d-998d-4b4fb82f7313": {
+    "station": "青海经济广播",
+    "excluded": true,
+    "source": "2026-12-09: failed · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://lhttp-hw.qtfm.cn/live/5008/64k.mp3"
+  },
+  "fbca3940-2489-4668-94de-edc591b7fdd5": {
+    "station": "Bridge Radio - BEATS E.D.M.",
+    "excluded": true,
+    "source": "2026-12-09: duplicate live365 programme · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://das-edge14-live365-dal02.cdnstream.com/a19203_2"
+  },
+  "1cd42497-caf3-448c-a322-7023c0f2afe4": {
+    "station": "幻想乡电台Gensokyo Radio",
+    "excluded": true,
+    "source": "2026-12-09: duplicate US Gensokyo service · reports/china-radio-2026-12-09.md",
+    "excluded_url": "https://stream.gensokyoradio.net/2"
+  },
+  "4adaac34-b0dd-4a6f-9423-9da3cc554678": {
+    "station": "Smooth FM",
+    "name": "Smooth FM",
+    "countrycode": "PT",
+    "geonames_id": 2267057,
+    "location_source": "https://smoothfm.pt/onde-posso-ouvir"
+  },
+  "849c06ea-d61f-45c3-a1d9-87d54d1e86eb": {
+    "station": "M80 Radio - 80s",
+    "name": "M80 Radio - 80s",
+    "countrycode": "PT",
+    "geonames_id": 2267057,
+    "location_source": "https://m80.pt/programas"
+  },
+  "6d70bf8d-8590-4e20-847d-e5f49148210d": {
+    "station": "M80 Radio - 90s",
+    "name": "M80 Radio - 90s",
+    "countrycode": "PT",
+    "geonames_id": 2267057,
+    "location_source": "https://m80.pt/programas"
+  },
+  "300f74ed-1fe7-4fc5-88fc-6063f73591f4": {
+    "station": "M80 Radio - Rock",
+    "name": "M80 Radio - Rock",
+    "countrycode": "PT",
+    "geonames_id": 2267057,
+    "location_source": "https://m80.pt/programas"
+  },
+  "59a7497f-5f04-4b64-8fdc-3fd7ef55d7a3": {
+    "station": "RTP Antena 1 Madeira",
+    "name": "RTP Antena 1 Madeira",
+    "countrycode": "PT",
+    "geonames_id": 2267827,
+    "location_source": "https://www.rtp.pt/play/direto/antena1madeira"
+  },
+  "ba47c617-ba0c-4230-ab60-528deffd1ed3": {
+    "station": "Radio 7 Tazas de Molina",
+    "name": "Radio 7 Tazas de Molina",
+    "countrycode": "CL",
+    "geonames_id": 3879627,
+    "location_source": "https://radio7tazasdemolina.cl/"
   }
 }
