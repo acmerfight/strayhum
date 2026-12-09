@@ -121,7 +121,8 @@ def repairs(url):
 
 
 def probe(sid, url, budget):
-    if url.startswith("https://tingfm.net/wp-json/query/wndt_streams?"):
+    if url.startswith(("https://tingfm.net/wp-json/query/wndt_streams?",
+                       "https://www.radio.cn/pc-portal/erji/radioStation.html#channel=")):
         # Resolve through the same allowlist as the browser. Never persist
         # the signed address as a correction to the permanent directory URL.
         started = time.monotonic()

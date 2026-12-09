@@ -44,7 +44,8 @@ test('TingFM lookup is fresh, anonymous and limited to the selected cloud radio 
     };
     assert.equal(await stationPlaylist(url, lookup), playlist + '?key=sample&time=1');
     assert.equal(await stationPlaylist(url, lookup), playlist + '?key=sample&time=2');
-    for (const invalid of [playlist, playlist + '?key=sample', playlist.replace('https:', 'http:') + '?key=a&time=b',
+    for (const invalid of [playlist, playlist + '?key=sample', playlist + '?key=a&key=b&time=1',
+      playlist + '?key=a&time=1&time=2', playlist.replace('https:', 'http:') + '?key=a&time=b',
       playlist.replace('ytcast.', 'untrusted.') + '?key=a&time=b', playlist + '/other?key=a&time=b']) {
       await assert.rejects(stationPlaylist(url, async () => reply([stream(invalid)])));
     }

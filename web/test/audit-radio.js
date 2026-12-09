@@ -23,9 +23,12 @@ if (process.env.INCLUDE_BACKUPS === '1') {
     if (backupUrl) queue.push({id, url:backupUrl, line:'backup'});
   }
 }
-const files = new Map(['../src/player.js','../src/listening.js','../src/station-playlists.js',
+const files = new Map(['../src/player.js','../src/yunting.js','../src/listening.js','../src/station-playlists.js',
   '../../worker/relay-sources.js','../node_modules/hls.js/dist/hls.light.min.mjs'].map(file =>
   [file.endsWith('.mjs') ? '/hls.mjs' : '/' + file.replace(/^(\.\.\/)+/, ''), readFileSync(new URL(file, import.meta.url))]));
+for (const name of ['legacy', '_md', '_u64', 'utils']) {
+  files.set('/hashes/' + name + '.js', readFileSync(new URL('../node_modules/@noble/hashes/' + name + '.js', import.meta.url)));
+}
 const browser = await chromium.launch({
   channel: CHANNEL || undefined, proxy: PROXY ? {server:PROXY} : undefined,
   args:['--mute-audio','--disable-background-timer-throttling','--disable-renderer-backgrounding'],
@@ -38,7 +41,7 @@ async function trial({id, url, line}) {
       const path = new URL(route.request().url()).pathname;
       if (path.startsWith('/live/')) return route.continue();
       if (path === '/') return route.fulfill({contentType:'text/html',body:
-        '<script type="importmap">{"imports":{"hls.js/light":"/hls.mjs"}}</script><button>Test</button><script type="module">import {Player} from "/src/player.js";window.Player=Player</script>'});
+        '<script type="importmap">{"imports":{"hls.js/light":"/hls.mjs","@noble/hashes/legacy.js":"/hashes/legacy.js"}}</script><button>Test</button><script type="module">import {Player} from "/src/player.js";window.Player=Player</script>'});
       return files.has(path) ? route.fulfill({contentType:'text/javascript',body:files.get(path)}) : route.abort();
     });
     await page.goto('https://strayhum.com/',{timeout:12000});
@@ -68,7 +71,8 @@ async function trial({id, url, line}) {
               report.gap = gap;
               if (c.el.error || c.el.ended || c.el.paused || player.current !== c || gap >= 3) break;
               if (report.media >= seconds && report.wall >= seconds) {
-                report.ok = gap < 1;
+                report.ok = report.start <= 8 && gap < 1;
+                if (!report.ok) report.error = gap >= 1 ? 'stall' : 'slow start';
                 break;
               }
             }
