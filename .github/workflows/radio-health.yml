@@ -35,7 +35,7 @@ jobs:
           JOBS: '6'
         run: |
           curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt
-          node web/test/fixed-check.js > results.jsonl
+          node web/test/lookup103.js > results.jsonl
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
