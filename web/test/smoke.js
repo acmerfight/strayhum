@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { verifyViewport } from './viewport-smoke.js';
 import { verifyEmbers } from './ember-smoke.js';
 import { verifyLateLights, verifyLights } from './lights-smoke.js';
 
@@ -41,6 +42,7 @@ try {
   }
   console.log('Station search verified in both network modes.');
   if (!target) {
+    await verifyViewport(browser, url);
     await verifyEmbers(browser);
     await verifyLights(browser, url);
     await verifyLateLights(browser, url);

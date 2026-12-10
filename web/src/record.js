@@ -281,8 +281,9 @@ function shaderMat(fragmentShader, uniforms = {}, extra = {}) {
 }
 
 export class Record {
-  constructor(canvas, { reducedMotion = false, still = false } = {}) {
+  constructor(canvas, { poster, reducedMotion = false, still = false } = {}) {
     this.canvas = canvas;
+    this.poster = poster;
     this.contextLost = false;
     this.reducedMotion = reducedMotion;
     this.still = still;
@@ -385,7 +386,18 @@ export class Record {
     this.resize();
     this.startLightWorker();
     this.makeLights();
-    window.addEventListener('resize', () => this.resize());
+    // Safe-area padding and standalone viewport units can settle after load,
+    // independently of window.resize. Only rebuild targets for a changed layout.
+    const measure = () => this.resize(false);
+    window.addEventListener('resize', measure);
+    window.visualViewport?.addEventListener('resize', measure);
+    if (poster) {
+      const observer = new ResizeObserver(measure);
+      observer.observe(canvas);
+      observer.observe(poster);
+      const header = document.querySelector('.top');
+      if (header) observer.observe(header, { box: 'border-box' });
+    }
     document.addEventListener('visibilitychange', () => this.onVisibility());
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
@@ -785,29 +797,27 @@ export class Record {
     this.level = v;
   }
 
-  resize() {
+  resize(force = true) {
     if (this.contextLost) return;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
+    // A bare renderer has no page stylesheet sizing its canvas. Its intrinsic
+    // size is the previous drawing buffer, not the available viewport.
+    const w = this.poster ? this.canvas.clientWidth : window.innerWidth;
+    const h = this.poster ? this.canvas.clientHeight : window.innerHeight;
+    if (!w || !h) return;
+    const bounds = this.poster?.getBoundingClientRect();
+    const portrait = window.matchMedia('(max-aspect-ratio: 29/20)').matches;
+    const radiusPx = bounds ? bounds.width / 2 : Math.min(w, h) / 2;
+    const cx = w / 2;
+    const cy = bounds ? bounds.top - this.canvas.getBoundingClientRect().top + radiusPx : h / 2;
+    const previous = this.layout;
+    if (!force && previous?.width === w && previous.height === h && previous.cy === cy &&
+        previous.radiusPx === radiusPx && previous.portrait === portrait) return;
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.setSize(w, h, false);
     if (this.composer) {
       this.composer.setPixelRatio(this.dpr);
       this.composer.setSize(w, h);
     }
-    // Stacked layout where the corners beside the record are too small for
-    // words: portrait and near-square screens (style.css mirrors this).
-    const portrait = w / h <= 1.45; // same as the CSS max-aspect-ratio: 29/20, which includes 1.45
-    // The record is the work: in the middle of the room, the words at its corners.
-    // Portrait: on a short screen the record gives way so the words and
-    // controls under it (--below, style.css) stay on screen.
-    const top = Math.max(74, h * 0.085);
-    const below = parseFloat(getComputedStyle(document.body).getPropertyValue('--below')) || 0;
-    const radiusPx = portrait
-      ? Math.max(80, Math.min(w * 0.43, h * 0.235, (h - top - below) / 2))
-      : Math.min(h * 0.39, w * 0.3);
-    const cx = w * 0.5;
-    const cy = portrait ? radiusPx + top : h * 0.5;
     const cam = this.camera;
     cam.left = -w / 2 / radiusPx;
     cam.right = w / 2 / radiusPx;
@@ -825,7 +835,7 @@ export class Record {
     if (this.lightUniforms) this.lightUniforms.uSize.value = this.pointSize();
     this.reweigh();
     this.pxWorld = 1 / radiusPx;
-    this.layout = { portrait, cx, cy, radiusPx, bottom: cy + radiusPx + Math.min(28, h * 0.03) };
+    this.layout = { width: w, height: h, portrait, cx, cy, radiusPx, bottom: cy + radiusPx + Math.min(28, h * 0.03) };
     this.emit('layout', this.layout);
   }
 
@@ -975,7 +985,7 @@ export class Record {
     const v = new THREE.Vector3(s.x, s.y, 0);
     this.disc.localToWorld(v);
     v.project(this.camera);
-    return { x: ((v.x + 1) / 2) * window.innerWidth, y: ((1 - v.y) / 2) * window.innerHeight };
+    return { x: ((v.x + 1) / 2) * this.layout.width, y: ((1 - v.y) / 2) * this.layout.height };
   }
 
   setHover(i, e, clickable = false) {
