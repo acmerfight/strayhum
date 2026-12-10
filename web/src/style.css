@@ -1130,6 +1130,14 @@ body.still .live {
     --room-h: 100vh;
   }
 
+  /* Share extra height with the space above the record on tall phones.
+     Keep the label attached to the record and leave browser tabs unchanged. */
+  @media (max-aspect-ratio: 2/3) {
+    body {
+      --portrait-offset: clamp(0px, (var(--room-h) - 720px) * 0.25, 48px);
+    }
+  }
+
   html,
   body {
     height: var(--room-h);
@@ -1266,7 +1274,8 @@ body.still .live {
   }
 
   body {
-    --portrait-top: calc(max(74px, 0.085 * var(--room-h)) + env(safe-area-inset-top));
+    --portrait-top: calc(max(74px, 0.085 * var(--room-h)) + env(safe-area-inset-top)
+      + var(--portrait-offset, 0px));
     --portrait-r: max(80px, min(43vw, 0.235 * var(--room-h),
       (var(--room-h) - var(--portrait-top) - var(--below) - env(safe-area-inset-bottom)) / 2));
     --glow-x: 50%;
