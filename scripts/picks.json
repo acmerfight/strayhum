@@ -670,6 +670,20 @@
       "role": "independent",
       "why": "The Bronx station brings independent artists into Studio A for original FUV Live sessions.",
       "note": "The Bronx station bringing independent artists into Studio A for live sessions."
+    },
+    {
+      "id": "8bd615ed-f8a5-4f27-8521-4213a12c2574",
+      "station": "MY FM",
+      "place": "Kuala Lumpur",
+      "role": "everyday",
+      "why": "Mandarin and Cantonese pop from Kuala Lumpur, with a weekly Malaysian streaming chart."
+    },
+    {
+      "id": "f252c6f2-8e88-40ca-aacb-f2d73541f0f6",
+      "station": "Radio ZU",
+      "place": "Bucharest",
+      "role": "everyday",
+      "why": "Romanian chart hits and new local releases from Bucharest."
     }
   ],
   "openers": [

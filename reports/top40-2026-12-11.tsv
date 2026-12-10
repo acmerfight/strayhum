@@ -1,0 +1,66 @@
+utc	station	exit	target_s	start_s	media_s	wall_s	max_gap_s	audible_samples	samples	attempts	max_poll_s	waiting_events	outcome	url
+2026-12-10T15:54:19.682Z	Radyo Fenomen	Tokyo	60	2.462	61.061	61.067	0.329	406	406	1			pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T15:54:19.837Z	CLASS 95	Tokyo	60	2.807	61.058	61.064	0.306	406	406	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95_PREM.aac
+2026-12-10T15:54:21.038Z	Radyo Fenomen	Beijing	60	2.341	61.059	61.066	0.336	406	406	1			pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T15:54:19.720Z	NRJ Nouvelle-Calédonie	Tokyo	60	6.064	61.056	61.058	0.194	407	407	1			pass	https://testradio01.ice.infomaniak.ch/testradio01-192.mp3
+2026-12-10T15:54:21.112Z	NRJ Nouvelle-Calédonie	Beijing	60	8.671	61.053	61.059	0.223	407	407	1			pass	https://testradio01.ice.infomaniak.ch/testradio01-192.mp3
+2026-12-10T15:54:21.181Z	CLASS 95	Beijing	60	10.369	61.041	61.055	0.487		0	2			no amplitude evidence	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95_PREM.aac
+2026-12-10T15:55:35.132Z	GOXUAN	Beijing	60		0	0	0		0	2			incomplete	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T15:55:25.868Z	MY FM	Tokyo	60	2.748	61.083	61.966	0.992	406	412	1			pass	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T15:55:25.518Z	Radio ZU	Tokyo	60	5.45	61.058	61.058	0.704	387	390	1			pass	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T15:55:29.209Z	GOXUAN	Tokyo	60	2.332	61.134	61.213	0.281	407	408	1			pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T15:55:27.042Z	Radio ZU	Beijing	60	9.787	61.052	61.053	0.68	394	397	2			pass	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T15:55:33.325Z	MY FM	Beijing	60	4.981	61.057	61.059	0.192	407	407	1			pass	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T15:57:36.813Z	CLASS 95	Tokyo	60	2.943	61.06	61.067	0.347	406	406	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC_SC
+2026-12-10T15:57:36.859Z	GOXUAN	Tokyo	60	2.379	61.15	62.119	0.9	407	413	1			pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T15:57:36.907Z	MY FM	Tokyo	60	2.539	61.135	62.718	1.348	389	417	1			gap >= 1s	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T15:57:39.895Z	CLASS 95	Beijing	60	4.177	61.057	61.06	0.192	407	407	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC_SC
+2026-12-10T15:57:39.944Z	GOXUAN	Beijing	60	5.679	61.097	62.408	1.341	407	416	1			gap >= 1s	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T15:57:40.008Z	MY FM	Beijing	60	10.748	61.042	61.054	0.213		0	2			no amplitude evidence	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T15:58:54.132Z	CLASS 95	Beijing	60	10.206	24.05	28.356	4.05		0	3			incomplete	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95_PREM.aac
+2026-12-10T15:58:42.935Z	CLASS 95	Tokyo	60	2.67	61.06	61.064	0.303	406	406	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC.aac
+2026-12-10T15:58:44.296Z	CLASS 95	Tokyo	60	2.496	61.062	61.065	0.332	406	406	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95_PREM.aac
+2026-12-10T15:58:43.409Z	Radio ZU	Tokyo	60	5.241	61.056	61.058	0.635	390	390	1			pass	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T15:58:50.430Z	Radio ZU	Beijing	60	4.296	61.053	61.054	0.886	388	388	1			pass	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T15:58:47.735Z	CLASS 95	Beijing	60	10.452	61.041	61.054	0.571		0	2			no amplitude evidence	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC.aac
+2026-12-10T15:59:18.983Z	CLASS 95	Beijing	60	5.883	31.941	36.013	4.048	213	240	2			incomplete	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC_SC
+2026-12-10T15:59:17.997Z	MY FM	Tokyo	60	2.837	61.06	61.068	0.322	406	406	1			pass	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T15:59:17.905Z	GOXUAN	Tokyo	60	2.358	61.036	61.815	0.75	406	411	1			pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T15:59:17.834Z	CLASS 95	Tokyo	60	3.207	61.062	61.066	0.333	406	406	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC_SC
+2026-12-10T15:59:19.156Z	MY FM	Beijing	60	3.515	61.059	62.417	1.349	406	415	1			gap >= 1s	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T15:59:19.053Z	GOXUAN	Beijing	60	5.436	61.039	61.807	0.75	407	412	1			pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T16:00:24.531Z	NRJ Nouvelle-Calédonie	Tokyo	60		0	0	0		0	2			incomplete	https://testradio01.ice.infomaniak.ch/testradio01-192.mp3
+2026-12-10T16:00:27.683Z	NRJ Nouvelle-Calédonie	Beijing	60		0	0	0		0	2			incomplete	https://testradio01.ice.infomaniak.ch/testradio01-192.mp3
+2026-12-10T16:00:03.504Z	Radyo Fenomen	Beijing	60	1.637	61.053	61.057	0.2	400	407	1			pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:00:24.330Z	Radyo Fenomen	Tokyo	60	2.401	61.061	61.067	0.335	399	406	1			pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:00:24.679Z	Radio ZU	Tokyo	60	5.102	61.054	61.054	0.591	396	396	1			pass	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T16:00:29.135Z	Radio ZU	Beijing	60	8.976	61.053	61.053	0.564	397	397	2			pass	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T16:02:32.224Z	CLASS 95	Beijing	300		0	0	0		0	2			incomplete	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC_SC
+2026-12-10T16:02:30.845Z	CLASS 95	Tokyo	300	2.779	301.058	301.068	0.349	2006	2006	1			pass	https://playerservices.streamtheworld.com/api/livestream-redirect/CLASS95AAC_SC
+2026-12-10T16:02:30.990Z	GOXUAN	Tokyo	300	2.898	301.055	301.066	0.345	2000	2006	1			pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T16:02:30.911Z	MY FM	Tokyo	300	2.795	301.062	301.218	0.37	2003	2007	1			pass	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T16:05:11.162Z	GOXUAN	Beijing	300	4.772	301.05	302.861	1.05	2005	2019	1			gap >= 1s	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T16:05:11.090Z	MY FM	Beijing	300	4.772	301.132	303.162	0.9	2008	2021	1			pass	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T16:05:11.254Z	Radio ZU	Beijing	300	8.559	301.052	301.052	1.662	1967	1968	2			gap >= 1s	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T16:10:58.623Z	Radio ZU	Beijing	300		0	0	0		0	2			incomplete	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T16:10:58.370Z	Radyo Fenomen	Tokyo	300	2.65	301.061	301.075	0.397	2006	2006	1	0.397	0	pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:10:58.187Z	GOXUAN	Tokyo	300	2.889	301.07	301.219	0.435	2000	2007	1	0.435	2	pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T16:10:58.609Z	GOXUAN	Beijing	300	4.494	301.098	303.02	0.6	1999	2019	1	0.357	5	pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T16:10:58.776Z	Radyo Fenomen	Beijing	300	5.105	301.105	303.317	1.798	2004	2020	1	0.346	2	gap >= 1s	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:10:58.227Z	Radio ZU	Tokyo	300	8.855	301.068	301.067	2.044	1923	1925	2	2.044	0	gap >= 1s	https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8
+2026-12-10T16:11:50.899Z	Radio ZU	Tokyo	300	4.504	301.062	301.063	1.355	1937	1940	1	1.355	0	gap >= 1s	https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
+2026-12-10T16:11:51.177Z	Radio ZU	Beijing	300	6.209	301.054	301.06	1.428	1943	1946	1	1.428	0	gap >= 1s	https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
+2026-12-10T16:16:36.872Z	Radyo Fenomen	Tokyo	60	2.816	61.061	61.068	0.316	402	406	1	0.316	0	pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:16:36.968Z	MY FM	Tokyo	60	2.544	61.101	62.269	1.193	392	414	1	0.323	1	gap >= 1s	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T16:16:36.821Z	Radio ZU	Tokyo	60	4.446	61.06	61.06	0.712	384	385	1	0.712	0	pass	https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
+2026-12-10T16:16:38.814Z	Radyo Fenomen	Beijing	60	2.981	61.109	63.166	1.818	406	421	1	0.278	3	gap >= 1s	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:16:38.975Z	MY FM	Beijing	60	7.974	61.023	62.408	1.351		0	2	0.294	2	gap >= 1s	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T16:16:38.750Z	Radio ZU	Beijing	60	9.524	61.052	61.053	0.992	379	382	2	0.992	0	pass	https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
+2026-12-10T16:17:26.183Z	Radio ZU	Tokyo	60	3.684	61.055	61.055	1.303	370	370	1	1.303	0	gap >= 1s	https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
+2026-12-10T16:17:26.548Z	Radio ZU	Beijing	60	4.893	61.056	61.056	0.989	373	373	1	0.989	0	pass	https://live4ro.antenaplay.ro/radiozu/radiozu-48000.m3u8
+2026-12-10T16:18:15.960Z	Radyo Fenomen	Tokyo	60	2.675	61.06	61.064	0.309	394	406	1	0.309	0	pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:18:17.119Z	Radyo Fenomen	Beijing	60	1.919	61.057	61.065	0.281	394	407	1	0.281	0	pass	https://live.radyofenomen.com/fenomen/128/icecast.audio
+2026-12-10T16:19:21.866Z	MY FM	Tokyo	60	2.439	61.145	62.411	1.2	408	416	1	0.187	2	gap >= 1s	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T16:19:22.526Z	MY FM	Beijing	60	9.073	61.095	62.106	1.05		0	2	0.178	1	gap >= 1s	https://stream.rcs.revma.com/qz9n4ttbv4uvv
+2026-12-10T16:20:28.176Z	GOXUAN	Tokyo	60	2.275	61.057	61.659	0.449	405	411	1	0.19	2	pass	https://stream.rcs.revma.com/k63x41sbv4uvv
+2026-12-10T16:20:35.221Z	GOXUAN	Beijing	60	2.984	61.11	63.458	2.1	404	423	1	0.252	3	gap >= 1s	https://stream.rcs.revma.com/k63x41sbv4uvv

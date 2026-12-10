@@ -6686,5 +6686,60 @@
       "at": "2026-12-09T10:49:45.102Z",
       "codec": "AAC"
     }
+  },
+  "8bd615ed-f8a5-4f27-8521-4213a12c2574": {
+    "station": "MY FM",
+    "name": "MY FM",
+    "countrycode": "MY",
+    "geonames_id": 1735161,
+    "genre": "pop",
+    "tags": [
+      "music",
+      "pop"
+    ],
+    "url": "https://stream.rcs.revma.com/qz9n4ttbv4uvv",
+    "source": "https://my.com.my/ → https://audio1.syok.my/myfm · MY main station, official Revma AAC endpoint. https://www.astro.com.my/content/channels/MY-FM-15",
+    "hls": true
+  },
+  "0e236b90-28b6-4e4a-9e0b-e0c812e449de": {
+    "station": "GOXUAN",
+    "name": "GOXUAN",
+    "countrycode": "MY",
+    "geonames_id": 1735161,
+    "genre": "pop",
+    "tags": [
+      "music",
+      "pop"
+    ],
+    "url": "https://stream.rcs.revma.com/k63x41sbv4uvv",
+    "source": "https://goxuan.com.my/ → https://audio1.syok.my/goxuan · GOXUAN main station, official Revma AAC endpoint. https://www.astro.com.my/content/channels/GOXUAN-293",
+    "hls": true
+  },
+  "f252c6f2-8e88-40ca-aacb-f2d73541f0f6": {
+    "station": "Radio ZU",
+    "name": "Radio ZU",
+    "countrycode": "RO",
+    "geonames_id": 683506,
+    "genre": "pop",
+    "tags": [
+      "music",
+      "pop"
+    ],
+    "url": "https://ivm.antenaplay.ro/liveaudio/radiozu/playlist.m3u8",
+    "source": "https://radiozu.ro/ · https://radiozu.ro/js/main.js audioStreamURL, audio-only main programme. https://radiozu.ro/etichete/playlistul-radio-zu",
+    "hls": true
+  },
+  "b3e6320b-0ffc-4d4e-a999-2467897b17e6": {
+    "station": "Radyo Fenomen",
+    "name": "Radyo Fenomen",
+    "countrycode": "TR",
+    "geonames_id": 745044,
+    "genre": "dance",
+    "tags": [
+      "music",
+      "dance"
+    ],
+    "url": "https://live.radyofenomen.com/fenomen/128/icecast.audio",
+    "source": "https://www.radyofenomen.com/yayin-akisi/ · https://api.radyofenomen.com/Channels/FetchStream/radyofenomen/?appRef=FenomenWebV2&qualityIndex=0&v=2 · main channel, not Fenomen Türk or Clubbin."
   }
 }
