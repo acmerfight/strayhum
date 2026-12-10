@@ -47,8 +47,8 @@ test('stop cancels an unresolved connection even before any station is current',
 
 const station = { id: 'one', url: 'https://radio.test/main', backupUrl: 'https://radio.test/backup' };
 
-function controlledPlayer(t) {
-  const player = new Player();
+function controlledPlayer(t, PlayerClass = Player) {
+  const player = new PlayerClass();
   const elements = [];
   const original = globalThis.Audio;
   globalThis.Audio = class extends EventTarget {
@@ -74,6 +74,57 @@ function controlledPlayer(t) {
   });
   return { player, elements };
 }
+
+test('iOS gives Apple radio one bounded native attempt, even without progress', async t => {
+  // The platform is detected at module load. Keep the ordinary player tests on their original path.
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'iPhone' } });
+  let IOSPlayer;
+  try {
+    ({ Player: IOSPlayer } = await import('../src/player.js?ios'));
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original);
+    else delete globalThis.navigator;
+  }
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { player, elements } = controlledPlayer(t, IOSPlayer);
+  const apple = { id: 'apple', url: 'https://strayhum.com/live/apple-music-1.m3u8' };
+  const attempts = t.mock.method(player, 'attempt');
+  const slow = player.connect(apple);
+  const [el] = elements;
+  t.mock.timers.tick(7200);
+  assert.equal(el.src, apple.url);
+  el.dispatchEvent(new Event('playing'));
+  assert.equal((await slow).el, el);
+  assert.equal(attempts.mock.callCount(), 1);
+
+  const silent = player.connect(apple);
+  t.mock.timers.tick(10999);
+  el.dispatchEvent(new Event('progress'));
+  assert.equal(el.src, apple.url);
+  t.mock.timers.tick(1);
+  assert.equal(await silent, null);
+  assert.equal(el.src, undefined);
+  assert.equal(attempts.mock.callCount(), 2);
+
+  const failed = player.connect(apple);
+  el.dispatchEvent(new Event('error'));
+  assert.equal(await failed, null);
+  assert.equal(el.src, undefined);
+
+  const cancelled = player.connect(apple);
+  t.mock.timers.tick(7000);
+  const other = { id: 'other', url: 'https://radio.test/live/apple-music-1.m3u8' };
+  const next = player.connect(other);
+  assert.equal(await cancelled, null);
+  t.mock.timers.tick(6499);
+  assert.equal(el.src, other.url);
+  t.mock.timers.tick(1);
+  assert.equal(await next, null);
+  assert.equal(el.src, undefined);
+  assert.equal(elements.length, 1);
+  assert.equal(player.pending, null);
+});
 
 test('a delayed backup can win at 2.2s and becomes the next first choice', async t => {
   const { player, elements } = controlledPlayer(t);

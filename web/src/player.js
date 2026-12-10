@@ -42,6 +42,7 @@ function le32(n) {
 
 const CORS_ATTEMPT_MS = 4500;
 const ATTEMPT_MS = 6500;
+const APPLE_RADIO_PREFIX = 'https://strayhum.com/live/apple-';
 const BACKUP_DELAY_MS = 2200;
 const STALL_HEDGE_MS = 3000;
 const HANDOFF_SECONDS = 0.4;
@@ -316,7 +317,11 @@ export class Player {
 
   async openMedia(url, endpoint, station, token, Hls) {
     const { signal } = token;
-    let remaining = ATTEMPT_MS;
+    // Apple's redirect and HLS playlists can consume the entire first wait
+    // before iOS reports progress. Give its single native request the same
+    // total budget as the two-stage path, without restarting the stream.
+    const nativeApple = IS_IOS && endpoint.startsWith(APPLE_RADIO_PREFIX) && IS_HLS.test(endpoint);
+    let remaining = nativeApple ? CORS_ATTEMPT_MS + ATTEMPT_MS : ATTEMPT_MS;
     if (!IS_IOS && (Hls || !this.hints.get(station.id)?.noCors.has(endpoint))) {
       const started = performance.now();
       try {
