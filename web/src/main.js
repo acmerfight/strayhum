@@ -8,6 +8,7 @@ import '@fontsource/ibm-plex-mono/300.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
 import { Record } from './record.js';
+import { monitorPlayback } from './quality.js';
 import { Player } from './player.js';
 import { sunVector, isNight, placeOnDisc } from './geo.js';
 import { SELECTION_WINDOW, recentSelections, pickRandom, pickOpening, pickSearchChannel, pickAnywhere, pickAlongGroove, westGap } from './choose.js';
@@ -30,7 +31,7 @@ const TEXT = {
   lostMove: 'The music stopped there. Moving on.',
   quiet: 'The air is quiet everywhere we tried. Check your connection, then drop the needle again.',
   foot: () =>
-    'Directory <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · places GeoNames<span class="long"> · the record turns once a day, like the Earth</span>',
+    'Directory <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · places GeoNames<span class="long"> · the record turns once a day, like the Earth</span> · <a href="/privacy" target="_blank" rel="noopener">Privacy</a>',
 };
 
 const MAX_FAILURES = 6;
@@ -101,6 +102,15 @@ const sharedLongitude = $('intro').dataset.longitude;
 if (sharedStation && sharedLongitude !== undefined) record.alignPreview(Number(sharedLongitude));
 
 const player = new Player();
+if (location.origin === 'https://strayhum.com' && !navigator.webdriver && !navigator.globalPrivacyControl) {
+  monitorPlayback(player, id => {
+    const i = state.byId.get(id);
+    return {
+      catalog: state.selection.ranks ? 'cn' : 'global',
+      tier: state.selection.openers.includes(i) ? 'opener' : state.selection.picks.has(i) ? 'pick' : 'other',
+    };
+  });
+}
 record.setSunSource(() => sunVector());
 player.setNeedleSound(state.needleSound);
 
@@ -314,7 +324,10 @@ async function go(index, { along = false, back = false, resume = false, retrySel
       state.target = index;
       reserve(s);
     }
-    return player.connect(s);
+    const entry = resume ? 'resume' : back ? 'back' : along ? 'west' :
+      retrySelection === dropOpening ? 'opening' : retrySelection === recoverPlayback ? 'replacement' :
+      retrySelection === dropSharedReplacement ? 'share' : retrySelection ? 'anywhere' : 'manual';
+    return player.connect(s, { entry });
   }).then(
     (c) => ((settled = true), c),
     () => ((settled = true), null),

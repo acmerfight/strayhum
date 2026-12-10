@@ -1,3 +1,4 @@
+import { quality } from './quality.js';
 import { appleRadio } from './apple-radio.js';
 import { share } from './share.js';
 import { regionalPage } from './region-page.js';
@@ -42,6 +43,7 @@ async function precompressed(request, env, url, cacheControl, extraHeaders = {})
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/quality') return quality(request, env, url);
     const region = env.CN_AUTOMATIC === 'on' && request.cf?.country === 'CN' ? 'cn' : 'global';
     if (url.pathname === '/' && ['GET', 'HEAD'].includes(request.method)) {
       // Fetch the common asset without the visitor's range or conditional headers.

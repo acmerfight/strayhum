@@ -10,6 +10,7 @@ export default defineConfig({
   // The Worker serves the precompressed regional directory.
   plugins: [mainlandCatalog(), precompress(/^stations\.json$/)],
   base: '/',
+  define: { 'import.meta.env.VITE_RELEASE': JSON.stringify(process.env.GITHUB_SHA?.slice(0, 12) || 'local') },
   build: { rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'vendor', test: VENDOR }] } } } },
   server: { host: '127.0.0.1', port: 5199, strictPort: true },
   preview: { host: '127.0.0.1', port: 5198, strictPort: true, allowedHosts: ['.trycloudflare.com'] },

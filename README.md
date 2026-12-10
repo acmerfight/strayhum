@@ -132,7 +132,7 @@ images are cached for a year.
 
 ## Mainland listening
 
-新增电台、调整精选或首播、配置大陆音源及验收步骤，统一见[电台收录、推荐与大陆播放策略](docs/station-policy.md)。
+新增电台、调整精选或首播、配置大陆音源及验收步骤，统一见[电台收录、推荐与大陆播放策略](docs/station-policy.md)。线上指标口径见[播放质量监控与查询](docs/playback-quality.md)。
 
 Cloudflare includes the listening region in the homepage and station share HTML, so
 the opening stations and lights can start before the catalog responds. Static previews

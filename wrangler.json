@@ -7,7 +7,9 @@
   "routes": [
     { "pattern": "strayhum.com", "custom_domain": true }
   ],
-  "vars": { "CN_AUTOMATIC": "on" },
+  "vars": { "CN_AUTOMATIC": "on", "QUALITY_ENABLED": "on" },
+  "analytics_engine_datasets": [{ "binding": "QUALITY", "dataset": "strayhum_quality_v1" }],
+  "ratelimits": [{ "name": "QUALITY_LIMIT", "namespace_id": "8317051", "simple": { "limit": 120, "period": 60 } }],
   "build": {
     "command": "pnpm --dir web test && pnpm --dir web run build"
   },
@@ -15,6 +17,6 @@
     "directory": "./web/dist",
     "not_found_handling": "none",
     "binding": "ASSETS",
-    "run_worker_first": ["/", "/s/*", "/og/*", "/stations.json", "/live/apple-*", "/live/radio/*"]
+    "run_worker_first": ["/", "/quality", "/s/*", "/og/*", "/stations.json", "/live/apple-*", "/live/radio/*"]
   }
 }

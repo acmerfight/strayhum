@@ -218,13 +218,13 @@ export class Player {
   }
 
   // An explicit retry after loss gets one route, opposite the one actually on air.
-  async connect(station, { retryFrom } = {}) {
+  async connect(station, { retryFrom, entry = 'manual' } = {}) {
     this.ensureContext();
     this.stop();
     const preferred = this.hints.get(station.id)?.preferBackup && station.backupUrl;
     const first = retryFrom ? this.otherLine(station, retryFrom) : preferred || station.url;
     const second = !retryFrom && station.backupUrl && this.otherLine(station, first);
-    return this.start(station, first, second);
+    return this.start(station, first, second, null, retryFrom ? 'reconnect' : entry);
   }
 
   otherLine(station, endpoint) {
@@ -233,9 +233,10 @@ export class Player {
 
   // One batch owns all work until a winner is adopted, including playlist
   // lookups and elements that started in the same turn as the winner.
-  async start(station, first, second, stalled = null) {
+  async start(station, first, second, stalled = null, entry = 'hedge') {
     const token = new AbortController();
     this.token = token;
+    this.emit('connecting', token, station, entry, first);
     // Finish the old station's de-click ramp before opening the next stream.
     if (this.stopping) {
       await this.stopping;
@@ -258,7 +259,8 @@ export class Player {
         winner = await Promise.any([primary, alternate]);
       }
       if (this.token !== token) return null;
-    } catch {
+    } catch (error) {
+      if (this.token === token) this.emit('failed', token, error?.errors?.[0] ?? error);
       return null;
     } finally {
       clearTimeout(delayTimer);
@@ -266,6 +268,7 @@ export class Player {
     }
     if (stalled && (this.current !== stalled || stalled.el.paused || stalled.el.seeking ||
         stalled.el.currentTime !== stalled.frozenAt || stalled.lost)) {
+      this.emit('abandoned', token);
       this.dispose(winner);
       return null;
     }
@@ -277,6 +280,7 @@ export class Player {
     else this.hints.delete(station.id);
     winner.station = station;
     this.current = winner;
+    this.emit('connected', token, winner);
     this.watch(winner);
     if (stalled) this.handoff(stalled, winner);
     return winner;
@@ -285,7 +289,10 @@ export class Player {
   async openLine(station, endpoint, token) {
     const { signal } = token;
     signal.throwIfAborted();
-    const url = needsStationPlaylist(endpoint) ? await stationPlaylist(endpoint, fetch, signal) : endpoint;
+    const lookup = needsStationPlaylist(endpoint);
+    this.emit('line', token, endpoint, lookup);
+    const url = lookup ? await stationPlaylist(endpoint, fetch, signal) : endpoint;
+    if (lookup && !signal.aborted) this.emit('resolved', token, endpoint);
     signal.throwIfAborted();
     const Hls = IS_HLS.test(url) && !IS_IOS ? await loadHls() : null;
     signal.throwIfAborted();
@@ -297,6 +304,7 @@ export class Player {
       // A configured backup already races this line. Otherwise renew only a
       // stale startup manifest, once, without retrying an access denial.
       if (!(error instanceof StaleManifest) || station.backupUrl || !isCloudRadio(endpoint)) throw error;
+      this.emit('renew', token);
       const fresh = await stationPlaylist(endpoint, fetch, signal);
       signal.throwIfAborted();
       if (fresh === url) throw error;
@@ -324,6 +332,7 @@ export class Player {
   }
 
   cancelPending(winner) {
+    if (this.token && !winner) this.emit('abandoned', this.token);
     this.token?.abort?.();
     this.token = null;
     for (const c of this.pending ?? []) {
@@ -335,6 +344,7 @@ export class Player {
   }
 
   attempt(url, cors, token, { Hls, probe = false, timeout = ATTEMPT_MS } = {}) {
+    this.emit('attempt', token);
     return new Promise((resolve, reject) => {
       // The shared iOS element is taken from whichever attempt held it.
       if (IS_IOS) this.owner?.cancel?.();
@@ -366,6 +376,7 @@ export class Player {
         el.removeEventListener('error', onError);
         if (ok) resolve(c);
         else {
+          if (!token.signal?.aborted) this.emit('attemptError', token, err);
           this.pending.delete(c);
           this.dispose(c);
           reject(err);
@@ -466,6 +477,7 @@ export class Player {
   fadeIn(seconds = 2.4, { recovery = false, quick = false } = {}) {
     const c = this.current;
     if (!c) return;
+    this.emit('air', c);
     this.stopCue(seconds * 0.8);
     if (quick && this.canSetVolume) {
       this.ramp(c, 1, seconds);
@@ -572,6 +584,8 @@ export class Player {
         counted = false;
         shortStops = [];
       }
+      if (c.clock) this.emit('observation', c, now - lastTick, interrupted,
+        c.el.currentTime === lastTime ? now - observedSince : 0);
       lastTick = now;
       if (c.el.paused || c.el.seeking || c.el.currentTime !== lastTime) {
         if (triedHedge) this.cancelPending();
@@ -647,6 +661,7 @@ export class Player {
     this.cancelPending();
     const c = this.current;
     if (!c) return;
+    this.emit('stopped', c);
     this.endListening(c);
     this.current = null;
     const outgoing = [c];

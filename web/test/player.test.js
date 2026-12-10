@@ -255,3 +255,28 @@ test('only an unusable cloud manifest gets one fresh lookup, never an access den
     assert.equal(player.pending, null);
   }
 });
+
+test('quality observes a real fallback once and never treats a superseded selection as a failed stream', async t => {
+  const { monitorPlayback } = await import('../src/quality.js');
+  const { player, elements } = controlledPlayer(t);
+  globalThis.document = new EventTarget();
+  t.after(() => { delete globalThis.document; });
+  const rows = [];
+  monitorPlayback(player, () => ({}), row => rows.push(row));
+  const primary = { id: station.id, url: station.url };
+  const first = player.connect(primary);
+  elements[0].dispatchEvent(new Event('error'));
+  await Promise.resolve();
+  elements[1].dispatchEvent(new Event('playing'));
+  await first;
+  assert.equal(rows.length, 0);
+  player.canSetVolume = false;
+  player.fadeIn();
+  const second = player.connect(primary);
+  player.stop();
+  await second;
+  assert.deepEqual(rows.map(r => r.result), ['ok', 'stop', 'cancel']);
+  assert.equal(rows[0].attempts, 2);
+  assert.equal(rows[0].firstError, 'media');
+  assert.equal(rows[2].attempts, 1);
+});
