@@ -1379,8 +1379,12 @@ body.still .live {
   }
 }
 
-/* Give the slider room as the phone narrows. */
+/* Tighten the credits before reducing control spacing on narrow phones. */
 @media (max-aspect-ratio: 29/20) and (max-width: 380px) {
+  .foot {
+    letter-spacing: clamp(0em, 2vw - 6px, 0.14em);
+  }
+
   .controls,
   .actions {
     gap: clamp(8px, calc(20vw - 56px), 16px);
