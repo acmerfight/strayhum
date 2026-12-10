@@ -75,7 +75,7 @@ function controlledPlayer(t, PlayerClass = Player) {
   return { player, elements };
 }
 
-test('iOS gives Apple radio one bounded native attempt, even without progress', async t => {
+async function controlledIOSPlayer(t) {
   // The platform is detected at module load. Keep the ordinary player tests on their original path.
   const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent: 'iPhone' } });
@@ -87,34 +87,38 @@ test('iOS gives Apple radio one bounded native attempt, even without progress', 
     else delete globalThis.navigator;
   }
   t.mock.timers.enable({ apis: ['setTimeout'] });
-  const { player, elements } = controlledPlayer(t, IOSPlayer);
-  const apple = { id: 'apple', url: 'https://strayhum.com/live/apple-music-1.m3u8' };
+  return controlledPlayer(t, IOSPlayer);
+}
+
+test('native HLS gets one bounded attempt on iOS, even without progress', async t => {
+  const { player, elements } = await controlledIOSPlayer(t);
+  const stream = { id: 'live', url: 'https://cdn.example.test/radio.M3U8?token=abc' };
   const attempts = t.mock.method(player, 'attempt');
-  const slow = player.connect(apple);
+  const slow = player.connect(stream);
   const [el] = elements;
   t.mock.timers.tick(7200);
-  assert.equal(el.src, apple.url);
+  assert.equal(el.src, stream.url);
   el.dispatchEvent(new Event('playing'));
   assert.equal((await slow).el, el);
   assert.equal(attempts.mock.callCount(), 1);
 
-  const silent = player.connect(apple);
+  const silent = player.connect(stream);
   t.mock.timers.tick(10999);
   el.dispatchEvent(new Event('progress'));
-  assert.equal(el.src, apple.url);
+  assert.equal(el.src, stream.url);
   t.mock.timers.tick(1);
   assert.equal(await silent, null);
   assert.equal(el.src, undefined);
   assert.equal(attempts.mock.callCount(), 2);
 
-  const failed = player.connect(apple);
+  const failed = player.connect(stream);
   el.dispatchEvent(new Event('error'));
   assert.equal(await failed, null);
   assert.equal(el.src, undefined);
 
-  const cancelled = player.connect(apple);
+  const cancelled = player.connect(stream);
   t.mock.timers.tick(7000);
-  const other = { id: 'other', url: 'https://radio.test/live/apple-music-1.m3u8' };
+  const other = { id: 'other', url: 'https://radio.test/live.aac?next=station.m3u8' };
   const next = player.connect(other);
   assert.equal(await cancelled, null);
   t.mock.timers.tick(6499);
@@ -124,6 +128,59 @@ test('iOS gives Apple radio one bounded native attempt, even without progress', 
   assert.equal(el.src, undefined);
   assert.equal(elements.length, 1);
   assert.equal(player.pending, null);
+});
+
+test('iOS applies the HLS budget after resolving a playlist and cancels on stop', async t => {
+  const { sbsPowerApi } = await import('../src/station-playlists.js');
+  const { player, elements } = await controlledIOSPlayer(t);
+  const playlist = 'https://radiolive.sbs.co.kr/powerpc/powerfm.stream/playlist.m3u8?key=abc';
+  t.mock.method(globalThis, 'fetch', async () => new Response(playlist));
+  const connecting = player.connect({ id: 'lookup', url: sbsPowerApi });
+  await new Promise(resolve => setImmediate(resolve));
+  t.mock.timers.tick(10999);
+  assert.equal(elements[0].src, playlist);
+  player.stop();
+  assert.equal(await connecting, null);
+  assert.equal(elements[0].src, undefined);
+  assert.equal(player.pending, null);
+});
+
+test('native HLS without MediaSource keeps one CORS request until its deadline', async t => {
+  const { player, elements } = controlledPlayer(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const stream = { id: 'native', url: 'https://radio.test/live.m3u8' };
+  const started = new Promise(resolve => player.on('attempt', resolve));
+  const connecting = player.connect(stream);
+  await started;
+  assert.equal(elements[0].crossOrigin, 'anonymous');
+  t.mock.timers.tick(10999);
+  await Promise.resolve();
+  assert.equal(elements[0].src, stream.url);
+  t.mock.timers.tick(1);
+  assert.equal(await connecting, null);
+  assert.equal(elements.length, 1);
+  assert.equal(elements[0].src, undefined);
+});
+
+test('native HLS shares its deadline with a late CORS fallback', async t => {
+  const { player, elements } = controlledPlayer(t);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let elapsed = 0;
+  t.mock.method(performance, 'now', () => elapsed);
+  const started = new Promise(resolve => player.on('attempt', resolve));
+  const stream = { id: 'fallback', url: 'https://radio.test/live.m3u8' };
+  const connecting = player.connect(stream);
+  await started;
+  elapsed = 8000;
+  t.mock.timers.tick(elapsed);
+  elements[0].dispatchEvent(new Event('error'));
+  await Promise.resolve();
+  assert.equal(elements[1].crossOrigin, undefined);
+  t.mock.timers.tick(2999);
+  assert.equal(elements[1].src, stream.url);
+  t.mock.timers.tick(1);
+  assert.equal(await connecting, null);
+  assert.equal(elements[1].src, undefined);
 });
 
 test('a delayed backup can win at 2.2s and becomes the next first choice', async t => {

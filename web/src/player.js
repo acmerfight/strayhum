@@ -22,7 +22,7 @@ const IS_IOS =
   typeof navigator !== 'undefined' &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
-const IS_HLS = /\.m3u8(\?|$)/i;
+const IS_HLS = /^[^?#]*\.m3u8(?:[?#]|$)/i;
 let hlsModule = null;
 const loadHls = () =>
   (hlsModule ||= import('hls.js/light').then(
@@ -42,7 +42,7 @@ function le32(n) {
 
 const CORS_ATTEMPT_MS = 4500;
 const ATTEMPT_MS = 6500;
-const APPLE_RADIO_PREFIX = 'https://strayhum.com/live/apple-';
+const STARTUP_MS = CORS_ATTEMPT_MS + ATTEMPT_MS;
 const BACKUP_DELAY_MS = 2200;
 const STALL_HEDGE_MS = 3000;
 const HANDOFF_SECONDS = 0.4;
@@ -54,6 +54,7 @@ const TARGET_RMS = 0.11; // loudness the leveller steers toward
 const AGC_LIMIT = 2; // at most ±6 dB of levelling
 
 class StaleManifest extends Error {}
+class StartupTimeout extends Error {}
 
 export class Player {
   constructor() {
@@ -317,23 +318,26 @@ export class Player {
 
   async openMedia(url, endpoint, station, token, Hls) {
     const { signal } = token;
-    // Apple's redirect and HLS playlists can consume the entire first wait
-    // before iOS reports progress. Give its single native request the same
-    // total budget as the two-stage path, without restarting the stream.
-    const nativeApple = IS_IOS && endpoint.startsWith(APPLE_RADIO_PREFIX) && IS_HLS.test(endpoint);
-    let remaining = nativeApple ? CORS_ATTEMPT_MS + ATTEMPT_MS : ATTEMPT_MS;
-    if (!IS_IOS && (Hls || !this.hints.get(station.id)?.noCors.has(endpoint))) {
-      const started = performance.now();
-      try {
-        return await this.attempt(url, true, token, { Hls, probe: true });
-      } catch (error) {
-        signal.throwIfAborted();
-        // hls.js always fetches under CORS. Only a timeout merits a second try.
-        remaining -= Math.max(0, performance.now() - started - CORS_ATTEMPT_MS);
-        if (remaining <= 0 || (Hls && error.message !== 'timeout')) throw error;
-      }
+    // Native HLS may load multiple playlists before reporting progress.
+    // Keep the request intact for the full budget, including when MediaSource
+    // is unavailable. A CORS fallback must fit inside that same budget.
+    const nativeHls = !Hls && IS_HLS.test(url);
+    const tryCors = !IS_IOS && (Hls || !this.hints.get(station.id)?.noCors.has(endpoint));
+    if (!tryCors) {
+      return this.attempt(url, false, token, { timeout: nativeHls ? STARTUP_MS : ATTEMPT_MS });
     }
-    return this.attempt(url, Boolean(Hls), token, { Hls, timeout: remaining });
+
+    const started = performance.now();
+    try {
+      return await this.attempt(url, true, token, { Hls, probe: !nativeHls, timeout: STARTUP_MS });
+    } catch (error) {
+      signal.throwIfAborted();
+      // hls.js requires CORS. Only a timeout merits a second try.
+      const remaining = STARTUP_MS - (performance.now() - started);
+      const timedOut = error instanceof StartupTimeout;
+      if (remaining <= 0 || (Hls && !timedOut) || (nativeHls && timedOut)) throw error;
+      return this.attempt(url, Boolean(Hls), token, { Hls, timeout: Math.min(remaining, ATTEMPT_MS) });
+    }
   }
 
   cancelPending(winner) {
@@ -395,7 +399,7 @@ export class Player {
       // buffering in place. Restarting it would discard that progress.
       let receiving = false;
       const onProgress = () => { receiving = true; };
-      const expire = () => done(false, new Error('timeout'));
+      const expire = () => done(false, new StartupTimeout('timeout'));
       let timer = setTimeout(() => {
         if (probe && (receiving || el.readyState > 0)) {
           timer = setTimeout(expire, ATTEMPT_MS);
