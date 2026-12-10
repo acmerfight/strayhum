@@ -29,7 +29,7 @@ export async function verifyViewport(browser, url) {
     });
     assert.ok(layout.clearance >= 18 && layout.labelGap > 0 && layout.buttonGap > 0);
     assert.ok(Math.abs(layout.footerBottom - (height - bottom - 28)) < 1);
-    assert.ok(layout.lines < 1.1 && layout.privacy);
+    assert.ok(layout.lines < 1.1 && layout.privacy, JSON.stringify(layout));
   }
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
