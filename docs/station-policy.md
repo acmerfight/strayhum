@@ -163,11 +163,11 @@ REGION=cn CHANNEL=chrome JOBS=4 AUDIT_SECONDS=60 INCLUDE_BACKUPS=1 node test/aud
 node test/radio-report.js /tmp/strayhum-cn.jsonl
 ```
 
-境外 Radio transport audit 只覆盖 CN、HK、MO、TW，每小时短测精选，每日检查四地普通与精选，周日延长至一分钟并检查备用，每月加测精选半小时。工作流只提供汇总和限时构件，不自动修改目录。北京仍须从当地单独验证。记录起播、媒体时钟、最长停顿和入口散列，不采集音频。取址错误、无分片、测试环境出错和已开始后停顿应分开排查。
+[Radio transport audit](../.github/workflows/radio-health.yml) 仅手动触发。选择 `playback` 时，使用 GitHub 托管运行器检查全球目录中 CN、HK、MO、TW 的主线，可指定电台 ID 和 10、60 或 300 秒时长，默认 60 秒。实际出口以构件中的 `location.txt` 为准。工作流只提供汇总和限时构件，不自动修改目录。北京仍须从当地单独验证。记录起播、媒体时钟、最长停顿和入口散列，不采集音频。取址错误、无分片、测试环境出错和已开始后停顿应分开排查。
 
 ### 独立验证云听官网续签
 
-在 web 目录运行 `CHANNEL=chrome node test/yunting-renewal.js` 检查已核对的官网频道。命令后可追加一个或多个 strayhum 电台 UUID。也可以手动运行 Radio transport audit，选择 `yunting`，在 `ids` 输入逗号分隔的 UUID。定时任务仍检查线上播放器。
+在 web 目录运行 `CHANNEL=chrome node test/yunting-renewal.js` 检查已核对的官网频道。命令后可追加一个或多个 strayhum 电台 UUID。也可以手动运行 Radio transport audit，选择 `yunting`，在 `ids` 输入逗号分隔的 UUID。
 
 [官网映射](../web/test/yunting-stations.json)依次记录站内 UUID、地区码、云听频道 ID、官网名称、清单路径和可选分类码。分类默认为全部。包头交通广播需选交通，声动吴江891 需选新闻。根据官网实际返回值核对路径，频道 ID 和清单路径尾号可能不同。
 

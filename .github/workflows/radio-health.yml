@@ -16,11 +16,6 @@ on:
         description: Optional comma-separated station IDs
         type: string
         required: false
-  schedule:
-    - cron: '17 * * * *'  # editorial quick check
-    - cron: '37 20 * * 1-6'  # complete directory
-    - cron: '37 20 * * 0'  # Sunday endurance check replaces the short run
-    - cron: '39 18 1 * *'  # monthly editorial soak
 permissions:
   contents: read
 concurrency:
@@ -58,18 +53,12 @@ jobs:
         env:
           REGION: global
           CHANNEL: chrome
-          AUDIT_SECONDS: ${{ inputs.duration || '10' }}
-          SCHEDULE: ${{ github.event.schedule }}
+          AUDIT_SECONDS: ${{ inputs.duration }}
           JOBS: '10'
           IDS: ${{ inputs.ids }}
         run: |
           curl -fsS --max-time 10 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(loc|colo)=' > location.txt || echo 'Unverified egress' > location.txt
           cat location.txt
-          case "$SCHEDULE" in
-            '17 * * * *') export SCOPE=picks JOBS=3 ;;
-            '37 20 * * 0') export AUDIT_SECONDS=60 INCLUDE_BACKUPS=1 ;;
-            '39 18 1 * *') export SCOPE=picks AUDIT_SECONDS=1800 ;;
-          esac
           node web/test/audit-radio.js > results.jsonl
           node web/test/radio-report.js results.jsonl >> "$GITHUB_STEP_SUMMARY"
           jq -s '{total:length, passed:map(select(.ok))|length, harness:map(select(.error=="harness"))|length}' results.jsonl
