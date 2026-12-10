@@ -31,7 +31,7 @@ const TEXT = {
   lostMove: 'The music stopped there. Moving on.',
   quiet: 'The air is quiet everywhere we tried. Check your connection, then drop the needle again.',
   foot: () =>
-    'Directory <a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · places GeoNames<span class="long"> · the record turns once a day, like the Earth</span> · <a href="/privacy" target="_blank" rel="noopener">Privacy</a>',
+    '<span class="long">Directory </span><a href="https://www.radio-browser.info" target="_blank" rel="noopener">Radio Browser</a> · <span class="long">places </span>GeoNames<span class="long"> · the record turns once a day, like the Earth</span> · <a href="/privacy" target="_blank" rel="noopener">Privacy</a>',
 };
 
 const MAX_FAILURES = 6;
@@ -96,7 +96,11 @@ const state = {
   seq: 0,
 };
 
-const record = new Record($('record'), { reducedMotion: motionPreference.matches, still: state.still });
+const record = new Record($('record'), {
+  poster: document.querySelector('.poster'),
+  reducedMotion: motionPreference.matches,
+  still: state.still,
+});
 motionPreference.addEventListener('change', event => { record.reducedMotion = event.matches; });
 const sharedLongitude = $('intro').dataset.longitude;
 if (sharedStation && sharedLongitude !== undefined) record.alignPreview(Number(sharedLongitude));
@@ -761,11 +765,11 @@ record.on('hover', (i, at) => {
   cap.hidden = false;
   const w = cap.offsetWidth;
   const h = cap.offsetHeight;
-  const flip = p.x + 18 + w > innerWidth - 24;
+  const flip = p.x + 18 + w > record.layout.width - 24;
   const x = flip ? p.x - 18 - w : p.x + 18;
   const y = p.y - 58;
-  cap.style.setProperty('--x', `${Math.max(16, Math.min(innerWidth - w - 16, x))}px`);
-  cap.style.setProperty('--y', `${Math.max(84, Math.min(innerHeight - h - 16, y))}px`);
+  cap.style.setProperty('--x', `${Math.max(16, Math.min(record.layout.width - w - 16, x))}px`);
+  cap.style.setProperty('--y', `${Math.max(84, Math.min(record.layout.height - h - 16, y))}px`);
   cap.classList.toggle('flip', flip);
 });
 
@@ -795,7 +799,7 @@ record.on('pick', (i) => {
   go(i, { light: lightsOnly() });
 });
 
-record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
+record.on('layout', ({ cx, cy, height, bottom, radiusPx: R, portrait }) => {
   document.body.style.setProperty('--glow-x', `${cx}px`);
   document.body.style.setProperty('--glow-y', `${cy}px`);
   document.body.style.setProperty('--record-bottom', `${bottom}px`);
@@ -805,7 +809,7 @@ record.on('layout', ({ cx, cy, bottom, radiusPx: R, portrait }) => {
   }
   // The words sit in the lower corners beside the record, as wide as the
   // room the record leaves there for a block of that height.
-  const base = innerHeight - parseFloat(getComputedStyle(document.querySelector('.stage')).bottom || '64');
+  const base = height - parseFloat(getComputedStyle(document.querySelector('.stage')).bottom || '64');
   const gx = document.querySelector('.stage').getBoundingClientRect().left || 72;
   const topH = document.querySelector('.top').getBoundingClientRect().bottom;
   // Half the record's width at the row of a block nearest its centre.
