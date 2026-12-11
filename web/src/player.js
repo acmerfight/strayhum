@@ -18,6 +18,8 @@ import { ListeningClock } from './listening.js';
 // station is chosen, feeds the element through Media Source (and where Media
 // Source is missing, the element is left to try).
 
+const mechanicalVariation = () => 0.94 + Math.random() * 0.12;
+
 const IS_IOS =
   typeof navigator !== 'undefined' &&
   (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
@@ -158,18 +160,20 @@ export class Player {
 
   // The needle touches the record: a soft thump, then surface noise that keeps
   // turning under the needle until the music arrives (or the needle lifts).
-  needleDrop({ thump = true } = {}) {
+  needleDrop({ along = false, thump = !along } = {}) {
     if (!this.needleSound) return;
     const ctx = this.ensureContext();
     const now = ctx.currentTime;
     if (thump) {
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
-      osc.frequency.setValueAtTime(88, now);
-      osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+      const pitch = mechanicalVariation();
+      const duration = mechanicalVariation();
+      osc.frequency.setValueAtTime(88 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(38 * pitch, now + 0.18 * duration);
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(0.2, now + 0.008);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      g.gain.exponentialRampToValueAtTime(0.2, now + 0.008 * duration);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24 * duration);
       osc.connect(g).connect(this.fx);
       osc.start(now);
       osc.stop(now + 0.3);
@@ -183,10 +187,19 @@ export class Player {
     const band = ctx.createBiquadFilter();
     band.type = 'bandpass';
     band.frequency.value = 2400;
+    if (along) {
+      band.frequency.setValueAtTime(2400, now);
+      band.frequency.exponentialRampToValueAtTime(3300, now + 0.45);
+      band.frequency.exponentialRampToValueAtTime(2400, now + 1.1);
+    }
     band.Q.value = 0.6;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, now);
     g.gain.exponentialRampToValueAtTime(0.11, now + 0.05);
+    if (along) {
+      g.gain.exponentialRampToValueAtTime(0.116, now + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.11, now + 1.1);
+    }
     src.connect(band).connect(g).connect(this.fx);
     src.start(now, Math.random() * this.noiseBuffer.duration);
     this.cue = { src, g };
@@ -197,8 +210,14 @@ export class Player {
     if (!cue || !this.ctx) return;
     this.cue = null;
     const now = this.ctx.currentTime;
-    cue.g.gain.cancelScheduledValues(now);
-    cue.g.gain.setValueAtTime(Math.max(0.0001, cue.g.gain.value), now);
+    const gain = cue.g.gain;
+    if (gain.cancelAndHoldAtTime) {
+      gain.cancelAndHoldAtTime(now);
+    } else {
+      const current = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(Math.max(0.0001, current), now);
+    }
     cue.g.gain.exponentialRampToValueAtTime(0.0001, now + seconds);
     cue.src.stop(now + seconds + 0.05);
   }
@@ -210,10 +229,11 @@ export class Player {
     const now = this.ctx.currentTime;
     const osc = this.ctx.createOscillator();
     const g = this.ctx.createGain();
-    osc.frequency.value = 140;
+    const duration = mechanicalVariation();
+    osc.frequency.value = 140 * mechanicalVariation();
     g.gain.setValueAtTime(0.0001, now);
-    g.gain.exponentialRampToValueAtTime(0.05, now + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+    g.gain.exponentialRampToValueAtTime(0.05, now + 0.004 * duration);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.08 * duration);
     osc.connect(g).connect(this.fx);
     osc.start(now);
     osc.stop(now + 0.1);

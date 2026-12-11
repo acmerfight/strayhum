@@ -68,14 +68,24 @@ async function readTrail() {
   const cool = signal(frame());
   record.lightUniforms.uEmberNow.value = leftAt + 3600;
   const cold = signal(frame());
+  record.lightUniforms.uEmberNow.value = leftAt + 12 * 3600;
+  const nextDay = signal(frame());
+  record.lightUniforms.uEmberNow.value = leftAt + 48 * 3600;
+  const expired = signal(frame());
   record.addListening(1, 90);
   record.endListening(1);
   record.addListening(0, 12);
   const totals = Array.from(record.listenSeconds);
   const result = { hasStar: base.some((v, i) => i % 4 === 0 && v > 0),
     noJump: landing.every((value, i) => value === base[i]), three, five, inside1, inside2,
-    staysWarm, hot: signal(hot), uniformOnly, range, left, cool, cold, totals,
+    staysWarm, hot: signal(hot), uniformOnly, range, left, cool, cold, nextDay, expired, totals,
     resumed: record.lightUniforms.uListenProgress.value, floatsPerStation: attr.array.length / record.stations.length };
+  record.endListening(0);
+  record.restoreEmbers([{ id: 'paris', seconds: 1800, at: Date.now() - 12 * 3600 * 1000 }],
+    new Map([['paris', 0]]));
+  record.lightUniforms.uEmberNow.value = (Date.now() - record.emberOrigin) / 1000;
+  result.restoredProgress = attr.getX(0);
+  result.restoredAge = record.lightUniforms.uEmberNow.value - attr.getY(0);
   renderer.dispose();
   return result;
 }
@@ -220,6 +230,10 @@ export async function verifyEmbers(browser, { mobile = false } = {}) {
     assert.deepEqual(r.left, r.hot);
     assert.ok(r.left.sum > r.cool.sum && r.cool.sum > r.cold.sum && r.cold.sum > 0);
     assert.ok(Math.abs((r.cool.sum - r.cold.sum) / (r.hot.sum - r.cold.sum) - Math.exp(-1)) < 0.05);
+    assert.ok(r.nextDay.sum > 0 && r.nextDay.sum < r.cold.sum);
+    assert.equal(r.expired.sum, 0);
+    assert.ok(Math.abs(r.restoredAge - 12 * 3600) < 1);
+    assert.ok(Math.abs(r.restoredProgress - (1 - Math.exp(-1800 / 360))) < 1e-6);
     assert.deepEqual(r.totals, [1812, 90]);
     assert.ok(Math.abs(r.resumed - (1 - Math.exp(-1812 / 360))) < 1e-9);
     const tone = new URL('test/fixtures/tone.wav', url);

@@ -530,6 +530,7 @@ body.deck-snug .deck .vol input {
 }
 
 .status {
+  overflow-wrap: anywhere;
   font-style: italic;
   font-size: 18px;
   color: var(--amber);

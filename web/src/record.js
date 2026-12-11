@@ -5,6 +5,7 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import landUrl from './assets/land.webp';
 import previewLandUrl from './assets/land-preview.webp?inline';
+import { EMBER_LIFETIME, EMBER_HALF_LIFE } from './embers.js';
 import { emberProgress } from './listening.js';
 import { placeOnDisc, RADIUS_SCALE, EARTH_RATE } from './geo.js';
 import { TRAIL_SEGMENTS, densityWeights, lightBuffers } from './light-buffers.js';
@@ -137,7 +138,7 @@ float shownOf(float seed, float night) {
 const trailVert = /* glsl */ `
 ${lightCommon}
 attribute vec2 aFade; // full-arc fraction, native star fraction (-1 on the extension)
-attribute vec2 aEmber; // frozen progress, monotonic departure seconds (-1 while listening)
+attribute vec2 aEmber; // frozen progress, departure seconds relative to emberOrigin (-1 while listening)
 uniform float uListenProgress, uEmberNow;
 varying float vA, vNight, vFade, vProgress, vWarmth;
 void main() {
@@ -155,8 +156,9 @@ void main() {
   vA = head * head * mix(0.07, 0.2, vNight) * shownOf(aSeed, vNight) * mask * aWeight;
   vWarmth = 0.0;
   if (vProgress > 0.0) {
-    float heat = listening ? 1.0 : exp(-max(0.0, uEmberNow - aEmber.y) / 240.0);
-    vWarmth = (0.24 + 0.16 * heat) * mask;
+    float age = listening ? 0.0 : max(0.0, uEmberNow - aEmber.y);
+    float residual = exp2(-age / ${EMBER_HALF_LIFE}.0);
+    vWarmth = age < ${EMBER_LIFETIME}.0 ? (0.24 * residual + 0.16 * exp(-age / 240.0)) * mask : 0.0;
   }
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
@@ -283,6 +285,8 @@ function shaderMat(fragmentShader, uniforms = {}, extra = {}) {
 export class Record {
   constructor(canvas, { poster, reducedMotion = false, still = false } = {}) {
     this.canvas = canvas;
+    // Recent wall-clock dates fit in a float without colliding with the listening sentinel.
+    this.emberOrigin = Date.now() - EMBER_LIFETIME * 1000;
     this.poster = poster;
     this.contextLost = false;
     this.reducedMotion = reducedMotion;
@@ -670,13 +674,24 @@ export class Record {
     attr.needsUpdate = true;
   }
 
+  restoreEmbers(entries, byId) {
+    for (const { id, seconds, at } of entries) {
+      const i = byId.get(id);
+      if (i === undefined || !this.trails) continue;
+      this.listenSeconds[i] = seconds;
+      this.writeEmber(i, emberProgress(seconds), Math.max(0, (at - this.emberOrigin) / 1000));
+    }
+  }
+
   addListening(i, seconds) {
     if (!this.points || i == null || i < 0 || i >= this.listenSeconds.length) return;
     if (i !== this.listeningIndex) {
       if (this.listeningIndex >= 0) this.endListening(this.listeningIndex);
       this.listeningIndex = i;
-      if (this.listenSeconds[i] === 0) {
-        const visited = this.points.geometry.getAttribute('aVisited');
+      const visited = this.points.geometry.getAttribute('aVisited');
+      const departed = this.trails.geometry.getAttribute('aEmber').getY(i * TRAIL_SEGMENTS * 2);
+      if ((Date.now() - this.emberOrigin) / 1000 - departed >= EMBER_LIFETIME) this.listenSeconds[i] = 0;
+      if (!visited.getX(i)) {
         visited.setX(i, 1);
         visited.addUpdateRange(i, 1);
         visited.needsUpdate = true;
@@ -689,7 +704,7 @@ export class Record {
 
   endListening(i) {
     if (i == null || i < 0 || i !== this.listeningIndex) return;
-    this.writeEmber(i, this.lightUniforms.uListenProgress.value, performance.now() / 1000);
+    this.writeEmber(i, this.lightUniforms.uListenProgress.value, (Date.now() - this.emberOrigin) / 1000);
     this.listeningIndex = -1;
     this.lightUniforms.uListenProgress.value = 0;
   }
@@ -1162,7 +1177,7 @@ export class Record {
     this.perf.skip = calm && !this.perf.skip;
     this.update(dt);
     if (this.perf.skip) return;
-    if (this.lightUniforms) this.lightUniforms.uEmberNow.value = time / 1000;
+    if (this.lightUniforms) this.lightUniforms.uEmberNow.value = (Date.now() - this.emberOrigin) / 1000;
     if (!calm && ADAPTIVE) this.adapt(dt);
     if (this.composer) {
       this.finish.uniforms.uTime.value = this.uniforms.uTime.value;

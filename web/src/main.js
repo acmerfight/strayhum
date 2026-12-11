@@ -7,6 +7,7 @@ import '@fontsource/cormorant-garamond/500.css';
 import '@fontsource/ibm-plex-mono/300.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import './style.css';
+import { RecentEmbers } from './embers.js';
 import { Record } from './record.js';
 import { monitorPlayback } from './quality.js';
 import { Player } from './player.js';
@@ -336,11 +337,12 @@ async function go(index, { along = false, back = false, resume = false, retrySel
     (c) => ((settled = true), c),
     () => ((settled = true), null),
   );
+  if (travelling) player.needleDrop({ along: true });
   await record.drop(station, { along: travelling });
   if (seq !== state.seq) return;
   const landedAt = performance.now();
-  // Needle down: a soft thump (not when sliding along), then surface noise.
-  player.needleDrop({ thump: !travelling });
+  // A sliding needle is already in contact and sounding.
+  if (!travelling) player.needleDrop();
   if (!settled) setStatus(t('listening'));
   let connection = await connecting;
   if (seq !== state.seq) return;
@@ -833,8 +835,19 @@ record.on('layout', ({ cx, cy, height, bottom, radiusPx: R, portrait }) => {
 record.emit('layout', record.layout);
 
 // Listening is drawn once the directory numbers the lights (before it, the openers have their own numbers).
-player.on('heard', (id, seconds) => state.loaded && record.addListening(state.byId.get(id), seconds));
-player.on('listenend', (id) => state.loaded && record.endListening(state.byId.get(id)));
+const embers = new RecentEmbers(store);
+player.on('heard', (id, seconds) => {
+  embers.heard(id, seconds);
+  if (state.loaded) record.addListening(state.byId.get(id), seconds);
+});
+player.on('listenend', id => {
+  embers.flush();
+  if (state.loaded) record.endListening(state.byId.get(id));
+});
+window.addEventListener('pagehide', () => embers.flush());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) embers.flush();
+});
 
 async function reconnect(connection) {
   const replacement = await player.connect(connection.station, { retryFrom: connection.endpoint });
@@ -893,14 +906,23 @@ let linkTimer;
 $('station-link').addEventListener('click', async () => {
   const station = state.stations[state.current];
   if (!station) return;
+  const url = location.origin + stationPath(station.id);
   try {
-    await navigator.clipboard.writeText(location.origin + stationPath(station.id));
+    if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: station.name, url });
+        return;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+      }
+    }
+    await navigator.clipboard.writeText(url);
     if (state.stations[state.current]?.id !== station.id) return;
     $('station-link').textContent = 'Copied';
     clearTimeout(linkTimer);
     linkTimer = setTimeout(() => { $('station-link').textContent = 'Link'; }, 2000);
   } catch {
-    setStatus('Copy this station’s link from the address bar.');
+    if (state.stations[state.current]?.id === station.id) setStatus(url);
   }
 });
 $('groove').addEventListener('click', manualWestward);
@@ -1063,6 +1085,7 @@ async function boot() {
   if (adopted) record.adoptStations(directory.stations);
   else await record.setStations(directory.stations);
   Object.assign(state, carryOver(state, state.stations, directory), directory, { loaded: true });
+  record.restoreEmbers(embers.flush(Date.now(), true), state.byId);
   if (!state.stations.length) {
     $('drop').disabled = true;
     $('intro').querySelector('.sub').textContent = 'No stations are available for this network right now.';

@@ -128,8 +128,21 @@ try {
   const label = listener.locator('#now-station');
   assert.deepEqual(await label.evaluate(el => [el.tagName, getComputedStyle(el).textDecorationLine]), ['SPAN', 'none']);
   await listener.locator('#toggle').tap();
-  await listener.locator('#station-link').click();
-  await listener.getByRole('button', { name: 'Copy station link' }).getByText('Copied').waitFor();
+  const link = listener.locator('#station-link');
+  await listener.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async data => {
+      window.sharedStation = data;
+      if (window.shareError) throw new DOMException('Share failed', window.shareError);
+    } });
+  });
+  await link.click();
+  assert.deepEqual(await listener.evaluate(() => window.sharedStation), { title: meuh.name, url: origin + path });
+  await listener.evaluate(() => { window.shareError = 'AbortError'; });
+  await link.click();
+  assert.equal(await link.textContent(), 'Link');
+  await listener.evaluate(() => { window.shareError = 'NotAllowedError'; });
+  await link.click();
+  await listener.getByRole('button', { name: 'Share station link' }).getByText('Copied').waitFor();
   assert.equal(await listener.evaluate(() => navigator.clipboard.readText()), origin + path);
   await listener.locator('#station-link').getByText('Link', { exact: true }).waitFor();
   console.log('Crawler metadata, decoded prints, cache validation, unknown IDs and mobile station sharing passed.');
