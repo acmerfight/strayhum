@@ -27,7 +27,7 @@ const CENTER_R = 0.075;
 // Components per vertex of each light attribute (light-buffers.js); the rest have one.
 const ITEM_SIZE = { position: 3, aLatLon: 2, aFade: 2, aEmber: 2 };
 const MOBILE = matchMedia('(pointer: coarse)').matches;
-const MAX_DPR = MOBILE ? 1.5 : 2;
+const MAX_DPR = 2;
 // ?hq pins full quality (for review on slow software renderers).
 const ADAPTIVE = !new URLSearchParams(location.search).has('hq');
 
