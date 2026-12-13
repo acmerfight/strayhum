@@ -221,6 +221,9 @@ export async function verifyEmbers(browser, { mobile = false } = {}) {
   try {
     const harness = new URL('ember-harness.html', url).href;
     if (!mobile) await verifyGpuLifecycle(browser, harness);
+    // Keep departure and departure + 48 h exactly representable in the shader's
+    // float32 clock. Media time, performance.now() and animation frames still run.
+    await page.clock.setFixedTime(new Date());
     await page.goto(harness);
     const r = await page.evaluate(readTrail);
     assert.ok(r.hasStar && r.noJump && r.staysWarm && r.uniformOnly, JSON.stringify(r));
