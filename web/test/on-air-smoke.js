@@ -71,8 +71,16 @@ export async function verifyOnAir(browser, base, region) {
     await playing('B');
     assert.equal(await page.locator('#now-station').evaluate(el => el.tagName), 'SPAN');
     assert.equal(await status.textContent(), '', 'same place keeps the first journey available');
-    if (reduced) await page.keyboard.press('ArrowRight');
-    else await page.locator('#groove').click();
+    if (reduced) {
+      // A mouse click leaves Westward focused. Wait for the real fade and
+      // check the rendered layers, since the idle class alone can be misleading.
+      await page.waitForFunction(() => document.body.classList.contains('idle') &&
+        getComputedStyle(document.querySelector('.stage')).opacity === '0' &&
+        Number(getComputedStyle(document.querySelector('.inscription')).opacity) > 0, null, { timeout: 18000 });
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('body.idle').count(), 0);
+      await page.keyboard.press('ArrowRight');
+    } else await page.locator('#groove').click();
     await playing('C');
     assert.equal(await status.textContent(), 'West from East to Middle.');
     if (!reduced) {

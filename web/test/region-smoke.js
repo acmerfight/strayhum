@@ -6,6 +6,7 @@ import { chromium } from 'playwright';
 import { preview } from 'vite';
 import { verifyOnAir } from './on-air-smoke.js';
 import { verifyLandingRecovery, verifyRecovery } from './recovery-smoke.js';
+import { stationLabel } from '../src/station-label.js';
 import { buildCatalog } from '../cn-catalog.js';
 
 const { fields, rows, picks, cnPlayback, cnDeferred = [], cnSources = {}, backups = {} } = JSON.parse(buildCatalog());
@@ -234,7 +235,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     await page.locator('#drop').click();
     assert.deepEqual(attempts, []);
     await page.evaluate(() => window.releaseCatalog());
-    await page.locator('#now-station').getByText(shared.name, { exact: true }).waitFor();
+    await page.locator('#now-station').getByText(stationLabel(shared), { exact: true }).waitFor();
     assert.equal(attempts[0], shared.id);
     assert.equal(await page.locator('#status').textContent(), '');
     url.hash = '';
@@ -253,7 +254,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     await page.locator('#drop').click();
     await page.waitForFunction(() => typeof window.releaseCatalog === 'function');
     await page.evaluate(() => window.releaseCatalog());
-    await page.locator('#now-station').getByText(shared.name, { exact: true }).waitFor();
+    await page.locator('#now-station').getByText(stationLabel(shared), { exact: true }).waitFor();
     await page.goBack();
     assert.equal(page.url(), 'about:blank');
 
@@ -274,7 +275,7 @@ async function verifyStationLink(browser, region, preferredEditorial) {
     const replacement = attempts.at(-1);
     assert.equal(new URL(page.url()).pathname, '/s/' + replacement);
     const notice = await page.locator('#status').textContent();
-    assert.ok(notice.includes(hidden.name) && notice.includes('instead.'));
+    assert.ok(notice.includes(stationLabel(hidden)) && notice.includes('instead.'));
     assert.ok(preferredEditorial.includes(replacement) && !regionalOpeners.includes(replacement));
   } finally {
     await page.close();

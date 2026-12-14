@@ -1,3 +1,4 @@
+import { stationLabel } from './station-label.js';
 import { whereOf } from './where.js';
 import '@fontsource/cormorant-garamond/300.css';
 import '@fontsource/cormorant-garamond/300-italic.css';
@@ -226,12 +227,13 @@ function renderNow() {
   unit.className = 'nowrap';
   unit.textContent = coords ?? head;
   $('now-where').replaceChildren(...(coords ? [`${head} · `, unit] : [unit]));
-  $('now-station').textContent = s.name;
+  const label = stationLabel(s);
+  $('now-station').textContent = label;
   $('now-meta').textContent = s.genre !== 'music' ? s.genre : '';
   $('inscription').textContent = [placeOf(s), time].filter(Boolean).join(' · ');
   $('keep').setAttribute('aria-pressed', String(state.kept.includes(s.id)));
   $('back').disabled = state.history.length < 2;
-  document.title = `${placeOf(s)} — strayhum`;
+  document.title = `${placeOf(s)} — ${label}`;
 }
 
 // Long names shrink to fit one line, measured once. Names too long to shrink
@@ -372,7 +374,7 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   const replacedShare = retrySelection === dropSharedReplacement && station.id !== sharedId;
   const toPlace = placeOf(station);
   if (replacedShare) {
-    setStatus(sharedFailure + ' Playing ' + station.name + ' instead.');
+    setStatus(sharedFailure + ' Playing ' + stationLabel(station) + ' instead.');
   } else if (fromPlace && fromPlace !== toPlace && !state.westwardExplained) {
     state.westwardExplained = true;
     setStatus(`West from ${fromPlace} to ${toPlace}.`);
@@ -388,7 +390,6 @@ async function go(index, { along = false, back = false, resume = false, retrySel
   if (reveal) record.igniteOnAir();
   const path = stationPath(station.id) + location.search;
   if (location.pathname + location.search + location.hash !== path) history.replaceState(history.state, '', path);
-  document.title = placeOf(station) + ' — ' + station.name;
   $('station-link').textContent = 'Link';
   wake(); // the place has just been named: let it be seen before the page goes quiet
   updateMediaSession();
@@ -414,7 +415,7 @@ function dropOpening() {
   if (sharedStation) {
     const index = state.byId.get(sharedStation);
     if (index !== undefined) {
-      sharedFailure = (sharedName || state.stations[index].name) + ' couldn’t start here.';
+      sharedFailure = (sharedName || stationLabel(state.stations[index])) + ' couldn’t start here.';
       go(index, { retrySelection: dropSharedReplacement });
     } else if (!state.loaded) {
       state.queued = 'opening';
@@ -697,7 +698,7 @@ function updateMediaSession() {
   const s = state.stations[state.current];
   if (!s) return;
   navigator.mediaSession.metadata = new MediaMetadata({
-    title: s.name,
+    title: stationLabel(s),
     artist: s.city ? `${s.city}, ${regionName(s.cc)}` : regionName(s.cc),
     album: 'strayhum · live',
     artwork: ARTWORK.map((a) => ({ ...a, src: new URL(a.src, location.href).href })),
@@ -735,8 +736,10 @@ function wake(e) {
   clearTimeout(wake.timer);
   if (!QUIET_MODE) return;
   wake.timer = setTimeout(() => {
-    const busy =
-      indexOpen() || $('now').classList.contains('arriving') || document.activeElement?.matches('input');
+    // Keyboard users need the focused control in view. A pointer click can
+    // also leave a button focused, even after the pointer has moved away.
+    const busy = indexOpen() || $('now').classList.contains('arriving') ||
+      document.activeElement?.matches(':focus-visible');
     if (document.body.classList.contains('playing') && !state.paused && !busy) {
       document.body.classList.add('idle');
     }
@@ -910,7 +913,7 @@ $('station-link').addEventListener('click', async () => {
   try {
     if (matchMedia('(pointer: coarse)').matches && typeof navigator.share === 'function') {
       try {
-        await navigator.share({ title: station.name, url });
+        await navigator.share({ title: stationLabel(station), url });
         return;
       } catch (error) {
         if (error?.name === 'AbortError') return;
@@ -1068,7 +1071,7 @@ async function boot() {
     const field = name => catalog.fields.indexOf(name);
     const row = catalog.rows.find(row => row[field('id')] === sharedStation);
     if (row) {
-      sharedName = row[field('name')];
+      sharedName = stationLabel({ name: row[field('name')], city: row[field('city')] });
       $('intro').classList.add('shared-intro');
       $('intro').querySelector('.hero').textContent = row[field('city')] || regionName(row[field('cc')]);
       $('intro').querySelector('.sub').textContent = sharedName;

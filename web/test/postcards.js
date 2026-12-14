@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { buildCatalog } from '../cn-catalog.js';
+import { stationLabel } from '../src/station-label.js';
 import { regionName } from '../src/find.js';
 
 const origin = new URL(process.argv[2]).origin;
@@ -14,7 +15,8 @@ const meuh = stations.find(s => s.name === 'Radio Meuh');
 const ordinary = stations.find(s => s.name.includes('"') && !catalog.picks.includes(s.id));
 const southern = stations.find(s => s.lat < -30 && catalog.notes[s.id]);
 const withheldId = editorial.picks.find(p => p.note === '' && catalog.picks.includes(p.id))?.id;
-const examples = [null, meuh, southern, ordinary];
+const formatted = stations.find(s => stationLabel(s) !== s.name && s !== ordinary && s !== southern);
+const examples = [null, meuh, southern, ordinary, formatted];
 if (withheldId) examples.push(stations.find(s => s.id === withheldId));
 const browser = await chromium.launch({ args: ['--enable-unsafe-swiftshader'] });
 try {
@@ -37,14 +39,14 @@ try {
     const image = new URL(await meta('image'));
     assert.equal(image.origin, site);
     if (station) {
-      const place = station.city || regionName(station.cc), title = place + ' — ' + station.name;
+      const place = station.city || regionName(station.cc), title = place + ' — ' + stationLabel(station);
       assert.equal(await meta('title'), title);
       assert.equal(await page.title(), title);
       const description = catalog.notes[station.id] ?? 'Live music radio, on one record of light.';
       assert.equal(await meta('description'), description);
       assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), description);
       assert.equal(await page.locator('#intro .hero').textContent(), place);
-      assert.equal(await page.locator('#intro .sub').textContent(), station.name);
+      assert.equal(await page.locator('#intro .sub').textContent(), stationLabel(station));
       assert.equal(await page.locator('#intro').getAttribute('data-longitude'), String(station.lon));
       assert.equal(image.pathname, '/og/' + station.id + '.png');
     }

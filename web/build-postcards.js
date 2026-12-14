@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import { feature } from 'topojson-client';
 import { geoEquirectangular, geoPath } from 'd3-geo';
 import { toDisc, RADIUS_SCALE, sunVector } from './src/geo.js';
+import { stationLabel } from './src/station-label.js';
 import { whereOf } from './src/where.js';
 import { regionName } from './src/find.js';
 import { buildCatalog } from './cn-catalog.js';
@@ -230,8 +231,9 @@ for (const [prefix, rows] of buckets) {
     blocks = [];
   let offset = 0;
   for (const s of rows) {
-    const block = deflateSync(label(s), { level: 3 });
-    const meta = { name: s.name, place: s.city || regionName(s.cc), lat: s.lat, lon: s.lon, note: catalog.notes[s.id] };
+    const name = stationLabel(s);
+    const block = deflateSync(label({ ...s, name }), { level: 3 });
+    const meta = { name, place: s.city || regionName(s.cc), lat: s.lat, lon: s.lon, note: catalog.notes[s.id] };
     const version = createHash('sha256')
       .update(template)
       .update(JSON.stringify(meta))

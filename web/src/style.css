@@ -1111,11 +1111,6 @@ body.idle .inscription {
   transition: opacity 2.4s var(--ease) 1.2s;
 }
 
-body.idle .top:focus-within,
-body.idle .stage:focus-within {
-  opacity: 1;
-}
-
 /* ---------- hold still ---------- */
 
 body.still .grain,
