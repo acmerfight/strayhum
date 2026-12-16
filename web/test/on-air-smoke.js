@@ -7,7 +7,7 @@ const cities = ['East', 'East', 'Middle', 'West'];
 const host = 'https://radio.example.test/';
 const catalog = {
   fields: ['id', 'name', 'city', 'cc', 'lat', 'lon', 'tz', 'genre', 'url'],
-  rows: ids.map((id, i) => [id, id, cities[i], 'GB', 45, -10 * i, 'UTC', 'music', host + id]),
+  rows: ids.map((id, i) => [id, id + ' - 256Kbps MP3', cities[i], 'GB', 45, -10 * i, 'UTC', 'music', host + id]),
   picks: ids, cnPlayback: '3333',
 };
 
@@ -61,6 +61,7 @@ export async function verifyOnAir(browser, base, region) {
     const label = page.locator('#now-station');
     assert.equal(await label.evaluate(el => el.tagName), 'SPAN');
     await page.locator('#keep').click();
+    assert.equal(await page.locator('#kept-list .k-meta').textContent(), 'A · United Kingdom');
     const departure = page.evaluate(() => new Promise(resolve => {
       document.querySelector('#groove').addEventListener('click', () => {
         resolve(document.querySelector('#status').textContent);

@@ -557,7 +557,7 @@ function stationButton(i, onPick, { lead = 'place', channels = 1, name = null } 
     m.textContent = [placeOf(s), s.city ? regionName(s.cc) : '', channels > 1 ? `${channels} channels` : genre].filter(Boolean).join(' · ');
   } else {
     p.textContent = placeOf(s);
-    m.textContent = [s.name, s.city ? regionName(s.cc) : '', genre].filter(Boolean).join(' · ');
+    m.textContent = [stationLabel(s), s.city ? regionName(s.cc) : '', genre].filter(Boolean).join(' · ');
   }
   b.append(p, m);
   b.addEventListener('click', () => onPick(i));
