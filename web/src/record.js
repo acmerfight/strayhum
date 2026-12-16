@@ -158,7 +158,7 @@ void main() {
   if (vProgress > 0.0) {
     float age = listening ? 0.0 : max(0.0, uEmberNow - aEmber.y);
     float residual = exp2(-age / ${EMBER_HALF_LIFE}.0);
-    vWarmth = age < ${EMBER_LIFETIME}.0 ? (0.24 * residual + 0.16 * exp(-age / 240.0)) * mask : 0.0;
+    vWarmth = age < ${EMBER_LIFETIME}.0 ? (0.30 * residual + 0.16 * exp(-age / 240.0)) * mask : 0.0;
   }
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;

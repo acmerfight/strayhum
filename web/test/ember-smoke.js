@@ -64,12 +64,10 @@ async function readTrail() {
   const leftAt = attr.getY(0);
   record.lightUniforms.uEmberNow.value = leftAt;
   const left = signal(frame());
-  record.lightUniforms.uEmberNow.value = leftAt + 240;
-  const cool = signal(frame());
-  record.lightUniforms.uEmberNow.value = leftAt + 3600;
-  const cold = signal(frame());
-  record.lightUniforms.uEmberNow.value = leftAt + 12 * 3600;
-  const nextDay = signal(frame());
+  const decay = [240, 3600, 12 * 3600, 24 * 3600, 44 * 3600].map(seconds => {
+    record.lightUniforms.uEmberNow.value = leftAt + seconds;
+    return { seconds, sum: signal(frame()).sum };
+  });
   record.lightUniforms.uEmberNow.value = leftAt + 48 * 3600;
   const expired = signal(frame());
   record.addListening(1, 90);
@@ -78,7 +76,7 @@ async function readTrail() {
   const totals = Array.from(record.listenSeconds);
   const result = { hasStar: base.some((v, i) => i % 4 === 0 && v > 0),
     noJump: landing.every((value, i) => value === base[i]), three, five, inside1, inside2,
-    staysWarm, hot: signal(hot), uniformOnly, range, left, cool, cold, nextDay, expired, totals,
+    staysWarm, hot: signal(hot), uniformOnly, range, left, decay, expired, totals,
     resumed: record.lightUniforms.uListenProgress.value, floatsPerStation: attr.array.length / record.stations.length };
   record.endListening(0);
   record.restoreEmbers([{ id: 'paris', seconds: 1800, at: Date.now() - 12 * 3600 * 1000 }],
@@ -231,9 +229,17 @@ export async function verifyEmbers(browser, { mobile = false } = {}) {
     assert.ok(r.inside2.redPixels > r.inside1.redPixels, 'the tip moves within one pair of vertices');
     assert.deepEqual(r.range, { start: 0, count: r.floatsPerStation });
     assert.deepEqual(r.left, r.hot);
-    assert.ok(r.left.sum > r.cool.sum && r.cool.sum > r.cold.sum && r.cold.sum > 0);
-    assert.ok(Math.abs((r.cool.sum - r.cold.sum) / (r.hot.sum - r.cold.sum) - Math.exp(-1)) < 0.05);
-    assert.ok(r.nextDay.sum > 0 && r.nextDay.sum < r.cold.sum);
+    // The slow component also cools during the first hour. Compare each
+    // frame to the full two-component decay, normalized to the departure.
+    const warmth = seconds => 0.30 * 2 ** (-seconds / (12 * 3600)) + 0.16 * Math.exp(-seconds / 240);
+    let previous = r.left.sum;
+    for (const { seconds, sum } of r.decay) {
+      assert.ok(sum > 0 && sum < previous);
+      const actual = sum / r.left.sum;
+      const expected = warmth(seconds) / warmth(0);
+      assert.ok(Math.abs(actual - expected) < 0.01, `After ${seconds}s: ${actual}, expected ${expected}`);
+      previous = sum;
+    }
     assert.equal(r.expired.sum, 0);
     assert.ok(Math.abs(r.restoredAge - 12 * 3600) < 1);
     assert.ok(Math.abs(r.restoredProgress - (1 - Math.exp(-1800 / 360))) < 1e-6);
